@@ -1,11 +1,11 @@
-//! Agents in the open window: the ArtCraft Launcher's switch lets agents into this window.
+//! Agents in the open window: the Snipe Hub's switch lets agents into this window.
 //!
 //! The switch, the control server, its token and the connection file `snipegrid-cli mcp` finds
 //! the window by are the framework's (`craft_automation::agents::AgentSwitch` and `AgentLink`).
 //! SnipeGrid supplies its agent settings (saved by the app, `options.agents`), runs the requests
 //! that arrive with its own control methods (`control::poll`), and confines their file commands to
 //! the agent folders: the folders set on the Agents page of File › Options, or
-//! `Documents/ArtCraft/Agents/SnipeGrid` for an empty one.
+//! `Documents/Snipe/Agents/SnipeGrid` for an empty one.
 
 use std::path::PathBuf;
 use std::sync::Arc;

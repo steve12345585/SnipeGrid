@@ -121,7 +121,7 @@ is GUI, `snipegrid-cli.exe` console), signs both executables, builds the MSI wit
 the MSI, and zips a portable build.
 
 - `snipegrid.wxs`: a dual-scope package (per-user by default into
-  `%LOCALAPPDATA%\Programs\ArtCraft\SnipeGrid`, per-machine into `Program Files\ArtCraft\SnipeGrid` (`Program Files (x86)` for the 32-bit build),
+  `%LOCALAPPDATA%\Programs\Snipe\SnipeGrid`, per-machine into `Program Files\Snipe\SnipeGrid` (`Program Files (x86)` for the 32-bit build),
   see `packaging/windows/INSTALLATION.md`), advertised Start Menu shortcut, App
   Paths (Win+R `snipegrid`). File types: ProgIds `SnipeGrid.Workbook` (`.xlsx`, `.xlsm`) and
   `SnipeGrid.TextData` (`.csv`, `.tsv`), listed under each extension's `OpenWithProgids` and

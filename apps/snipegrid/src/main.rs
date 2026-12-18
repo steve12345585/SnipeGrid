@@ -4,7 +4,7 @@
 //! [--automation-write-root <dir>]] [--sample <name>] [files…]`
 //!
 //! `--control <port>` (or `SNIPEGRID_CONTROL_PORT`) serves the framework's loopback control server
-//! for the whole run (`craft_automation::server`, the one agents reach through the ArtCraft
+//! for the whole run (`craft_automation::server`, the one agents reach through the Snipe
 //! Launcher's switch): `{"id":1,"method":"ui.inspect","params":{}}` → `{"id":1,"ok":true,"result":…}`,
 //! after the challenge handshake with the token in `agent-control.token` in the settings folder
 //! (or `--control-token` / `SNIPEGRID_CONTROL_TOKEN`, 64 hex characters). Its file commands are
@@ -122,7 +122,7 @@ fn config_dir() -> Option<std::path::PathBuf> {
     app_dirs::config_dir()
 }
 
-/// Agents in the open window (`snipegrid_ui_egui::agents`): while the ArtCraft Launcher's switch
+/// Agents in the open window (`snipegrid_ui_egui::agents`): while the Snipe Hub's switch
 /// names SnipeGrid, the window serves agents on loopback and publishes the connection in its
 /// settings folder, where `snipegrid-cli mcp` finds it. A connection file a crashed run left is
 /// removed first. `settings` false (`SNIPEGRID_NO_PREFS`) reads and saves no agent settings.

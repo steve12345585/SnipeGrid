@@ -48,8 +48,8 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
         // (`install-policy.wxi`).
         let mut roots = Vec::new();
         if let Some(local) = non_empty_abs(&env, "LOCALAPPDATA") {
-            roots.push(local.join("Programs").join("ArtCraft").join("SnipeGrid"));
-            roots.push(local.join("Programs").join("ArtCraft").join("GridCraft")); // i18n-exempt: a path component
+            roots.push(local.join("Programs").join("Snipe").join("SnipeGrid"));
+            roots.push(local.join("Programs").join("Snipe").join("GridCraft")); // i18n-exempt: a path component
         }
         if let Some(profile) = non_empty_abs(&env, "USERPROFILE") {
             roots.push(profile.join(".snipegrid"));
@@ -57,8 +57,8 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
         }
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs(&env, key) {
-                roots.push(base.join("ArtCraft").join("SnipeGrid"));
-                roots.push(base.join("ArtCraft").join("GridCraft")); // i18n-exempt: a path component
+                roots.push(base.join("Snipe").join("SnipeGrid"));
+                roots.push(base.join("Snipe").join("GridCraft")); // i18n-exempt: a path component
             }
         }
         roots
@@ -234,9 +234,9 @@ mod tests {
 
         #[cfg(target_os = "windows")]
         {
-            assert!(roots.contains(&local.join("Programs").join("ArtCraft").join("SnipeGrid")));
+            assert!(roots.contains(&local.join("Programs").join("Snipe").join("SnipeGrid")));
             assert!(roots.contains(&home.join(".snipegrid")));
-            assert!(roots.contains(&program_files.join("ArtCraft").join("SnipeGrid")));
+            assert!(roots.contains(&program_files.join("Snipe").join("SnipeGrid")));
         }
         #[cfg(all(unix, not(target_os = "macos")))]
         {

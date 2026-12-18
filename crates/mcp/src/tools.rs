@@ -389,7 +389,7 @@ fn base_tool_definitions() -> Vec<Value> {
         tool(
             "screenshot",
             "Screenshot",
-            "Save a PNG screenshot of the SnipeGrid window to `path` (inside the agent folders: see agent_folders). Needs the open              window: AI agents on in ArtCraft Launcher › Settings › AI agents.",
+            "Save a PNG screenshot of the SnipeGrid window to `path` (inside the agent folders: see agent_folders). Needs the open              window: AI agents on in Snipe Hub › Settings › AI agents.",
             obj(json!({"path": string("Output PNG path")}), &["path"]),
             true,
         ),

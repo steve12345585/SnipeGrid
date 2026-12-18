@@ -16,7 +16,7 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows' -or $env:RUN
 }
 if (-not $WorkDir) { $WorkDir = Join-Path $env:RUNNER_TEMP 'snipegrid-shortcut-smoke' }
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$InstallDir = Join-Path $env:ProgramFiles 'ArtCraft\SnipeGrid'
+$InstallDir = Join-Path $env:ProgramFiles 'Snipe\SnipeGrid'
 $DesktopLink = Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'SnipeGrid.lnk'
 $StartLink = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'SnipeGrid.lnk'
 $ChoiceKey = 'HKLM:\Software\SnipeGrid\Installer'

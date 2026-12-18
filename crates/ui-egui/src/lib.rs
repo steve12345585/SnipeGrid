@@ -284,7 +284,7 @@ pub struct SheetApp {
     /// without reaching input handling, so the hook must offer the same step again.
     pub(crate) synthetic_injected_at_pass: Option<u64>,
     pub control_rx: Option<std::sync::mpsc::Receiver<ControlRequest>>,
-    /// Agents in this window through the ArtCraft Launcher's switch; `None` without a settings
+    /// Agents in this window through the Snipe Hub's switch; `None` without a settings
     /// folder, in a nightly and in tests.
     #[cfg(not(target_arch = "wasm32"))]
     pub agents: Option<agents::Agents>,

@@ -14,8 +14,8 @@ Where tool calls go:
 
 ## Agents in the open window
 
-One switch serves every Craft app: **ArtCraft Launcher › Settings › AI agents › Let AI agents use
-Craft apps** (with the suite's `AI-MCP` flag on). The launcher adds one `ArtCraft` entry to the MCP
+One switch serves every Craft app: **Snipe Hub › Settings › AI agents › Let AI agents use
+Craft apps** (with the suite's `AI-MCP` flag on). The launcher adds one `Snipe` entry to the MCP
 clients it knows; SnipeGrid itself writes no client configuration.
 
 While the switch names SnipeGrid, the open window serves its control channel on loopback and
@@ -38,7 +38,7 @@ agent. The settings are kept in `agents.json` in the settings folder; agents can
 (`options.agents` refuses an agent request).
 
 Agent requests are confined to the agent folders, in the window as in a headless session: the
-folders set on the Agents page, or `Documents/ArtCraft/Agents/SnipeGrid` (created when used) for an
+folders set on the Agents page, or `Documents/Snipe/Agents/SnipeGrid` (created when used) for an
 empty one. Opening or saving outside them, and a screenshot outside the write folder, is refused
 with the reason. Input an agent sends (`ui.key`, `ui.click`, `ui.text`, …) is applied in later
 frames; until it has all been applied, those frames run with the agent folders too, so a Ctrl+S or
@@ -54,7 +54,7 @@ the Agents page then says the launch options manage the connection.
 
 ## MCP clients
 
-With the ArtCraft Launcher, turn on its AI agents switch: it registers the suite once. Without it,
+With the Snipe Hub, turn on its AI agents switch: it registers the suite once. Without it,
 add `snipegrid-cli mcp` as a stdio server in the client's MCP settings:
 
 ```json

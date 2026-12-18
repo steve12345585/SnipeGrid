@@ -552,7 +552,7 @@ pub fn poll(app: &mut SheetApp, ctx: &egui::Context) {
     }
 }
 
-/// Runs the requests agents sent through the ArtCraft Launcher's switch (`crate::agents`): the same
+/// Runs the requests agents sent through the Snipe Hub's switch (`crate::agents`): the same
 /// methods as the `--control` channel, with file commands confined to the agent folders. A
 /// screenshot is written only inside the write folder.
 #[cfg(not(target_arch = "wasm32"))]

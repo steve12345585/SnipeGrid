@@ -12,12 +12,12 @@ SnipeGrid serves its control channel with the framework's control server
 (`craft_automation::server`), the same one every Craft app uses. It runs in two ways:
 
 - `--control PORT` (or `SNIPEGRID_CONTROL_PORT`) starts it for the whole run, on `127.0.0.1:PORT`.
-- While the ArtCraft Launcher's AI agents switch names SnipeGrid, the window starts and stops it
+- While the Snipe Hub's AI agents switch names SnipeGrid, the window starts and stops it
   by itself and publishes the port in `agent-connection.json` in the settings folder
   ([`mcp.md`](mcp.md#agents-in-the-open-window)). `--control` takes precedence for the run.
 
 Both take the same requests and methods (below), and both confine file commands: to the agent
-folders (File › Options › Agents, or `Documents/ArtCraft/Agents/SnipeGrid`), or for `--control` to
+folders (File › Options › Agents, or `Documents/Snipe/Agents/SnipeGrid`), or for `--control` to
 `--automation-read-root DIR` / `--automation-write-root DIR` when the launch names them. A
 screenshot's `path` must lie in the write folder, and requests can't change the agent settings
 (`options.agents`). A request line is at most 1 MiB and a reply at most 8 MiB.

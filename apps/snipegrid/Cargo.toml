@@ -39,7 +39,7 @@ craft-update = { workspace = true }
 rfd = { workspace = true }
 arboard = { workspace = true, features = ["image-data"] }
 snipegrid-mcp = { workspace = true }
-# Agents in the open window: the ArtCraft Launcher's switch and the stale connection file.
+# Agents in the open window: the Snipe Hub's switch and the stale connection file.
 craft-control = { workspace = true, features = ["agents"] }
 # `--control`: the framework's control server and its token, the ones the agents link runs.
 craft-automation = { workspace = true, features = ["agents", "ui"] }

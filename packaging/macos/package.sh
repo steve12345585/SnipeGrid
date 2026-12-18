@@ -130,7 +130,7 @@ echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Executable and icon carry the display name (CFBundleExecutable / CFBundleIconFile).
 cp "$WORK/bin/snipegrid" "$APP/Contents/MacOS/SnipeGrid"
-# The CLI too, beside the app: the ArtCraft Launcher finds `snipegrid-cli` next to the app's
+# The CLI too, beside the app: the Snipe Hub finds `snipegrid-cli` next to the app's
 # executable and registers `snipegrid-cli mcp` for agents.
 cp "$WORK/bin/snipegrid-cli" "$APP/Contents/MacOS/snipegrid-cli"
 cp "$ROOT/assets/app-icon/snipegrid.icns" "$APP/Contents/Resources/SnipeGrid.icns"

@@ -21,9 +21,10 @@ pub(super) fn about(ui: &mut egui::Ui, d: &mut Dialog) {
                 ui.label(egui::RichText::new(format!("Built from {commit}")).small());
             }
             ui.add_space(4.0);
-            ui.label("A clean-room, open-source, Rust-native spreadsheet. Part of ArtCraft.");
+            ui.label("A clean-room, open-source, Rust-native spreadsheet. Part of Snipe.");
             ui.hyperlink_to("snipebrowser.com", "https://snipebrowser.com");
-            ui.hyperlink_to("Join the ArtCraft Discord", "https://discord.gg/vs3eh5YhX");
+            ui.hyperlink_to("Join the Snipe Discord", "https://discord.gg/vs3eh5YhX");
+            ui.hyperlink_to("Support Forums", "https://snipesearch.proboards.com/board/16/snipegrid");
         }
     }
 }

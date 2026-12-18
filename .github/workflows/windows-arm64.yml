@@ -24,5 +24,5 @@ jobs:
     with:
       app-name: snipegrid
       app-dir: SnipeGrid
-      install-relative-path: Programs/ArtCraft/SnipeGrid
+      install-relative-path: Programs/Snipe/SnipeGrid
       install-scope: perUser

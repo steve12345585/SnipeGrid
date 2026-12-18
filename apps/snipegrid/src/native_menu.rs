@@ -185,7 +185,7 @@ fn tree() -> Vec<(&'static str, Vec<Entry>)> {
                 ("Agent Control (MCP)…", "dialog:agents", None),
                 ("Contributors…", "dialog:about:Contributors", None),
                 ("SnipeGrid on snipebrowser.com", "url:https://snipebrowser.com", None),
-                ("Join the ArtCraft Discord…", "url:https://discord.gg/vs3eh5YhX", None),
+                ("Join the Snipe Discord…", "url:https://discord.gg/vs3eh5YhX", None),
             ],
         ),
     ]
