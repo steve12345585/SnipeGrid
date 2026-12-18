@@ -1,8 +1,8 @@
 //! Evaluation tests for the date/time function family.
 
-use gridcraft_dax::model::{DataModel, ModelColumn, ModelTable};
-use gridcraft_dax::value::{Scalar, TableColumn, TableValue};
-use gridcraft_dax::{Binder, Evaluator, parse_expression};
+use snipegrid_dax::model::{DataModel, ModelColumn, ModelTable};
+use snipegrid_dax::value::{Scalar, TableColumn, TableValue};
+use snipegrid_dax::{Binder, Evaluator, parse_expression};
 
 // ---------------------------------------------------------------------------------------------
 // Fixtures

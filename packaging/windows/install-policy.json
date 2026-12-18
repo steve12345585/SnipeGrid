@@ -1,147 +1,147 @@
 {
-  "id": "gridcraft",
-  "name": "GridCraft",
+  "id": "snipegrid",
+  "name": "SnipeGrid",
   "upgradeCode": "5511327B-F305-41BE-92D0-EB84944E7C4D",
   "sources": [
-    "gridcraft.wxs"
+    "snipegrid.wxs"
   ],
-  "icon": "assets/app-icon/gridcraft.ico",
+  "icon": "assets/app-icon/snipegrid.ico",
   "localization": [],
   "extensions": [],
   "payloads": [
-    "gridcraft-cli.exe",
-    "gridcraft.exe"
+    "snipegrid-cli.exe",
+    "snipegrid.exe"
   ],
   "registry": [
     [
       "-1",
-      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\gridcraft.exe",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\snipegrid.exe",
       "",
-      "[#GridcraftExe]"
+      "[#SnipeGridExe]"
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.Workbook",
+      "Software\\Classes\\SnipeGrid.Workbook",
       "",
-      "GridCraft Workbook"
+      "SnipeGrid Workbook"
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.Workbook\\DefaultIcon",
+      "Software\\Classes\\SnipeGrid.Workbook\\DefaultIcon",
       "",
-      "\"[#GridcraftExe]\",0"
+      "\"[#SnipeGridExe]\",0"
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.Workbook\\shell\\open\\command",
+      "Software\\Classes\\SnipeGrid.Workbook\\shell\\open\\command",
       "",
-      "\"[#GridcraftExe]\" \"%1\""
+      "\"[#SnipeGridExe]\" \"%1\""
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.TextData",
+      "Software\\Classes\\SnipeGrid.TextData",
       "",
-      "GridCraft Text Data"
+      "SnipeGrid Text Data"
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.TextData\\DefaultIcon",
+      "Software\\Classes\\SnipeGrid.TextData\\DefaultIcon",
       "",
-      "\"[#GridcraftExe]\",0"
+      "\"[#SnipeGridExe]\",0"
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.TextData\\shell\\open\\command",
+      "Software\\Classes\\SnipeGrid.TextData\\shell\\open\\command",
       "",
-      "\"[#GridcraftExe]\" \"%1\""
+      "\"[#SnipeGridExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.xlsx\\OpenWithProgids",
-      "GridCraft.Workbook",
-      "GridCraft.Workbook"
+      "SnipeGrid.Workbook",
+      "SnipeGrid.Workbook"
     ],
     [
       "-1",
       "Software\\Classes\\.xlsm\\OpenWithProgids",
-      "GridCraft.Workbook",
-      "GridCraft.Workbook"
+      "SnipeGrid.Workbook",
+      "SnipeGrid.Workbook"
     ],
     [
       "-1",
       "Software\\Classes\\.xlsb\\OpenWithProgids",
-      "GridCraft.Workbook",
-      "GridCraft.Workbook"
+      "SnipeGrid.Workbook",
+      "SnipeGrid.Workbook"
     ],
     [
       "-1",
       "Software\\Classes\\.ods\\OpenWithProgids",
-      "GridCraft.Workbook",
-      "GridCraft.Workbook"
+      "SnipeGrid.Workbook",
+      "SnipeGrid.Workbook"
     ],
     [
       "-1",
       "Software\\Classes\\.csv\\OpenWithProgids",
-      "GridCraft.TextData",
-      "GridCraft.TextData"
+      "SnipeGrid.TextData",
+      "SnipeGrid.TextData"
     ],
     [
       "-1",
       "Software\\Classes\\.tsv\\OpenWithProgids",
-      "GridCraft.TextData",
-      "GridCraft.TextData"
+      "SnipeGrid.TextData",
+      "SnipeGrid.TextData"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities",
+      "Software\\SnipeGrid\\Capabilities",
       "ApplicationName",
-      "GridCraft"
+      "SnipeGrid"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities",
+      "Software\\SnipeGrid\\Capabilities",
       "ApplicationDescription",
       "Open-source spreadsheet for .xlsx, CSV and TSV files"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities\\FileAssociations",
+      "Software\\SnipeGrid\\Capabilities\\FileAssociations",
       ".xlsx",
-      "GridCraft.Workbook"
+      "SnipeGrid.Workbook"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities\\FileAssociations",
+      "Software\\SnipeGrid\\Capabilities\\FileAssociations",
       ".xlsm",
-      "GridCraft.Workbook"
+      "SnipeGrid.Workbook"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities\\FileAssociations",
+      "Software\\SnipeGrid\\Capabilities\\FileAssociations",
       ".csv",
-      "GridCraft.TextData"
+      "SnipeGrid.TextData"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities\\FileAssociations",
+      "Software\\SnipeGrid\\Capabilities\\FileAssociations",
       ".tsv",
-      "GridCraft.TextData"
+      "SnipeGrid.TextData"
     ],
     [
       "-1",
       "Software\\RegisteredApplications",
-      "GridCraft",
-      "Software\\GridCraft\\Capabilities"
+      "SnipeGrid",
+      "Software\\SnipeGrid\\Capabilities"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Installer",
+      "Software\\SnipeGrid\\Installer",
       "DesktopShortcut",
       "[DESKTOPSHORTCUT]"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Installer",
+      "Software\\SnipeGrid\\Installer",
       "DesktopShortcutComponent",
       "#1"
     ]

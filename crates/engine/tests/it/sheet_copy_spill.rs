@@ -1,6 +1,6 @@
-use gridcraft_core::{CellRef, Value};
-use gridcraft_engine::Session;
-use gridcraft_engine::calc::Calc;
+use snipegrid_core::{CellRef, Value};
+use snipegrid_engine::Session;
+use snipegrid_engine::calc::Calc;
 use serde_json::{Value as Json, json};
 
 fn run(s: &mut Session, command: &str, params: Json) {

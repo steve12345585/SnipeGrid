@@ -2,9 +2,9 @@
 //! its icon does.
 
 use egui::{Event, Shape, vec2};
-use gridcraft_engine::Session;
-use gridcraft_ui_egui::SheetApp;
-use gridcraft_ui_egui::i18n::Language;
+use snipegrid_engine::Session;
+use snipegrid_ui_egui::SheetApp;
+use snipegrid_ui_egui::i18n::Language;
 use serde_json::json;
 
 #[test]

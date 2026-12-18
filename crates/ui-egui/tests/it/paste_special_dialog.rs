@@ -1,8 +1,8 @@
 //! Paste Special: options in two columns, translated, OK pastes with them and Paste Link links.
 
 use egui_kittest::kittest::Queryable as _;
-use gridcraft_engine::Session;
-use gridcraft_ui_egui::SheetApp;
+use snipegrid_engine::Session;
+use snipegrid_ui_egui::SheetApp;
 use serde_json::json;
 
 type Harness = egui_kittest::Harness<'static, SheetApp>;

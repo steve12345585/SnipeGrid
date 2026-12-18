@@ -1,8 +1,8 @@
 //! Evaluator tests for `AVERAGEA`, `MAXA`, `MINA` and `DISTINCTCOUNTNOBLANK`.
 
-use gridcraft_dax::model::{DataModel, ModelColumn, ModelTable};
-use gridcraft_dax::value::Scalar;
-use gridcraft_dax::{Binder, Evaluator, parse_expression};
+use snipegrid_dax::model::{DataModel, ModelColumn, ModelTable};
+use snipegrid_dax::value::Scalar;
+use snipegrid_dax::{Binder, Evaluator, parse_expression};
 
 fn model() -> DataModel {
     let mut model = DataModel {

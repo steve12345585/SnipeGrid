@@ -1,5 +1,5 @@
-use gridcraft_core::{CellRef, Value};
-use gridcraft_engine::Session;
+use snipegrid_core::{CellRef, Value};
+use snipegrid_engine::Session;
 use serde_json::{Value as Json, json};
 
 fn workbook() -> Session {

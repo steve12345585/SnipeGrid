@@ -9,11 +9,11 @@ def main() -> int:
     here = Path(__file__).resolve().parent
     suite = unittest.TestSuite()
     for name, relative in (
-        ("gridcraft_archive_suite", "nightly-archive-tests.py"),
-        ("gridcraft_plist_suite", "macos/nightly_plist_tests.py"),
-        ("gridcraft_release_dispatch_suite", "nightly-release-tests.py"),
-        ("gridcraft_mac_sign_suite", "macos/nightly_sign_tests.py"),
-        ("gridcraft_linux_launch_suite", "linux/nightly-linux-launch-tests.py"),
+        ("snipegrid_archive_suite", "nightly-archive-tests.py"),
+        ("snipegrid_plist_suite", "macos/nightly_plist_tests.py"),
+        ("snipegrid_release_dispatch_suite", "nightly-release-tests.py"),
+        ("snipegrid_mac_sign_suite", "macos/nightly_sign_tests.py"),
+        ("snipegrid_linux_launch_suite", "linux/nightly-linux-launch-tests.py"),
     ):
         spec = importlib.util.spec_from_file_location(name, here / relative)
         module = importlib.util.module_from_spec(spec)

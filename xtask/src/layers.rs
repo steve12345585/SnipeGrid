@@ -24,7 +24,7 @@ impl Class {
 }
 
 /// The layering table (AGENTS.md "Layering", plan/architecture.md). Names are package names
-/// without the `gridcraft-` prefix.
+/// without the `snipegrid-` prefix.
 pub const TABLE: &[(&str, Class)] = &[
     ("core", Class::Layer(0)),
     ("numfmt", Class::Layer(0)),
@@ -44,7 +44,7 @@ pub const TABLE: &[(&str, Class)] = &[
     ("ui-egui", Class::Layer(6)),
     ("mcp", Class::Layer(6)),
     // L7 apps (exempt) and tooling (unchecked)
-    ("gridcraft", Class::Layer(7)),
+    ("snipegrid", Class::Layer(7)),
     ("cli", Class::Layer(7)),
     ("web", Class::Layer(7)),
     ("xtask", Class::Exempt),
@@ -75,7 +75,7 @@ pub const UI_CRATES: &[&str] = &["egui*", "eframe", "winit", "rfd", "wgpu*"];
 pub const UI_MIN_LAYER: u8 = 6;
 
 pub fn short_name(pkg: &str) -> &str {
-    pkg.strip_prefix("gridcraft-").unwrap_or(pkg)
+    pkg.strip_prefix("snipegrid-").unwrap_or(pkg)
 }
 
 pub fn classify(pkg: &str) -> Option<Class> {
@@ -230,85 +230,85 @@ mod tests {
     #[test]
     fn clean_downward_graph_passes() {
         let g = [
-            c("gridcraft-core", &[("serde", Normal, false)]),
-            c("gridcraft-numfmt", &[("gridcraft-core", Normal, true)]),
-            c("gridcraft-formula", &[("gridcraft-core", Normal, true)]),
-            c("gridcraft-functions", &[("gridcraft-core", Normal, true), ("gridcraft-formula", Normal, true)]),
-            c("gridcraft-model", &[("gridcraft-formula", Normal, true)]),
-            c("gridcraft-calc", &[("gridcraft-model", Normal, true), ("gridcraft-functions", Normal, true), ("gridcraft-numfmt", Normal, true)]),
-            c("gridcraft-xlsx", &[("gridcraft-core", Normal, true), ("gridcraft-formula", Normal, true), ("gridcraft-model", Normal, true)]),
-            c("gridcraft-chart", &[("gridcraft-model", Normal, true)]),
-            c("gridcraft-engine", &[("gridcraft-calc", Normal, true), ("gridcraft-xlsx", Normal, true), ("gridcraft-chart", Normal, true)]),
-            c("gridcraft-ui-egui", &[("gridcraft-engine", Normal, true), ("egui", Normal, false), ("wgpu", Normal, false)]),
-            c("gridcraft-cli", &[("gridcraft-ui-egui", Normal, true), ("gridcraft-mcp", Normal, true)]),
+            c("snipegrid-core", &[("serde", Normal, false)]),
+            c("snipegrid-numfmt", &[("snipegrid-core", Normal, true)]),
+            c("snipegrid-formula", &[("snipegrid-core", Normal, true)]),
+            c("snipegrid-functions", &[("snipegrid-core", Normal, true), ("snipegrid-formula", Normal, true)]),
+            c("snipegrid-model", &[("snipegrid-formula", Normal, true)]),
+            c("snipegrid-calc", &[("snipegrid-model", Normal, true), ("snipegrid-functions", Normal, true), ("snipegrid-numfmt", Normal, true)]),
+            c("snipegrid-xlsx", &[("snipegrid-core", Normal, true), ("snipegrid-formula", Normal, true), ("snipegrid-model", Normal, true)]),
+            c("snipegrid-chart", &[("snipegrid-model", Normal, true)]),
+            c("snipegrid-engine", &[("snipegrid-calc", Normal, true), ("snipegrid-xlsx", Normal, true), ("snipegrid-chart", Normal, true)]),
+            c("snipegrid-ui-egui", &[("snipegrid-engine", Normal, true), ("egui", Normal, false), ("wgpu", Normal, false)]),
+            c("snipegrid-cli", &[("snipegrid-ui-egui", Normal, true), ("snipegrid-mcp", Normal, true)]),
         ];
         assert!(check(&g).is_empty(), "{:?}", check(&g));
     }
 
     #[test]
     fn upward_dependency_flagged() {
-        let v = check(&[c("gridcraft-formula", &[("gridcraft-engine", Normal, true)])]);
+        let v = check(&[c("snipegrid-formula", &[("snipegrid-engine", Normal, true)])]);
         assert!(matches!(v[..], [Violation::Upward { from: 1, to: 5, .. }]));
     }
 
     #[test]
     fn sideways_dependency_flagged() {
-        let v = check(&[c("gridcraft-xlsx", &[("gridcraft-calc", Normal, true)])]);
+        let v = check(&[c("snipegrid-xlsx", &[("snipegrid-calc", Normal, true)])]);
         assert!(v.iter().any(|x| matches!(x, Violation::Upward { from: 2, to: 2, .. })), "{v:?}");
-        let v = check(&[c("gridcraft-ui-egui", &[("gridcraft-mcp", Normal, true)])]);
+        let v = check(&[c("snipegrid-ui-egui", &[("snipegrid-mcp", Normal, true)])]);
         assert!(matches!(v[..], [Violation::Upward { from: 6, to: 6, .. }]));
     }
 
     #[test]
     fn intra_layer_chains_allowed_one_way() {
-        assert!(check(&[c("gridcraft-numfmt", &[("gridcraft-core", Normal, true)])]).is_empty());
-        let v = check(&[c("gridcraft-core", &[("gridcraft-numfmt", Normal, true)])]);
+        assert!(check(&[c("snipegrid-numfmt", &[("snipegrid-core", Normal, true)])]).is_empty());
+        let v = check(&[c("snipegrid-core", &[("snipegrid-numfmt", Normal, true)])]);
         assert!(matches!(v[..], [Violation::Upward { from: 0, to: 0, .. }]));
-        assert!(check(&[c("gridcraft-calc", &[("gridcraft-model", Normal, true)])]).is_empty());
-        assert!(!check(&[c("gridcraft-model", &[("gridcraft-calc", Normal, true)])]).is_empty());
-        assert!(!check(&[c("gridcraft-calc", &[("gridcraft-xlsx", Normal, true)])]).is_empty());
+        assert!(check(&[c("snipegrid-calc", &[("snipegrid-model", Normal, true)])]).is_empty());
+        assert!(!check(&[c("snipegrid-model", &[("snipegrid-calc", Normal, true)])]).is_empty());
+        assert!(!check(&[c("snipegrid-calc", &[("snipegrid-xlsx", Normal, true)])]).is_empty());
     }
 
     #[test]
     fn format_crate_limited_to_core_formula_model() {
-        let v = check(&[c("gridcraft-xlsx", &[("gridcraft-numfmt", Normal, true)])]);
-        assert!(matches!(&v[..], [Violation::FormatDep { dep, .. }] if dep == "gridcraft-numfmt"), "{v:?}");
+        let v = check(&[c("snipegrid-xlsx", &[("snipegrid-numfmt", Normal, true)])]);
+        assert!(matches!(&v[..], [Violation::FormatDep { dep, .. }] if dep == "snipegrid-numfmt"), "{v:?}");
         // Dev-dependencies (round-trip tests through the calculator, say) are allowed if lower.
-        assert!(check(&[c("gridcraft-xlsx", &[("gridcraft-numfmt", Dev, true)])]).is_empty());
+        assert!(check(&[c("snipegrid-xlsx", &[("snipegrid-numfmt", Dev, true)])]).is_empty());
     }
 
     #[test]
     fn self_dev_dependency_ignored() {
-        assert!(check(&[c("gridcraft-model", &[("gridcraft-model", Dev, true)])]).is_empty());
+        assert!(check(&[c("snipegrid-model", &[("snipegrid-model", Dev, true)])]).is_empty());
     }
 
     #[test]
     fn upward_dev_dependency_flagged() {
-        let v = check(&[c("gridcraft-core", &[("gridcraft-model", Dev, true)])]);
+        let v = check(&[c("snipegrid-core", &[("snipegrid-model", Dev, true)])]);
         assert!(matches!(v[..], [Violation::Upward { kind: Dev, .. }]));
     }
 
     #[test]
     fn ui_crates_below_l6_flagged() {
         for dep in ["egui", "eframe", "winit", "egui_kittest", "egui_extras", "rfd", "wgpu", "wgpu-core"] {
-            let v = check(&[c("gridcraft-engine", &[(dep, Normal, false)])]);
+            let v = check(&[c("snipegrid-engine", &[(dep, Normal, false)])]);
             assert!(matches!(v[..], [Violation::UiBelowL6 { layer: 5, .. }]), "{dep}");
         }
-        assert!(check(&[c("gridcraft-engine", &[("serde", Normal, false)])]).is_empty());
-        assert!(check(&[c("gridcraft-mcp", &[("winit", Normal, false)])]).is_empty());
+        assert!(check(&[c("snipegrid-engine", &[("serde", Normal, false)])]).is_empty());
+        assert!(check(&[c("snipegrid-mcp", &[("winit", Normal, false)])]).is_empty());
     }
 
     #[test]
     fn unregistered_crate_is_error() {
-        let v = check(&[c("gridcraft-mystery", &[])]);
-        assert!(matches!(&v[..], [Violation::Unregistered { krate }] if krate == "gridcraft-mystery"));
+        let v = check(&[c("snipegrid-mystery", &[])]);
+        assert!(matches!(&v[..], [Violation::Unregistered { krate }] if krate == "snipegrid-mystery"));
         assert!(v[0].to_string().contains("register"));
     }
 
     #[test]
     fn apps_and_xtask_exempt() {
-        for app in ["gridcraft", "gridcraft-cli", "gridcraft-web", "xtask"] {
-            assert!(check(&[c(app, &[("egui", Normal, false), ("gridcraft-ui-egui", Normal, true)])]).is_empty());
+        for app in ["snipegrid", "snipegrid-cli", "snipegrid-web", "xtask"] {
+            assert!(check(&[c(app, &[("egui", Normal, false), ("snipegrid-ui-egui", Normal, true)])]).is_empty());
         }
     }
 
@@ -316,17 +316,17 @@ mod tests {
     fn metadata_parsing() {
         let meta: Value = serde_json::from_str(
             r#"{"packages":[
-                {"name":"gridcraft-model","dependencies":[
-                    {"name":"gridcraft-core","kind":null,"path":"/x/crates/core"},
+                {"name":"snipegrid-model","dependencies":[
+                    {"name":"snipegrid-core","kind":null,"path":"/x/crates/core"},
                     {"name":"serde","kind":null},
                     {"name":"proptest","kind":"dev"}]},
-                {"name":"gridcraft-core","dependencies":[]}
+                {"name":"snipegrid-core","dependencies":[]}
             ]}"#,
         )
         .unwrap();
         let g = from_metadata(&meta).unwrap();
         assert_eq!(g.len(), 2);
-        let model = g.iter().find(|c| c.name == "gridcraft-model").unwrap();
+        let model = g.iter().find(|c| c.name == "snipegrid-model").unwrap();
         assert!(model.deps[0].workspace && !model.deps[1].workspace);
         assert_eq!(model.deps[2].kind, Dev);
         assert!(check(&g).is_empty());

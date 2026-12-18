@@ -35,8 +35,65 @@ const SYS_FILE_SETATTR: libc::c_long = 469;
 // table there, as on aarch64, where `libc` names it.
 #[cfg(target_arch = "riscv64")]
 const SYS_KEXEC_FILE_LOAD: libc::c_long = 294;
-#[cfg(not(target_arch = "riscv64"))]
+#[cfg(all(not(target_arch = "riscv64"), not(target_arch = "x86")))]
 const SYS_KEXEC_FILE_LOAD: libc::c_long = libc::SYS_kexec_file_load;
+#[cfg(target_arch = "x86")]
+const SYS_KEXEC_FILE_LOAD: libc::c_long = -1;
+// i386 has no direct syscall for these: `accept` and the SysV IPC calls multiplex through
+// `socketcall`/`ipc` there. The sandbox reports itself unsupported on i386 (`arch()`), so the
+// -1 placeholders never reach a filter; they exist only so this file compiles for the check.
+#[cfg(target_arch = "x86")]
+const SYS_ACCEPT: libc::c_long = -1;
+#[cfg(not(target_arch = "x86"))]
+const SYS_ACCEPT: libc::c_long = libc::SYS_accept;
+#[cfg(target_arch = "x86")]
+const SYS_SHMGET: libc::c_long = -1;
+#[cfg(not(target_arch = "x86"))]
+const SYS_SHMGET: libc::c_long = libc::SYS_shmget;
+#[cfg(target_arch = "x86")]
+const SYS_SHMAT: libc::c_long = -1;
+#[cfg(not(target_arch = "x86"))]
+const SYS_SHMAT: libc::c_long = libc::SYS_shmat;
+#[cfg(target_arch = "x86")]
+const SYS_SHMCTL: libc::c_long = -1;
+#[cfg(not(target_arch = "x86"))]
+const SYS_SHMCTL: libc::c_long = libc::SYS_shmctl;
+#[cfg(target_arch = "x86")]
+const SYS_SHMDT: libc::c_long = -1;
+#[cfg(not(target_arch = "x86"))]
+const SYS_SHMDT: libc::c_long = libc::SYS_shmdt;
+#[cfg(target_arch = "x86")]
+const SYS_MSGGET: libc::c_long = -1;
+#[cfg(not(target_arch = "x86"))]
+const SYS_MSGGET: libc::c_long = libc::SYS_msgget;
+#[cfg(target_arch = "x86")]
+const SYS_MSGSND: libc::c_long = -1;
+#[cfg(not(target_arch = "x86"))]
+const SYS_MSGSND: libc::c_long = libc::SYS_msgsnd;
+#[cfg(target_arch = "x86")]
+const SYS_MSGRCV: libc::c_long = -1;
+#[cfg(not(target_arch = "x86"))]
+const SYS_MSGRCV: libc::c_long = libc::SYS_msgrcv;
+#[cfg(target_arch = "x86")]
+const SYS_MSGCTL: libc::c_long = -1;
+#[cfg(not(target_arch = "x86"))]
+const SYS_MSGCTL: libc::c_long = libc::SYS_msgctl;
+#[cfg(target_arch = "x86")]
+const SYS_SEMGET: libc::c_long = -1;
+#[cfg(not(target_arch = "x86"))]
+const SYS_SEMGET: libc::c_long = libc::SYS_semget;
+#[cfg(target_arch = "x86")]
+const SYS_SEMOP: libc::c_long = -1;
+#[cfg(not(target_arch = "x86"))]
+const SYS_SEMOP: libc::c_long = libc::SYS_semop;
+#[cfg(target_arch = "x86")]
+const SYS_SEMCTL: libc::c_long = -1;
+#[cfg(not(target_arch = "x86"))]
+const SYS_SEMCTL: libc::c_long = libc::SYS_semctl;
+#[cfg(target_arch = "x86")]
+const SYS_SEMTIMEDOP: libc::c_long = -1;
+#[cfg(not(target_arch = "x86"))]
+const SYS_SEMTIMEDOP: libc::c_long = libc::SYS_semtimedop;
 
 pub fn support() -> Support {
     match arch() {
@@ -145,7 +202,7 @@ fn denied_calls() -> Vec<libc::c_long> {
         libc::SYS_connect,
         libc::SYS_bind,
         libc::SYS_listen,
-        libc::SYS_accept,
+        SYS_ACCEPT,
         libc::SYS_accept4,
         // io_uring runs operations, connections included, outside the seccomp filter.
         libc::SYS_io_uring_setup,
@@ -164,18 +221,18 @@ fn denied_calls() -> Vec<libc::c_long> {
         libc::SYS_move_pages,
         // System V shared memory, message queues and semaphores: a segment or queue this user can
         // open holds what another process put there, and no path rule covers them.
-        libc::SYS_shmget,
-        libc::SYS_shmat,
-        libc::SYS_shmctl,
-        libc::SYS_shmdt,
-        libc::SYS_msgget,
-        libc::SYS_msgsnd,
-        libc::SYS_msgrcv,
-        libc::SYS_msgctl,
-        libc::SYS_semget,
-        libc::SYS_semop,
-        libc::SYS_semctl,
-        libc::SYS_semtimedop,
+        SYS_SHMGET,
+        SYS_SHMAT,
+        SYS_SHMCTL,
+        SYS_SHMDT,
+        SYS_MSGGET,
+        SYS_MSGSND,
+        SYS_MSGRCV,
+        SYS_MSGCTL,
+        SYS_SEMGET,
+        SYS_SEMOP,
+        SYS_SEMCTL,
+        SYS_SEMTIMEDOP,
         // What changes a file without Landlock having a right for it: permissions, owner, extended
         // attributes, times and flags, by path or by descriptor, on any file this user owns.
         libc::SYS_fchmod,
@@ -301,7 +358,7 @@ const FIOASYNC: u64 = 0x5452;
 ///   switch the notification on — and those requests carry no data-direction bit, so they are
 ///   named alongside the others.
 /// - `TIOCSTI` and `TIOCLINUX`, which type into a terminal the program inherited, as when
-///   `gridcraft-cli sandbox-check` runs a program from a shell.
+///   `snipegrid-cli sandbox-check` runs a program from a shell.
 /// - An `ioctl` that hands the kernel data ([`IOC_WRITE`]), as those that change a file's flags or
 ///   attributes do (`FS_IOC_SETFLAGS`, `FS_IOC_FSSETXATTR`) on a descriptor opened only to read.
 ///   Landlock's rights don't cover them for files. Those that ask, as `isatty` does, and those that
@@ -313,23 +370,23 @@ fn main_rules(me: u32) -> Result<BTreeMap<i64, Vec<SeccompRule>>> {
     let me = u64::from(me);
     let word = |arg: u8, op: SeccompCmpOp, value: u64| SeccompCondition::new(arg, SeccompCmpArgLen::Dword, op, value).map_err(not_enforced);
     let rule = |conditions: Vec<SeccompCondition>| SeccompRule::new(conditions).map_err(not_enforced);
-    let mut rules: BTreeMap<i64, Vec<SeccompRule>> = denied_calls().into_iter().map(|nr| (nr, Vec::new())).collect();
+    let mut rules: BTreeMap<i64, Vec<SeccompRule>> = denied_calls().into_iter().map(|nr| (i64::from(nr), Vec::new())).collect();
     let clone_thread = u64::try_from(libc::CLONE_THREAD).map_err(not_enforced)?;
     let new_process = SeccompCondition::new(0, SeccompCmpArgLen::Qword, SeccompCmpOp::MaskedEq(clone_thread), 0).map_err(not_enforced)?;
-    rules.insert(libc::SYS_clone, vec![rule(vec![new_process])?]);
+    rules.insert(i64::from(libc::SYS_clone), vec![rule(vec![new_process])?]);
     for nr in [libc::SYS_kill, libc::SYS_tkill, libc::SYS_tgkill, libc::SYS_rt_sigqueueinfo, libc::SYS_rt_tgsigqueueinfo] {
-        rules.insert(nr, vec![rule(vec![word(0, SeccompCmpOp::Ne, me)?])?]);
+        rules.insert(i64::from(nr), vec![rule(vec![word(0, SeccompCmpOp::Ne, me)?])?]);
     }
     // These take 0 for the caller too.
     for nr in [libc::SYS_prlimit64, libc::SYS_sched_setaffinity, libc::SYS_sched_setscheduler, libc::SYS_sched_setparam, libc::SYS_sched_setattr] {
-        rules.insert(nr, vec![rule(vec![word(0, SeccompCmpOp::Ne, me)?, word(0, SeccompCmpOp::Ne, 0)?])?]);
+        rules.insert(i64::from(nr), vec![rule(vec![word(0, SeccompCmpOp::Ne, me)?, word(0, SeccompCmpOp::Ne, 0)?])?]);
     }
     for (nr, one_process) in [(libc::SYS_setpriority, PRIO_PROCESS), (libc::SYS_ioprio_set, IOPRIO_WHO_PROCESS)] {
         let another = rule(vec![word(1, SeccompCmpOp::Ne, me)?, word(1, SeccompCmpOp::Ne, 0)?])?;
-        rules.insert(nr, vec![rule(vec![word(0, SeccompCmpOp::Ne, one_process)?])?, another]);
+        rules.insert(i64::from(nr), vec![rule(vec![word(0, SeccompCmpOp::Ne, one_process)?])?, another]);
     }
     rules.insert(
-        libc::SYS_ioctl,
+        i64::from(libc::SYS_ioctl),
         vec![
             rule(vec![word(1, SeccompCmpOp::Eq, TIOCSTI)?])?,
             rule(vec![word(1, SeccompCmpOp::Eq, TIOCLINUX)?])?,
@@ -341,7 +398,7 @@ fn main_rules(me: u32) -> Result<BTreeMap<i64, Vec<SeccompRule>>> {
         ],
     );
     rules.insert(
-        libc::SYS_fcntl,
+        i64::from(libc::SYS_fcntl),
         vec![
             rule(vec![word(1, SeccompCmpOp::Eq, F_SETOWN)?])?,
             rule(vec![word(1, SeccompCmpOp::Eq, F_SETOWN_EX)?])?,
@@ -362,7 +419,7 @@ fn seccomp() -> Result<()> {
         let errno = u32::try_from(errno).map_err(not_enforced)?;
         SeccompFilter::new(rules, SeccompAction::Allow, SeccompAction::Errno(errno), arch).and_then(BpfProgram::try_from).map_err(not_enforced)
     };
-    let clone3 = program(BTreeMap::from([(libc::SYS_clone3, Vec::new())]), libc::ENOSYS)?;
+    let clone3 = program(BTreeMap::from([(i64::from(libc::SYS_clone3), Vec::new())]), libc::ENOSYS)?;
     let main = program(main_rules(std::process::id())?, libc::EPERM)?;
     // Landlock already set no_new_privs, which installing a filter without privileges needs.
     if std::env::consts::ARCH == "x86_64" {
@@ -418,7 +475,7 @@ mod tests {
         let rules = main_rules(4242).unwrap();
         // `fcntl`'s notification commands: naming the owner to notify, both ways, choosing its
         // signal, and the switch itself.
-        assert_eq!(rules.get(&libc::SYS_fcntl).map(Vec::len), Some(4), "the asynchronous-notification commands");
+        assert_eq!(rules.get(&i64::from(libc::SYS_fcntl)).map(Vec::len), Some(4), "the asynchronous-notification commands");
         for nr in [
             libc::SYS_kill,
             libc::SYS_tkill,
@@ -433,7 +490,7 @@ mod tests {
             libc::SYS_sched_setparam,
             libc::SYS_sched_setattr,
         ] {
-            assert_eq!(rules.get(&nr).map(Vec::len), Some(if nr == libc::SYS_setpriority || nr == libc::SYS_ioprio_set { 2 } else { 1 }), "{nr}");
+            assert_eq!(rules.get(&i64::from(nr)).map(Vec::len), Some(if nr == libc::SYS_setpriority || nr == libc::SYS_ioprio_set { 2 } else { 1 }), "{nr}");
         }
         for nr in [
             libc::SYS_pidfd_open,
@@ -442,10 +499,10 @@ mod tests {
             libc::SYS_get_robust_list,
             libc::SYS_migrate_pages,
             libc::SYS_move_pages,
-            libc::SYS_shmget,
-            libc::SYS_shmat,
-            libc::SYS_msgget,
-            libc::SYS_semget,
+            SYS_SHMGET,
+            SYS_SHMAT,
+            SYS_MSGGET,
+            SYS_SEMGET,
             libc::SYS_mq_open,
             libc::SYS_mq_unlink,
             libc::SYS_mq_timedsend,
@@ -454,11 +511,11 @@ mod tests {
             libc::SYS_mq_getsetattr,
             libc::SYS_syslog,
         ] {
-            assert_eq!(rules.get(&nr).map(Vec::len), Some(0), "{nr} is refused outright");
+            assert_eq!(rules.get(&i64::from(nr)).map(Vec::len), Some(0), "{nr} is refused outright");
         }
         // The terminal rules, the socket notification ioctls (`FIOSETOWN`, `SIOCSPGRP`,
         // `FIOASYNC`), the data-carrying rule and the encryption rule.
-        assert_eq!(rules.get(&libc::SYS_ioctl).map(Vec::len), Some(7));
+        assert_eq!(rules.get(&i64::from(libc::SYS_ioctl)).map(Vec::len), Some(7));
     }
 
     #[test]
@@ -483,7 +540,7 @@ mod tests {
             (SYS_OPEN_TREE_ATTR, "open_tree_attr"),
         ];
         for (nr, name) in every_architecture {
-            assert_eq!(rules.get(&nr).map(Vec::len), Some(0), "{name}");
+            assert_eq!(rules.get(&i64::from(nr)).map(Vec::len), Some(0), "{name}");
         }
         #[cfg(target_arch = "x86_64")]
         for (nr, name) in [
@@ -494,7 +551,7 @@ mod tests {
             (libc::SYS_utimes, "utimes"),
             (libc::SYS_futimesat, "futimesat"),
         ] {
-            assert_eq!(rules.get(&nr).map(Vec::len), Some(0), "{name}");
+            assert_eq!(rules.get(&i64::from(nr)).map(Vec::len), Some(0), "{name}");
         }
     }
 

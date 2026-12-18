@@ -1,9 +1,9 @@
 //! `INFO.*` metadata table functions: documented schemas and model-backed rows.
 
-use gridcraft_dax::functions::catalog;
-use gridcraft_dax::model::{DataModel, Measure, ModelColumn, ModelTable, Relationship};
-use gridcraft_dax::value::{Scalar, TableValue};
-use gridcraft_dax::{Binder, Evaluator, parse_expression};
+use snipegrid_dax::functions::catalog;
+use snipegrid_dax::model::{DataModel, Measure, ModelColumn, ModelTable, Relationship};
+use snipegrid_dax::value::{Scalar, TableValue};
+use snipegrid_dax::{Binder, Evaluator, parse_expression};
 
 fn model() -> DataModel {
     let mut model = DataModel {
