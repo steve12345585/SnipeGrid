@@ -12,6 +12,15 @@
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.snipebrowser.snipegrid.png")),
     accent: Some([0x1f, 0x9d, 0x55]),
+    id: "snipegrid",
+    name: "SnipeGrid",
+    tagline: "Spreadsheets and data",
+    repo: "steve12345585/SnipeGrid",
+    former_ids: &["gridcraft"],
+    former_names: &["GridCraft"],
+    developer: "Snipe Group Limited",
+    bundle_id_override: Some("com.snipebrowser.snipegrid"),
+
     ..craft_update::suite::GRIDCRAFT
 };
 

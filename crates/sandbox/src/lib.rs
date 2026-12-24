@@ -29,7 +29,7 @@
 #![forbid(unsafe_code)]
 
 mod canary;
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", target_endian = "little"))]
 mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
@@ -164,15 +164,15 @@ fn confined(target: u32, args: &[OsString]) -> Result<std::convert::Infallible> 
     platform::exec(checked.program(), checked.args())
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", target_endian = "little"))]
 use linux as platform;
 #[cfg(target_os = "macos")]
 use macos as platform;
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(all(target_os = "linux", target_endian = "little"), target_os = "macos")))]
 use unsupported as platform;
 
 /// Platforms without confinement: every launch is refused.
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(all(target_os = "linux", target_endian = "little"), target_os = "macos")))]
 mod unsupported {
     use super::{Command, OsString, Path, Result, SandboxError, Support, policy::Checked};
 
@@ -200,7 +200,7 @@ mod unsupported {
 /// socket) would survive `exec`, and the confinement doesn't revoke what is already open. Refusing
 /// alone wouldn't do: in a desktop app the system's own libraries (Metal's shader cache on macOS)
 /// leave files open without close-on-exec, and they reach every child.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(all(target_os = "linux", target_endian = "little"), target_os = "macos"))]
 fn close_inherited_descriptors() -> Result<()> {
     for fd in descriptors_above_stdio()? {
         // The listing's own descriptor is on the list and is closed already; that error is fine.
@@ -215,7 +215,7 @@ fn close_inherited_descriptors() -> Result<()> {
 }
 
 /// The open descriptors above standard error, the listing's own included.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(all(target_os = "linux", target_endian = "little"), target_os = "macos"))]
 fn descriptors_above_stdio() -> Result<Vec<i32>> {
     let dir = if cfg!(target_os = "linux") { "/proc/self/fd" } else { "/dev/fd" };
     let listing = std::fs::read_dir(dir).map_err(|e| SandboxError::NotEnforced(format!("can't list open descriptors ({dir}): {e}")))?;
@@ -232,13 +232,13 @@ fn descriptors_above_stdio() -> Result<Vec<i32>> {
     Ok(above_stdio)
 }
 
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(all(target_os = "linux", target_endian = "little"), target_os = "macos")))]
 fn close_inherited_descriptors() -> Result<()> {
     Ok(())
 }
 
 /// Replaces this process with `program` (the confining platforms).
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(all(target_os = "linux", target_endian = "little"), target_os = "macos"))]
 fn exec_unix(program: &Path, args: &[OsString]) -> Result<std::convert::Infallible> {
     use std::os::unix::process::CommandExt as _;
     let mut cmd = Command::new(program);
