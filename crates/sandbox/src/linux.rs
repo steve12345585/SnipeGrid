@@ -40,59 +40,60 @@ const SYS_KEXEC_FILE_LOAD: libc::c_long = libc::SYS_kexec_file_load;
 #[cfg(target_arch = "x86")]
 const SYS_KEXEC_FILE_LOAD: libc::c_long = -1;
 // i386 has no direct syscall for these: `accept` and the SysV IPC calls multiplex through
-// `socketcall`/`ipc` there. The sandbox reports itself unsupported on i386 (`arch()`), so the
+// `socketcall`/`ipc` there. On powerpc64 the libc crate exposes no SysV IPC constants at all.
+// The sandbox reports itself unsupported on both (`arch()`), so the
 // -1 placeholders never reach a filter; they exist only so this file compiles for the check.
 #[cfg(target_arch = "x86")]
 const SYS_ACCEPT: libc::c_long = -1;
 #[cfg(not(target_arch = "x86"))]
 const SYS_ACCEPT: libc::c_long = libc::SYS_accept;
-#[cfg(target_arch = "x86")]
+#[cfg(any(target_arch = "x86", target_arch = "powerpc64"))]
 const SYS_SHMGET: libc::c_long = -1;
-#[cfg(not(target_arch = "x86"))]
+#[cfg(not(any(target_arch = "x86", target_arch = "powerpc64")))]
 const SYS_SHMGET: libc::c_long = libc::SYS_shmget;
-#[cfg(target_arch = "x86")]
+#[cfg(any(target_arch = "x86", target_arch = "powerpc64"))]
 const SYS_SHMAT: libc::c_long = -1;
-#[cfg(not(target_arch = "x86"))]
+#[cfg(not(any(target_arch = "x86", target_arch = "powerpc64")))]
 const SYS_SHMAT: libc::c_long = libc::SYS_shmat;
-#[cfg(target_arch = "x86")]
+#[cfg(any(target_arch = "x86", target_arch = "powerpc64"))]
 const SYS_SHMCTL: libc::c_long = -1;
-#[cfg(not(target_arch = "x86"))]
+#[cfg(not(any(target_arch = "x86", target_arch = "powerpc64")))]
 const SYS_SHMCTL: libc::c_long = libc::SYS_shmctl;
-#[cfg(target_arch = "x86")]
+#[cfg(any(target_arch = "x86", target_arch = "powerpc64"))]
 const SYS_SHMDT: libc::c_long = -1;
-#[cfg(not(target_arch = "x86"))]
+#[cfg(not(any(target_arch = "x86", target_arch = "powerpc64")))]
 const SYS_SHMDT: libc::c_long = libc::SYS_shmdt;
-#[cfg(target_arch = "x86")]
+#[cfg(any(target_arch = "x86", target_arch = "powerpc64"))]
 const SYS_MSGGET: libc::c_long = -1;
-#[cfg(not(target_arch = "x86"))]
+#[cfg(not(any(target_arch = "x86", target_arch = "powerpc64")))]
 const SYS_MSGGET: libc::c_long = libc::SYS_msgget;
-#[cfg(target_arch = "x86")]
+#[cfg(any(target_arch = "x86", target_arch = "powerpc64"))]
 const SYS_MSGSND: libc::c_long = -1;
-#[cfg(not(target_arch = "x86"))]
+#[cfg(not(any(target_arch = "x86", target_arch = "powerpc64")))]
 const SYS_MSGSND: libc::c_long = libc::SYS_msgsnd;
-#[cfg(target_arch = "x86")]
+#[cfg(any(target_arch = "x86", target_arch = "powerpc64"))]
 const SYS_MSGRCV: libc::c_long = -1;
-#[cfg(not(target_arch = "x86"))]
+#[cfg(not(any(target_arch = "x86", target_arch = "powerpc64")))]
 const SYS_MSGRCV: libc::c_long = libc::SYS_msgrcv;
-#[cfg(target_arch = "x86")]
+#[cfg(any(target_arch = "x86", target_arch = "powerpc64"))]
 const SYS_MSGCTL: libc::c_long = -1;
-#[cfg(not(target_arch = "x86"))]
+#[cfg(not(any(target_arch = "x86", target_arch = "powerpc64")))]
 const SYS_MSGCTL: libc::c_long = libc::SYS_msgctl;
-#[cfg(target_arch = "x86")]
+#[cfg(any(target_arch = "x86", target_arch = "powerpc64"))]
 const SYS_SEMGET: libc::c_long = -1;
-#[cfg(not(target_arch = "x86"))]
+#[cfg(not(any(target_arch = "x86", target_arch = "powerpc64")))]
 const SYS_SEMGET: libc::c_long = libc::SYS_semget;
-#[cfg(target_arch = "x86")]
+#[cfg(any(target_arch = "x86", target_arch = "powerpc64"))]
 const SYS_SEMOP: libc::c_long = -1;
-#[cfg(not(target_arch = "x86"))]
+#[cfg(not(any(target_arch = "x86", target_arch = "powerpc64")))]
 const SYS_SEMOP: libc::c_long = libc::SYS_semop;
-#[cfg(target_arch = "x86")]
+#[cfg(any(target_arch = "x86", target_arch = "powerpc64"))]
 const SYS_SEMCTL: libc::c_long = -1;
-#[cfg(not(target_arch = "x86"))]
+#[cfg(not(any(target_arch = "x86", target_arch = "powerpc64")))]
 const SYS_SEMCTL: libc::c_long = libc::SYS_semctl;
-#[cfg(target_arch = "x86")]
+#[cfg(any(target_arch = "x86", target_arch = "powerpc64"))]
 const SYS_SEMTIMEDOP: libc::c_long = -1;
-#[cfg(not(target_arch = "x86"))]
+#[cfg(not(any(target_arch = "x86", target_arch = "powerpc64")))]
 const SYS_SEMTIMEDOP: libc::c_long = libc::SYS_semtimedop;
 
 pub fn support() -> Support {
