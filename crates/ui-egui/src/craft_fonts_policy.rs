@@ -71,6 +71,11 @@ pub fn web_allowed(family: &str, style: &str) -> bool {
     WEB_ALLOWED.iter().any(|(f, s)| *f == family && *s == style)
 }
 
+/// Whether a web build serves this exact family and style on demand from `fonts/ui/`.
+pub fn web_served(family: &str, style: &str) -> bool {
+    !barred(family) && WEB_SERVED.iter().any(|(f, s)| *f == family && *s == style)
+}
+
 /// The exact script tags a required face must declare.
 pub fn required_scripts(family: &str, style: &str) -> Option<&'static [&'static str]> {
     REQUIRED_FACES.iter().chain(CHINESE_FACES.iter()).find(|(f, s, _)| *f == family && *s == style).map(|(_, _, scripts)| *scripts)
@@ -266,5 +271,26 @@ mod tests {
         let web: Vec<&str> = embeddable(&rows, true).iter().map(|r| r.family.as_str()).collect();
         assert_eq!(native, ["NanumGothic"], "the barred CJK face is never embedded natively");
         assert_eq!(web, ["NanumGothic"], "the web build keeps only allowlisted faces");
+    }
+
+    #[test]
+    /// The served Indic allowlist includes Devanagari and the other Indic faces in craft-fonts, never barred or embedded-only faces.
+    fn the_web_served_list_contains_the_indic_faces_and_never_barred_ones() {
+        for expected in [
+            ("Noto Sans Devanagari", "Regular"),
+            ("Noto Sans Bengali", "Regular"),
+            ("Noto Sans Gurmukhi", "Regular"),
+            ("Noto Sans Gujarati", "Regular"),
+            ("Noto Sans Oriya", "Regular"),
+            ("Noto Sans Tamil", "Regular"),
+            ("Noto Sans Telugu", "Regular"),
+            ("Noto Sans Kannada", "Regular"),
+            ("Noto Sans Malayalam", "Regular"),
+        ] {
+            assert!(web_served(expected.0, expected.1), "{expected:?} must be served on demand");
+            assert!(!barred(expected.0), "{expected:?} must not be barred");
+        }
+        assert!(!web_served("Noto Sans CJK SC", "Regular"));
+        assert!(!web_served("Noto Sans Arabic", "Regular"), "Arabic is embedded in WEB_ALLOWED, not served on demand");
     }
 }

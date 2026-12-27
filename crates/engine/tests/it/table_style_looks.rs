@@ -202,6 +202,72 @@ fn shown_with(s: &Session, style: &str, edit: impl Fn(&mut Table)) -> Vec<Vec<St
 }
 
 #[test]
+fn unstyled_table_keeps_its_cell_formatting_and_omits_the_style_name_on_save() {
+    let mut s = session();
+    s.execute("insert.table", json!({"range": "G1:H3", "header": true, "style": "TableStyleMedium5"})).unwrap();
+    s.execute("insert.table", json!({"range": "J1:K3", "header": true})).unwrap();
+    s.execute("home.fillColor", json!({"range": "B3", "color": "#FF0000"})).unwrap();
+    s.execute("home.fontColor", json!({"range": "B3", "color": "#00FF00"})).unwrap();
+    s.execute("home.borders", json!({"range": "C6", "preset": "bottom"})).unwrap();
+    s.execute("home.hideRows", json!({"rows": "6:6"})).unwrap();
+
+    // Generate the input in memory. Remove the first table's name attribute independently
+    // of how the writer handles an empty model style.
+    let part = "xl/tables/table1.xml";
+    let bytes = io::save_bytes(&s.doc().unwrap().wb, "tables.xlsx").unwrap();
+    let mut input = zip::ZipArchive::new(Cursor::new(bytes)).unwrap();
+    let mut fixture = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    for index in 0..input.len() {
+        let mut entry = input.by_index(index).unwrap();
+        if entry.name().unwrap() == part {
+            let mut xml = String::new();
+            entry.read_to_string(&mut xml).unwrap();
+            let unstyled = xml.replacen(r#" name="TableStyleMedium2""#, "", 1);
+            assert_ne!(unstyled, xml);
+            fixture.start_file(part, zip::write::SimpleFileOptions::default()).unwrap();
+            fixture.write_all(unstyled.as_bytes()).unwrap();
+        } else {
+            fixture.raw_copy_file(entry).unwrap();
+        }
+    }
+    let fixture = fixture.finish().unwrap().into_inner();
+    let (imported, _) = io::open_bytes("tables.xlsx", &fixture).unwrap();
+    assert!(imported.sheet(0).unwrap().tables[0].style.is_empty());
+    let saved = io::save_bytes(&imported, "tables.xlsx").unwrap();
+
+    let mut xml = String::new();
+    zip::ZipArchive::new(Cursor::new(&saved)).unwrap().by_name(part).unwrap().read_to_string(&mut xml).unwrap();
+    let (style_attrs, _) = xml.split_once("<tableStyleInfo").unwrap().1.split_once("/>").unwrap();
+    assert!(!style_attrs.contains("name="), "{style_attrs}");
+    for flag in [r#"showFirstColumn="0""#, r#"showLastColumn="0""#, r#"showRowStripes="1""#, r#"showColumnStripes="0""#] {
+        assert!(style_attrs.contains(flag), "{style_attrs}");
+    }
+    assert!(xml.contains(r#"<autoFilter ref="A1:E6""#));
+
+    let (reopened, _) = io::open_bytes("tables.xlsx", &saved).unwrap();
+    let sh = reopened.sheet(0).unwrap();
+    let [unstyled, named, fresh] = sh.tables.as_slice() else { panic!("expected three tables") };
+    assert_eq!(unstyled.range.a1(), "A1:E6");
+    assert!(unstyled.style.is_empty() && unstyled.banded_rows && unstyled.filter_button);
+    assert_eq!(named.style, "TableStyleMedium5");
+    assert_eq!(fresh.style, "TableStyleMedium2");
+    let own = |cell| reopened.styles.get(sh.style_id(cell));
+    let shown = |table: &Table, cell| table_cell_shown_style(&reopened, 0, table, shown_edges(sh, table), cell);
+    let formatted = CellRef::new(2, 1);
+    assert_eq!(own(formatted).fill, Fill::solid(Color::Rgb(0xFF0000)));
+    assert_eq!(own(formatted).font.color, Color::Rgb(0x00FF00));
+    assert_eq!(own(CellRef::new(5, 2)).borders.bottom.style, BorderStyle::Thin);
+    assert!(sh.is_row_hidden(5));
+    for cell in [CellRef::new(0, 0), CellRef::new(1, 1), formatted, CellRef::new(4, 2)] {
+        assert_eq!(&table_cell_style(&reopened, 0, unstyled, cell), own(cell));
+        assert_eq!(&shown(unstyled, cell), own(cell));
+    }
+    for t in [named, fresh] {
+        assert_ne!(&shown(t, t.range.start), own(t.range.start));
+    }
+}
+
+#[test]
 fn frame_follows_the_last_visible_row_and_column() {
     let frame = thin(Color::Theme(4, 400));
     // Nothing hidden: the shown look is the table look.

@@ -74,8 +74,13 @@ if [[ "$SKIP_BUILD" = 0 ]]; then
   else
     (cd "$ROOT" && cargo build --release -p snipegrid -p snipegrid-cli)
   fi
+  # The man-and-completions example writes gridcraft-cli's man pages and shell completions below. It is built in its own
+  # cargo run: built with the binaries, its dev-dependencies' features would be unified into them. It runs on the build
+  # host, so a cross build still builds it for the host.
+  (cd "$ROOT" && env -u CARGO_BUILD_TARGET cargo build --release --locked -p gridcraft-cli --example man-and-completions)
 fi
 BIN="$CARGO_TARGET_DIR/${CROSS_TARGET:+$CROSS_TARGET/}release"
+HOST_BIN="$CARGO_TARGET_DIR/release"
 WORK="$CARGO_TARGET_DIR/linux-package"
 STAGE="$WORK/root"
 rm -rf "$WORK"

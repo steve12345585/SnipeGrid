@@ -30,7 +30,8 @@ fn version_and_usage() {
     assert!(!o.status.success());
     assert!(String::from_utf8_lossy(&o.stderr).contains("unknown subcommand"));
     let o = run(&[]);
-    assert!(!o.status.success());
+    assert_eq!(o.status.code(), Some(2));
+    assert!(o.stdout.is_empty() && String::from_utf8_lossy(&o.stderr).contains("Usage: gridcraft-cli"));
 }
 
 #[test]
@@ -287,7 +288,7 @@ fn a_script_line_with_an_unknown_key_stops_the_run() {
     assert!(!info.contains("Sheet2"), "and no sheet was added with a default name: {info}");
 
     // The usage text says what a line looks like, which is how this was found.
-    let usage = String::from_utf8_lossy(&run(&[]).stderr).into_owned() + &String::from_utf8_lossy(&run(&["--help"]).stdout);
+    let usage = ok(&["run", "--help"]);
     assert!(usage.contains(r#"{"command": "id", "params": {…}}"#), "{usage}");
 
     let _ = std::fs::remove_dir_all(&dir);

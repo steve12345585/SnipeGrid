@@ -39,11 +39,11 @@ cargo install --path apps/snipegrid-cli     # or: cargo run -p snipegrid-cli -- 
 ```sh
 snipegrid-cli run [--in FILE | --sample budget|sales|grades] \
     [--cmd 'id={json}']... [--script steps.jsonl] \
-    [--out FILE] [--print RANGE|used] [--sheet S] [--csv] [--formulas] [--quiet]
+    [--out FILE] [--overwrite] [--print RANGE|used] [--sheet S] [--csv] [--formulas] [--quiet]
 ```
 
 Opens a file (or a sample, or a blank workbook), runs `--cmd` and `--script` steps in the order given, then saves
-`--out` and prints each `--print` range. Each non-null command result is printed as a JSON line unless `--quiet`.
+`--out` and prints each `--print` range. `--out` that names the same file as `--in` requires `--overwrite`. Each non-null command result is printed as a JSON line unless `--quiet`.
 The first failing step stops the run with a non-zero exit.
 
 A `--cmd` is `id`, `id={json}` or `id {json}`. A script has one command per line in the same forms, or as JSON objects
@@ -54,7 +54,7 @@ snipegrid-cli run --in book.xlsx \
   --cmd 'home.bold={"range":"A1:C1"}' \
   --cmd 'cell.set={"cell":"D2","input":"=B2*C2"}' \
   --cmd 'edit.fillDown={"range":"D2:D20"}' \
-  --out book.xlsx --print A1:D5
+  --out book-out.xlsx --print A1:D5
 ```
 
 Command ids and parameters: `snipegrid-cli commands`.

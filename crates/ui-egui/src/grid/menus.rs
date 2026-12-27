@@ -60,22 +60,45 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
                 field.request_focus();
             }
             let needle = search.trim().to_lowercase();
+            if app.grid.filter_narrow_search
+                && let Some(edited_in) = &app.grid.filter_edited_search
+                && *edited_in != needle
+            {
+                app.grid.filter_narrow_search = false;
+                app.grid.filter_edited_search = None;
+            }
             let matches = |v: &str| needle.is_empty() || v.to_lowercase().contains(&needle);
+            let mut edited = false;
             let all = checks.iter().filter(|c| matches(&c.label)).all(|c| c.checked);
             let mut all_new = all;
             let label = if needle.is_empty() { "(Select All)" } else { "(Select All Search Results)" };
             if ui.checkbox(&mut all_new, label).changed() {
                 for c in checks.iter_mut().filter(|c| matches(&c.label)) {
-                    c.checked = all_new;
+                    if c.checked != all_new {
+                        c.checked = all_new;
+                        edited = true;
+                    }
                 }
             }
             // Full width: shrunk to the longest value, the scroll bar sat mid-menu and the wheel only
             // worked over the values themselves (#432).
             egui::ScrollArea::vertical().max_height(220.0).auto_shrink([false, true]).show(ui, |ui| {
                 for c in checks.iter_mut().filter(|c| matches(&c.label)) {
-                    ui.checkbox(&mut c.checked, c.label.as_str());
+                    if ui.checkbox(&mut c.checked, c.label.as_str()).changed() {
+                        edited = true;
+                    }
                 }
             });
+            if edited && app.grid.filter_narrow_search {
+                if needle.is_empty() {
+                    app.grid.filter_narrow_search = false;
+                    app.grid.filter_edited_search = None;
+                } else if checks.iter().all(|c| c.checked) {
+                    app.grid.filter_edited_search = None;
+                } else {
+                    app.grid.filter_edited_search = Some(needle.clone());
+                }
+            }
             app.grid.filter_checks = Some(checks.clone());
             app.grid.filter_search.clone_from(&search);
             let visible_checks: Vec<snipegrid_engine::cmd::data::FilterChoice> = checks
@@ -111,10 +134,7 @@ pub(super) fn filter_menu(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, was_
         });
     });
     if close || popup_dismissed(&response.response, was_open) {
-        app.grid.filter_checks = None;
-        app.grid.filter_search.clear();
-        app.grid.filter_buttons.clear();
-        app.grid.filter_menu = None;
+        app.grid.close_filter_menu();
     }
 }
 

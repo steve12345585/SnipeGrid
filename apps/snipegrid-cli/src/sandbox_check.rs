@@ -12,7 +12,6 @@
 
 use std::ffi::OsString;
 use std::path::PathBuf;
-use std::process::ExitCode;
 
 use snipegrid_sandbox::{Canary, Policy, REFUSED_EXIT_CODE, REPORT_FLAG, Support};
 
@@ -28,38 +27,41 @@ pub fn main(args: &[String]) -> ExitCode {
 
 fn run(args: &[String]) -> Result<ExitCode, String> {
     let mut policy = Policy::new().with_system_libraries();
-    let mut it = args.iter();
-    let mut program: Option<(PathBuf, Vec<OsString>)> = None;
-    while let Some(a) = it.next() {
-        match a.as_str() {
-            "--read" => policy = policy.read(it.next().ok_or("--read needs a path")?),
-            "--exec" => policy = policy.exec(it.next().ok_or("--exec needs a path")?),
-            "--" => {
-                let p = it.next().ok_or("a program follows `--`")?;
-                program = Some((PathBuf::from(p), it.by_ref().map(OsString::from).collect()));
-            }
-            other => return Err(format!("unknown option `{other}`")),
-        }
+    for path in &a.read {
+        policy = policy.read(path);
+    }
+    for path in &a.exec {
+        policy = policy.exec(path);
+    }
+    let program: Option<(PathBuf, Vec<OsString>)> = a.program.split_first().map(|(p, rest)| (PathBuf::from(p), rest.to_vec()));
+    let exe = std::env::current_exe().map_err(|e| CliError::Sandbox(e.to_string()))?;
+    // The self-test re-runs this executable with REPORT_FLAG. That only works when this process is the gridcraft-cli
+    // binary (its `main` calls `handle_args` first). A host that only called `run` — a test binary, for example — would
+    // not run the probes. This is checked before anything is printed, so a refused self-test writes nothing to stdout.
+    if program.is_none() && !is_gridcraft_cli_binary(&exe) {
+        return Err(CliError::Sandbox(
+            "the self-test must be run through the gridcraft-cli binary (pass a program after `--` to confine one from any host)".into(),
+        ));
     }
     // With a program, its standard output is passed through untouched, so this command's own
     // lines go to standard error; the self-test's report is the output, on standard output.
     let report = program.is_none();
-    let say = |line: String| {
+    let say = |io: &mut Io, line: String| -> Result<(), CliError> {
         if report {
-            outln!("{line}");
+            outln!(io, "{line}");
         } else {
-            eprintln!("{line}");
+            errln!(io, "{line}");
         }
+        Ok(())
     };
     match snipegrid_sandbox::support() {
         Support::Available(how) => say(format!("sandbox: available ({how})")),
         Support::Unsupported(why) => {
-            say(format!("sandbox: unsupported ({why})"));
-            return Ok(ExitCode::from(2));
+            say(io, format!("sandbox: unsupported ({why})"))?;
+            return Ok(2);
         }
     }
-    let canary = Canary::create().map_err(|e| e.to_string())?;
-    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let canary = Canary::create().map_err(|e| CliError::Sandbox(e.to_string()))?;
     let (program, program_args) = match program {
         Some((p, a)) => (p, a),
         // A confined copy of this program, reporting each attempt; it reads its own executable as
@@ -75,8 +77,11 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
     drop(canary);
     match status.code() {
         Some(0) => {
-            say(if report { "result: every attempt is as the sandbox requires" } else { "result: the program ran confined and succeeded" }.into());
-            Ok(ExitCode::SUCCESS)
+            say(
+                io,
+                if report { "result: every attempt is as the sandbox requires" } else { "result: the program ran confined and succeeded" }.into(),
+            )?;
+            Ok(0)
         }
         Some(REFUSED_EXIT_CODE) => {
             // The launcher's refusal and a program's own exit share the code; the launcher's reason,
@@ -87,12 +92,23 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
             Ok(ExitCode::FAILURE)
         }
         other => {
-            say(format!(
-                "result: {} ({})",
-                if report { "some attempts are not as the sandbox requires" } else { "the program failed" },
-                other.map_or("no exit code".into(), |c| format!("exit code {c}"))
-            ));
-            Ok(ExitCode::FAILURE)
+            say(
+                io,
+                format!(
+                    "result: {} ({})",
+                    if report { "some attempts are not as the sandbox requires" } else { "the program failed" },
+                    other.map_or("no exit code".into(), |c| format!("exit code {c}"))
+                ),
+            )?;
+            Ok(1)
         }
     }
+}
+
+/// The installed CLI, including the nightly package's renamed command.
+fn is_gridcraft_cli_binary(exe: &std::path::Path) -> bool {
+    exe.file_name()
+        .and_then(|n| n.to_str())
+        .map(|n| n.strip_suffix(".exe").unwrap_or(n))
+        .is_some_and(|n| n == "gridcraft-cli" || n == "gridcraft-nightly-cli")
 }

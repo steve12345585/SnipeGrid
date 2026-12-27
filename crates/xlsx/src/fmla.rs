@@ -182,7 +182,7 @@ fn strip_param_prefixes(e: Expr) -> Expr {
 const DUMMY_FUNCTION: &str = "__xludf.DUMMYFUNCTION";
 
 /// Whether `text` may hold Google Sheets' export wrapper: a cheap test before parsing.
-fn mentions_dummy_function(text: &str) -> bool {
+pub(crate) fn mentions_dummy_function(text: &str) -> bool {
     const NEEDLE: &[u8] = b"DUMMYFUNCTION";
     text.as_bytes().windows(NEEDLE.len()).any(|w| w.eq_ignore_ascii_case(NEEDLE))
 }
@@ -198,11 +198,8 @@ pub(crate) fn unwrap_google_sheets(text: &str, known: &dyn Fn(&str) -> bool) -> 
     Some(snipegrid_formula::print(&strip_param_prefixes(unwrapped)))
 }
 
-/// The original formula inside Google Sheets' export wrapper
-/// `IFERROR(__xludf.DUMMYFUNCTION("<formula, quotes doubled>"),<cached value>)`, if `e` is that
-/// wrapper, the text parses and every function it calls is `known`. The parser has already undone
-/// the doubled quotes. The cached value is also the cell's `<v>`, which the reader keeps.
-fn dummy_function_inner(e: &Expr, known: &dyn Fn(&str) -> bool) -> Option<Expr> {
+/// The source text inside a Google Sheets export wrapper, with doubled quotes already undone by the parser.
+fn dummy_function_source(e: &Expr) -> Option<&str> {
     let Expr::Call(name, args) = e else { return None };
     // The parser has already dropped an `_xlfn.` prefix from IFERROR.
     if !name.eq_ignore_ascii_case("IFERROR") {
@@ -213,6 +210,12 @@ fn dummy_function_inner(e: &Expr, known: &dyn Fn(&str) -> bool) -> Option<Expr> 
         return None;
     }
     let [Expr::Text(src)] = inner.as_slice() else { return None };
+    Some(src)
+}
+
+/// The original formula if GridCraft can calculate every function it calls.
+fn dummy_function_inner(e: &Expr, known: &dyn Fn(&str) -> bool) -> Option<Expr> {
+    let src = dummy_function_source(e)?;
     // The text came out of a formula within the length limit, so it is within it too; check
     // anyway rather than rely on that.
     if src.len() > snipegrid_formula::MAX_FORMULA_LEN && src.chars().count() > snipegrid_formula::MAX_FORMULA_LEN {
