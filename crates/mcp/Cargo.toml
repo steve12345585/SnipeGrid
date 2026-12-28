@@ -21,5 +21,5 @@ log = { workspace = true }
 [dev-dependencies]
 # The framework's control server, which the desktop app's agent link runs, for the window tests.
 craft-automation = { workspace = true, features = ["agents", "ui"] }
-craft-ui = { git = "https://github.com/steve12345585/snipe-libs", rev = "47f84937f876e3db6d5fba8871fdc5db77ecfe49" }
+craft-ui = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
 egui = { workspace = true }

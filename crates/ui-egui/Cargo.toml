@@ -11,7 +11,7 @@ workspace = true
 [dependencies]
 # The UI runtime that hosts this egui UI (`src/framework.rs`) and the framework dialogs, from the
 # one craft-libs revision every craft-libs dependency uses (see the root Cargo.toml).
-craft-ui = { git = "https://github.com/steve12345585/snipe-libs", rev = "47f84937f876e3db6d5fba8871fdc5db77ecfe49" }
+craft-ui = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
 craft-behavior = { workspace = true }
 craft-fonts-build = { workspace = true }
 craft-host = { workspace = true }
