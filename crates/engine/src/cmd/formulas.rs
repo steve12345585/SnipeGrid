@@ -876,7 +876,7 @@ fn trace_error(s: &mut Session, p: &Json) -> Result<Json> {
         let anchor = d.wb.sheet(si).filter(|sh| sh.cell(c).is_none_or(|x| x.formula.is_none())).and_then(|sh| sh.spill_anchor(c));
         let at = anchor.unwrap_or(c);
         let formula = d.wb.sheet(si).and_then(|sh| sh.cell(at)).and_then(|x| x.formula.as_ref());
-        let mut areas = formula.and_then(|f| f.with_expr(|e| gridcraft_calc::eval::references_in_order(&d.wb, si, e))).unwrap_or_default();
+        let mut areas = formula.and_then(|f| f.with_expr(|e| snipegrid_calc::eval::references_in_order(&d.wb, si, e))).unwrap_or_default();
         areas.extend(d.calc.graph.precedents_of((si, at)));
         areas
     };

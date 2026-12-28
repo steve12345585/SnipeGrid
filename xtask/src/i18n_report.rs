@@ -81,7 +81,7 @@ fn count_shared(_: &mut BTreeMap<String, BTreeSet<String>>, _: &Path, _: &str) -
 struct Shared {
     /// `common.tsv`, the rows every Craft app shares.
     common: BTreeSet<String>,
-    /// `gridcraft.tsv`.
+    /// `snipegrid.tsv`.
     app: BTreeSet<String>,
 }
 
@@ -93,9 +93,9 @@ struct Shared {
 fn shared_catalogs(checkout: &Path, languages: &str) -> Result<BTreeMap<String, Shared>, String> {
     // The helper also writes the table a build includes, which the report has no use for. The folder
     // must be new, so nothing planted in a shared temporary folder is written through.
-    let scratch = std::env::temp_dir().join(format!("gridcraft-i18n-report-{}-{:?}", std::process::id(), std::thread::current().id()));
+    let scratch = std::env::temp_dir().join(format!("snipegrid-i18n-report-{}-{:?}", std::process::id(), std::thread::current().id()));
     std::fs::create_dir(&scratch).map_err(|e| format!("cannot create {}: {e}", scratch.display()))?;
-    let locales = craft_i18n_build::Catalogs::new("gridcraft").dir(checkout).required(true).write(scratch.join("craft_i18n.rs"));
+    let locales = craft_i18n_build::Catalogs::new("snipegrid").dir(checkout).required(true).write(scratch.join("craft_i18n.rs"));
     let _ = std::fs::remove_dir_all(&scratch);
     let mut found = BTreeMap::new();
     for locale in locales.map_err(|e| e.to_string())? {
@@ -146,7 +146,7 @@ fn tsv_keys(text: &str) -> BTreeSet<String> {
 }
 
 /// Adds to each catalog the known keys its shared catalogs answer, by their own row or the label's
-/// plain one. A label only craft-i18n's `gridcraft.tsv` has is a known key too.
+/// plain one. A label only craft-i18n's `snipegrid.tsv` has is a known key too.
 #[cfg(feature = "engine")]
 fn add_shared(catalogs: &mut BTreeMap<String, BTreeSet<String>>, shared: &BTreeMap<String, Shared>) {
     let mut known: BTreeSet<String> = catalogs.values().flatten().cloned().collect();
@@ -376,12 +376,12 @@ mod tests {
 
     #[test]
     fn a_checkout_is_counted_or_reported_as_not_counted() {
-        let checkout = std::env::temp_dir().join(format!("gridcraft-i18n-report-{}", std::process::id()));
+        let checkout = std::env::temp_dir().join(format!("snipegrid-i18n-report-{}", std::process::id()));
         for (file, text) in [
-            ("hi/gridcraft.tsv", "\tPaste\tx\n"),
-            ("pt-BR/gridcraft.tsv", "\tPaste\tx\n"),
+            ("hi/snipegrid.tsv", "\tPaste\tx\n"),
+            ("pt-BR/snipegrid.tsv", "\tPaste\tx\n"),
             ("pt/common.tsv", "\tUndo\tx\n"),
-            ("xx/gridcraft.tsv", ""),
+            ("xx/snipegrid.tsv", ""),
         ] {
             let path = checkout.join("locales").join(file);
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -391,7 +391,7 @@ mod tests {
         let languages = "Self::Hi => \"hi\", Self::PtBr => \"pt\",";
         let mut catalogs = own.clone();
         let note = count_shared(&mut catalogs, &checkout, languages);
-        // Not UTF-8, so it can't be read; and a language GridCraft doesn't have.
+        // Not UTF-8, so it can't be read; and a language SnipeGrid doesn't have.
         std::fs::write(checkout.join("locales/xx/common.tsv"), [0xff]).unwrap();
         let mut rejected = own.clone();
         let rejected_note = count_shared(&mut rejected, &checkout, languages);
@@ -415,7 +415,7 @@ mod tests {
     #[cfg(feature = "engine")]
     fn hindi_checkout(name: &str) -> (std::path::PathBuf, std::path::PathBuf) {
         let checkout = Path::new("../target").join(format!("i18n-report-{name}-{}", std::process::id()));
-        let catalog = checkout.join("locales/hi/gridcraft.tsv");
+        let catalog = checkout.join("locales/hi/snipegrid.tsv");
         std::fs::create_dir_all(catalog.parent().unwrap()).unwrap();
         std::fs::write(&catalog, "\tPaste\tx\n#").unwrap();
         (checkout, catalog)

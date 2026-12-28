@@ -18,8 +18,8 @@ pub fn app_spec() -> AppProfileSpec {
     AppProfileSpec {
         app_id: "snipegrid",
         display_name: "SnipeGrid",
-        // The GridCraft-era names stay forbidden too: nightly must never read or write them.
-        stable_dir_names: &["snipegrid", "SnipeGrid", "gridcraft", "GridCraft"],
+        // The SnipeGrid-era names stay forbidden too: nightly must never read or write them.
+        stable_dir_names: &["snipegrid", "SnipeGrid", "snipegrid", "SnipeGrid"],
         stable_package_id: snipegrid_ui_egui::channel::APP_ID,
         nightly_package_id: snipegrid_ui_egui::channel::NIGHTLY_PACKAGE_ID,
         profile_root_env: None,
@@ -49,16 +49,16 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
         let mut roots = Vec::new();
         if let Some(local) = non_empty_abs(&env, "LOCALAPPDATA") {
             roots.push(local.join("Programs").join("Snipe").join("SnipeGrid"));
-            roots.push(local.join("Programs").join("Snipe").join("GridCraft")); // i18n-exempt: a path component
+            roots.push(local.join("Programs").join("Snipe").join("SnipeGrid")); // i18n-exempt: a path component
         }
         if let Some(profile) = non_empty_abs(&env, "USERPROFILE") {
             roots.push(profile.join(".snipegrid"));
-            roots.push(profile.join(".gridcraft")); // i18n-exempt: a path component
+            roots.push(profile.join(".snipegrid")); // i18n-exempt: a path component
         }
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs(&env, key) {
                 roots.push(base.join("Snipe").join("SnipeGrid"));
-                roots.push(base.join("Snipe").join("GridCraft")); // i18n-exempt: a path component
+                roots.push(base.join("Snipe").join("SnipeGrid")); // i18n-exempt: a path component
             }
         }
         roots
@@ -66,26 +66,26 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
 
     #[cfg(all(unix, not(target_os = "macos")))]
     {
-        let mut roots: Vec<PathBuf> = ["/usr/bin/snipegrid", "/usr/local/bin/snipegrid", "/opt/snipegrid", "/usr/bin/gridcraft", "/usr/local/bin/gridcraft", "/opt/gridcraft"].into_iter().map(PathBuf::from).collect();
+        let mut roots: Vec<PathBuf> = ["/usr/bin/snipegrid", "/usr/local/bin/snipegrid", "/opt/snipegrid", "/usr/bin/snipegrid", "/usr/local/bin/snipegrid", "/opt/snipegrid"].into_iter().map(PathBuf::from).collect();
         // The stable Flatpak keeps its data in its own per-app folder.
         if let Some(home) = non_empty_abs(&env, "HOME") {
             roots.push(home.join(".var/app/com.snipebrowser.snipegrid"));
-            roots.push(home.join(".var/app/ai.storyteller.gridcraft")); // i18n-exempt: a flatpak id
+            roots.push(home.join(".var/app/com.snipebrowser.snipegrid")); // i18n-exempt: a flatpak id
         }
         roots
     }
 
     #[cfg(target_os = "macos")]
     {
-        let mut roots = vec![PathBuf::from("/Applications/SnipeGrid.app"), PathBuf::from("/Applications/GridCraft.app")];
+        let mut roots = vec![PathBuf::from("/Applications/SnipeGrid.app"), PathBuf::from("/Applications/SnipeGrid.app")];
         if let Some(home) = non_empty_abs(&env, "HOME") {
             let library = home.join("Library");
             roots.push(library.join("Preferences/com.snipebrowser.snipegrid.plist"));
-            roots.push(library.join("Preferences/ai.storyteller.gridcraft.plist")); // i18n-exempt: a path component
+            roots.push(library.join("Preferences/com.snipebrowser.snipegrid.plist")); // i18n-exempt: a path component
             roots.push(library.join("Saved Application State/com.snipebrowser.snipegrid.savedState"));
-            roots.push(library.join("Saved Application State/ai.storyteller.gridcraft.savedState")); // i18n-exempt: a path component
+            roots.push(library.join("Saved Application State/com.snipebrowser.snipegrid.savedState")); // i18n-exempt: a path component
             roots.push(home.join("Applications/SnipeGrid.app"));
-            roots.push(home.join("Applications/GridCraft.app")); // i18n-exempt: a path component
+            roots.push(home.join("Applications/SnipeGrid.app")); // i18n-exempt: a path component
         }
         roots
     }

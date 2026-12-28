@@ -336,7 +336,7 @@ impl KeptReader {
             if let Err(why) = self.keep(cx, &mut p, std::slice::from_ref(r), &mut seen) {
                 cx.warn(format!("{} part {} was dropped: {why}", kind(&r.rel_type), r.target));
                 // The data model is kept on its own, connections or not: a save must not lose it,
-                // and GridCraft refuses to write a package without a model it could not keep. A
+                // and SnipeGrid refuses to write a package without a model it could not keep. A
                 // dangling relationship names a part the package never held, so nothing was lost
                 // there (`closure` fails it with "is missing") and no drop is recorded.
                 if kind(&r.rel_type) == "powerPivotData" && cx.pkg.has(&r.target) {
@@ -457,7 +457,7 @@ impl KeptReader {
                     no_connections += 1;
                     continue;
                 }
-                // A workbook written without the model part still carries its PivotTable: GridCraft
+                // A workbook written without the model part still carries its PivotTable: SnipeGrid
                 // writes that shape when the caller has no model bytes, and dropping it on the next
                 // save would lose the user's pivot. Only a model the package held and the keep budget
                 // refused makes the cache unusable — the recorded drop, whatever the part's name, not

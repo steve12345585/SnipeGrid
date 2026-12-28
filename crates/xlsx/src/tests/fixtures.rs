@@ -310,7 +310,7 @@ fn dxf_outline_font_survives_save() {
 /// format, or absent; saving must preserve those three meanings without adding flags to Normal.
 #[test]
 fn shadow_condense_and_extend_survive_save() {
-    fn flags(style: &gridcraft_model::Style) -> ([bool; 3], [bool; 3]) {
+    fn flags(style: &snipegrid_model::Style) -> ([bool; 3], [bool; 3]) {
         let font = &style.font;
         let stated = &style.dxf_stated;
         ([font.shadow, font.condense, font.extend], [stated.shadow, stated.condense, stated.extend])

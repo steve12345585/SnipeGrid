@@ -112,8 +112,8 @@ fn pasting_a_web_address_creates_a_styled_link_in_the_same_undo_step() {
     assert_eq!(link.target, url);
     assert!(link.external);
     let style = wb.styles.get(sheet.style_id(at));
-    assert_eq!(style.font.color, gridcraft_model::Color::Theme(10, 0));
-    assert_eq!(style.font.underline, gridcraft_model::Underline::Single);
+    assert_eq!(style.font.color, snipegrid_model::Color::Theme(10, 0));
+    assert_eq!(style.font.underline, snipegrid_model::Underline::Single);
     let error = s.execute("link.open", json!({"cell": "C3"})).unwrap_err();
     assert!(error.to_string().contains(crate::links::NEEDS_CONFIRMATION));
     assert!(s.take_ui_requests().is_empty());
@@ -158,8 +158,8 @@ fn replacing_a_pasted_address_drops_its_link_but_keeps_descriptive_links() {
     assert!(link(&s, at).is_none());
     let wb = &s.doc().unwrap().wb;
     let font = &wb.styles.get(wb.active().unwrap().style_id(at)).font;
-    assert_eq!(font.color, gridcraft_model::Color::Auto);
-    assert_eq!(font.underline, gridcraft_model::Underline::None);
+    assert_eq!(font.color, snipegrid_model::Color::Auto);
+    assert_eq!(font.underline, snipegrid_model::Underline::None);
     assert!(font.bold);
     s.execute("edit.undo", json!({})).unwrap();
     assert_eq!(v(&s, "A1"), Value::text(address));
@@ -218,8 +218,8 @@ fn internal_paste_clears_stale_automatic_hyperlinks_and_keeps_other_links() {
     assert!(link(&s, "A6").is_none());
     let wb = &s.doc().unwrap().wb;
     let font = &wb.styles.get(wb.active().unwrap().style_id(at("A6"))).font;
-    assert_eq!(font.color, gridcraft_model::Color::Auto);
-    assert_eq!(font.underline, gridcraft_model::Underline::None);
+    assert_eq!(font.color, snipegrid_model::Color::Auto);
+    assert_eq!(font.underline, snipegrid_model::Underline::None);
     s.execute("edit.pasteSpecial", json!({"what": "formats", "at": "A5"})).unwrap();
     assert_eq!(v(&s, "A5"), Value::text(address));
     assert_eq!(link(&s, "A5"), Some(format_only));
@@ -233,8 +233,8 @@ fn internal_paste_clears_stale_automatic_hyperlinks_and_keeps_other_links() {
     assert_eq!(v(&s, "A3"), Value::text(address));
     assert_eq!(link(&s, "A3"), Some(skip));
 
-    let saved = gridcraft_xlsx::write_xlsx(&s.doc().unwrap().wb).unwrap();
-    let (reopened, _) = gridcraft_xlsx::read_xlsx(&saved).unwrap();
+    let saved = snipegrid_xlsx::write_xlsx(&s.doc().unwrap().wb).unwrap();
+    let (reopened, _) = snipegrid_xlsx::read_xlsx(&saved).unwrap();
     assert_eq!(reopened.sheet(0).unwrap().value(at("A1")), Value::text("Label"));
     assert!(crate::links::cell_link(&reopened, 0, at("A1")).is_none());
     assert_eq!(crate::links::cell_link(&reopened, 0, at("A2")), Some(source));
@@ -866,7 +866,7 @@ fn countblank_propagates_a_broken_reference_but_skips_error_cells() {
         s.execute("cell.set", json!({"cell": cell, "input": input})).unwrap();
     }
 
-    let broken = Value::Error(gridcraft_core::CellError::Ref);
+    let broken = Value::Error(snipegrid_core::CellError::Ref);
     assert_eq!(v(&s, "A1"), broken, "the valid cell holds a reference error");
     assert_eq!(v(&s, "B1"), broken, "the literal broken reference propagates");
     assert_eq!(v(&s, "B2"), Value::Number(0.0));
@@ -944,7 +944,7 @@ fn undo_depth(s: &Session) -> usize {
     s.doc().unwrap().undo.len()
 }
 
-fn workbook(s: &Session) -> gridcraft_model::Workbook {
+fn workbook(s: &Session) -> snipegrid_model::Workbook {
     (*s.doc().unwrap().wb).clone()
 }
 
@@ -1378,7 +1378,7 @@ fn shape_outline_makes_an_imported_no_line_shape_visible() {
     s.execute("chart.shapeOutline", json!({"kind": "shape", "id": id, "color": "#FF0000"})).unwrap();
     let shape = s.doc().unwrap().wb.active().unwrap().shapes[0].clone();
     assert!(!shape.format.no_line);
-    assert_eq!(shape.line, gridcraft_model::Color::from_hex("#FF0000").unwrap());
+    assert_eq!(shape.line, snipegrid_model::Color::from_hex("#FF0000").unwrap());
 }
 
 #[test]
@@ -1628,8 +1628,8 @@ fn no_border_handles_sheet_corners_without_creating_out_of_bounds_cells() {
 /// (or clear them, for `none`); a name outside the list fails without touching the workbook.
 #[test]
 fn borders_accept_every_listed_preset_and_reject_the_rest() {
-    use gridcraft_core::RangeRef;
-    use gridcraft_model::Borders;
+    use snipegrid_core::RangeRef;
+    use snipegrid_model::Borders;
 
     let params = s().commands().into_iter().find(|c| c.id == "home.borders").unwrap().params;
     for preset in crate::cmd::format::BORDER_PRESETS {
@@ -2522,7 +2522,7 @@ fn sorting_reopened_table_reapplies_the_table_filter() {
         let sh = std::sync::Arc::make_mut(&mut s.doc_mut().unwrap().wb).sheet_mut(0).unwrap();
         sh.autofilter = None;
         sh.tables[0].filter =
-            vec![(1, gridcraft_model::FilterCriterion::Values { values: vec!["Keep".into()], blanks: false, identities: Vec::new() })];
+            vec![(1, snipegrid_model::FilterCriterion::Values { values: vec!["Keep".into()], blanks: false, identities: Vec::new() })];
         for r in 1..=5u32 {
             sh.rows.entry(r).or_default().hidden = sh.value(CellRef::new(r, 1)) != Value::from("Keep");
         }
@@ -2600,7 +2600,7 @@ fn sorting_reopened_table_refilters_on_formulas_reading_cells_outside_it() {
         let sh = std::sync::Arc::make_mut(&mut s.doc_mut().unwrap().wb).sheet_mut(0).unwrap();
         sh.autofilter = None;
         sh.tables[0].filter =
-            vec![(1, gridcraft_model::FilterCriterion::Values { values: vec!["Keep".into()], blanks: false, identities: Vec::new() })];
+            vec![(1, snipegrid_model::FilterCriterion::Values { values: vec!["Keep".into()], blanks: false, identities: Vec::new() })];
         for r in 1..=5u32 {
             sh.rows.entry(r).or_default().hidden = sh.value(CellRef::new(r, 1)) != Value::from("Keep");
         }
@@ -2631,9 +2631,9 @@ fn sorting_one_table_keeps_rows_another_table_excludes() {
         let left = sh.tables.iter().position(|t| t.name == "Left").unwrap();
         let right = sh.tables.iter().position(|t| t.name == "Right").unwrap();
         sh.tables[left].filter =
-            vec![(1, gridcraft_model::FilterCriterion::Values { values: vec!["Keep".into()], blanks: false, identities: Vec::new() })];
+            vec![(1, snipegrid_model::FilterCriterion::Values { values: vec!["Keep".into()], blanks: false, identities: Vec::new() })];
         sh.tables[right].filter =
-            vec![(1, gridcraft_model::FilterCriterion::Values { values: vec!["x".into()], blanks: false, identities: Vec::new() })];
+            vec![(1, snipegrid_model::FilterCriterion::Values { values: vec!["x".into()], blanks: false, identities: Vec::new() })];
         // Row 2 (R2) fails the Right table's criterion, so it is hidden.
         sh.rows.entry(2).or_default().hidden = true;
     }
@@ -2650,8 +2650,8 @@ fn sorting_one_table_keeps_rows_another_table_excludes() {
 /// not only the sheet AutoFilter.
 #[test]
 fn sorting_refilters_a_table_beside_a_sheet_autofilter() {
-    use gridcraft_core::RangeRef;
-    use gridcraft_model::{AutoFilter, FilterCriterion};
+    use snipegrid_core::RangeRef;
+    use snipegrid_model::{AutoFilter, FilterCriterion};
     let mut s = s();
     s.execute("range.setValues", json!({"range": "A1", "values": [["ID", "Group"], ["R1", "Keep"], ["R2", "Hide"], ["R3", "Keep"]]})).unwrap();
     s.execute("range.setValues", json!({"range": "E1", "values": [["Note"], ["x"], ["x"], ["x"]]})).unwrap();
@@ -2766,7 +2766,7 @@ fn sorting_cells_a_colour_criteria_formula_reads_keeps_hidden_rows() {
         };
         let sh = std::sync::Arc::make_mut(&mut s.doc_mut().unwrap().wb).sheet_mut(0).unwrap();
         sh.autofilter = None;
-        sh.tables[0].filter = vec![(1, gridcraft_model::FilterCriterion::FillColor(fill))];
+        sh.tables[0].filter = vec![(1, snipegrid_model::FilterCriterion::FillColor(fill))];
     }
 
     s.execute("data.sort", json!({"range": "C2:C3", "header": false, "keys": [{"column": "C", "order": "asc"}]})).unwrap();
@@ -3668,7 +3668,7 @@ fn deleting_all_table_data_keeps_a_blank_body_through_undo_and_xlsx() {
         {
             assert_eq!(value(cell), Value::text(expected), "{cell}");
         }
-        assert_eq!(wb.styles.get(sh.style_id(CellRef::new(1, 0))).fill, gridcraft_model::Fill::solid(gridcraft_model::Color::Rgb(0xFF0000)));
+        assert_eq!(wb.styles.get(sh.style_id(CellRef::new(1, 0))).fill, snipegrid_model::Fill::solid(snipegrid_model::Color::Rgb(0xFF0000)));
         assert_eq!(sh.input_text(CellRef::new(2, 1)), "=SUBTOTAL(109,Orders[Amount])");
         assert_eq!(value("B3"), Value::Number(0.0));
         assert_eq!(report(session), [0.0, 1.0, 0.0].map(Value::Number));
@@ -3697,7 +3697,7 @@ fn deleting_all_table_data_keeps_a_blank_body_through_undo_and_xlsx() {
     s.execute("home.deleteRows", json!({"rows": "1:5"})).unwrap();
     assert!(s.doc().unwrap().wb.sheet(0).unwrap().tables.is_empty());
     assert_eq!(v(&s, "A1"), Value::text("BELOW6"));
-    assert_eq!(report(&s), std::array::from_fn(|_| Value::Error(gridcraft_core::CellError::Ref)));
+    assert_eq!(report(&s), std::array::from_fn(|_| Value::Error(snipegrid_core::CellError::Ref)));
 }
 
 #[test]
@@ -4693,13 +4693,13 @@ fn export_csv_values_serial_60_avoids_invalid_iso_calendar_date() {
     }
     #[allow(clippy::disallowed_methods)] // native-only test: a unique temp dir name
     let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-    let dir = std::env::temp_dir().join(format!("gridcraft-csv-serial60-{}-{nonce}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("snipegrid-csv-serial60-{}-{nonce}", std::process::id()));
     std::fs::create_dir(&dir).unwrap();
     let raw = dir.join("raw_1900.csv");
     s.execute("file.exportCsv", json!({"path": raw, "values": true})).unwrap();
     assert_eq!(std::fs::read_to_string(&raw).unwrap(), "1900-02-28,1900-02-28T12:00:00,60,60.5,1900-03-01,1900-03-01T12:00:00,12:00:00,60,0\r\n");
 
-    std::sync::Arc::make_mut(&mut s.doc_mut().unwrap().wb).date_system = gridcraft_core::DateSystem::D1904;
+    std::sync::Arc::make_mut(&mut s.doc_mut().unwrap().wb).date_system = snipegrid_core::DateSystem::D1904;
     let raw_1904 = dir.join("raw_1904.csv");
     s.execute("file.exportCsv", json!({"path": raw_1904, "values": true})).unwrap();
     assert_eq!(
@@ -5050,7 +5050,7 @@ fn removing_a_rules_top_left_cell_rewrites_its_formulas_for_the_new_one() {
 
 #[test]
 fn clear_rules_from_selected_cells_keeps_and_reanchors_disconnected_areas() {
-    use gridcraft_core::RangeRef;
+    use snipegrid_core::RangeRef;
 
     let mut s = s();
     s.execute("range.setValues", json!({"range": "A1", "values": [[1, 0], [2, 0], [3, 9], [4, 0], [5, 9], [6, 0], [7, 9], [8, 0], [9, 9], [10, 0]]}))
@@ -5074,12 +5074,12 @@ fn clear_rules_from_selected_cells_keeps_and_reanchors_disconnected_areas() {
     assert_eq!(sheet.value(CellRef::parse("A5").unwrap()), Value::Number(5.0));
     assert_eq!(s.doc().unwrap().undo.len(), undo_before + 1);
 
-    let (reopened, _) = gridcraft_xlsx::read_xlsx(&gridcraft_xlsx::write_xlsx(wb).unwrap()).unwrap();
+    let (reopened, _) = snipegrid_xlsx::read_xlsx(&snipegrid_xlsx::write_xlsx(wb).unwrap()).unwrap();
     for book in [wb.as_ref(), &reopened] {
         let rule = &book.sheet(0).unwrap().cond_formats[0];
         assert_eq!(rule.priority, before[0].priority);
         assert_eq!(rule.ranges, [RangeRef::parse("A3").unwrap(), RangeRef::parse("A7:A10").unwrap()]);
-        assert!(matches!(&rule.rule, gridcraft_model::CfRule::Expression { formula, .. } if formula == "$B3>$F$1"));
+        assert!(matches!(&rule.rule, snipegrid_model::CfRule::Expression { formula, .. } if formula == "$B3>$F$1"));
         let mut cache = crate::cf::CfCache::new();
         let styled = ["A3", "A5", "A7", "A8", "A9", "A10"]
             .map(|cell| cache.look(book, 0, CellRef::parse(cell).unwrap()).and_then(|look| look.style).is_some());
@@ -6758,7 +6758,7 @@ fn deleting_the_primary_comment_keeps_earlier_threads_and_is_undoable() {
     let note = CellRef::parse("B3").unwrap();
     s.execute("review.newComment", json!({"cell": "B2", "text": "primary"})).unwrap();
     s.execute("review.newNote", json!({"cell": "B3", "text": "ordinary note"})).unwrap();
-    let first = gridcraft_model::CommentThread {
+    let first = snipegrid_model::CommentThread {
         uid: Default::default(),
         author: "Ada".into(),
         text: "first".into(),
@@ -6766,7 +6766,7 @@ fn deleting_the_primary_comment_keeps_earlier_threads_and_is_undoable() {
         resolved: false,
         dates: vec![],
     };
-    let previous = gridcraft_model::CommentThread {
+    let previous = snipegrid_model::CommentThread {
         uid: Default::default(),
         author: "Bob".into(),
         text: "previous".into(),
@@ -6806,7 +6806,7 @@ fn deleting_comments_on_the_selection_clears_all_threads_and_is_undoable() {
     let cell = CellRef::parse("B2").unwrap();
     let outside = CellRef::parse("C2").unwrap();
     let sheet = std::sync::Arc::make_mut(&mut s.doc_mut().unwrap().wb).sheet_mut(0).unwrap();
-    sheet.comments.get_mut(&cell).unwrap().other_threads.push(gridcraft_model::CommentThread {
+    sheet.comments.get_mut(&cell).unwrap().other_threads.push(snipegrid_model::CommentThread {
         uid: Default::default(),
         author: "Ada".into(),
         text: "Earlier".into(),
@@ -7842,7 +7842,7 @@ fn paste_special_validation_moves_relative_references() {
 #[test]
 fn filter_labels_are_the_regions_text_not_the_canonical_value() {
     let mut s = s();
-    std::sync::Arc::make_mut(&mut s.doc_mut().unwrap().wb).region = gridcraft_core::region::find("de-DE").unwrap();
+    std::sync::Arc::make_mut(&mut s.doc_mut().unwrap().wb).region = snipegrid_core::region::find("de-DE").unwrap();
     s.execute("range.setValues", json!({"range": "A1", "values": [["n"], [1234], [1.234]]})).unwrap();
     s.execute("home.numberFormat", json!({"range": "A2", "code": "#,##0"})).unwrap();
     assert_eq!(crate::display::cell_text(&s.doc().unwrap().wb, s.doc().unwrap().wb.active().unwrap(), CellRef::parse("A2").unwrap()), "1.234");
@@ -7871,7 +7871,7 @@ fn canonical_filter_values_follow_the_dropdown_labels() {
     // A de-DE sheet with column A, formulas and number formats by cell, filtered by `values`.
     let filtered = |cells: serde_json::Value, formulas: &[(&str, &str)], codes: &[(&str, &str)], values: &[&str]| -> Session {
         let mut s = s();
-        std::sync::Arc::make_mut(&mut s.doc_mut().unwrap().wb).region = gridcraft_core::region::find("de-DE").unwrap();
+        std::sync::Arc::make_mut(&mut s.doc_mut().unwrap().wb).region = snipegrid_core::region::find("de-DE").unwrap();
         s.execute("range.setValues", json!({"range": "A1", "values": cells})).unwrap();
         for (cell, input) in formulas {
             s.execute("cell.set", json!({"cell": cell, "input": input})).unwrap();
@@ -7927,7 +7927,7 @@ fn a_label_past_the_dropdown_cap_still_blocks_the_canonical_spelling() {
 #[test]
 fn copied_numbers_paste_back_as_the_same_numbers_in_a_region() {
     let mut s = s();
-    std::sync::Arc::make_mut(&mut s.doc_mut().unwrap().wb).region = gridcraft_core::region::find("de-DE").unwrap();
+    std::sync::Arc::make_mut(&mut s.doc_mut().unwrap().wb).region = snipegrid_core::region::find("de-DE").unwrap();
     s.execute("range.setValues", json!({"range": "A1", "values": [[1234.5]]})).unwrap();
     s.execute("home.numberFormat", json!({"range": "A1", "code": "#,##0.00"})).unwrap();
     assert_eq!(crate::display::cell_text(&s.doc().unwrap().wb, s.doc().unwrap().wb.active().unwrap(), CellRef::parse("A1").unwrap()), "1.234,50");
@@ -8359,7 +8359,7 @@ fn session_with_formatted_legacy_note() -> Session {
     let at = CellRef::new(0, 0);
     s.execute("review.newNote", json!({"cell": "A1", "author": "A", "text": "Original"})).unwrap();
     let sheet = std::sync::Arc::make_mut(&mut s.doc_mut().unwrap().wb).sheet_mut(0).unwrap();
-    sheet.comments.get_mut(&at).unwrap().preserved_note_text = Some(std::sync::Arc::new(gridcraft_model::preserved::PreservedNoteText {
+    sheet.comments.get_mut(&at).unwrap().preserved_note_text = Some(std::sync::Arc::new(snipegrid_model::preserved::PreservedNoteText {
         author: "A".into(),
         text: "Original".into(),
         xml: "<text><r><rPr><b/></rPr><t>Original</t></r></text>".into(),
@@ -8919,7 +8919,7 @@ fn whole_column_copy_of_a_filtered_range_leaves_the_hidden_rows_out() {
 
 #[test]
 fn file_properties_returns_only_builtin_fields_with_any_custom_properties() {
-    use gridcraft_model::CustomProperties;
+    use snipegrid_model::CustomProperties;
     use std::sync::Arc;
 
     let xml = br#"<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties"/>"#;
@@ -10492,7 +10492,7 @@ fn history_charges_a_changed_sheets_comment_text() {
 fn history_charges_formatted_note_text_once_after_its_last_live_copy_is_cleared() {
     use std::sync::Arc;
 
-    use gridcraft_model::preserved::PreservedNoteText;
+    use snipegrid_model::preserved::PreservedNoteText;
 
     let mut s = s();
     let cells = ["A1", "B1", "C1"].map(|cell| CellRef::parse(cell).unwrap());
@@ -10533,7 +10533,7 @@ fn history_charges_formatted_note_text_once_after_its_last_live_copy_is_cleared(
 
     let older = &doc.undo.last().unwrap().wb;
     let mut moved = (*doc.wb).clone();
-    let mut other = gridcraft_model::Sheet::new("Other");
+    let mut other = snipegrid_model::Sheet::new("Other");
     other.comments.insert(CellRef::new(1, 2), older.active().unwrap().comments[&a].clone());
     moved.sheets.push(Arc::new(other));
     assert_eq!(crate::history_retained_bytes(older, &moved), baseline_bytes, "a move to another sheet keeps the allocation live");
@@ -10544,7 +10544,7 @@ fn history_charges_formatted_note_text_once_after_its_last_live_copy_is_cleared(
         let format = doc.wb.active().unwrap().comments[&cell].preserved_note_text.as_ref().unwrap();
         assert!(Arc::ptr_eq(format, &kept));
     }
-    let (reopened, _) = gridcraft_xlsx::read_xlsx(&gridcraft_xlsx::write_xlsx(&doc.wb).unwrap()).unwrap();
+    let (reopened, _) = snipegrid_xlsx::read_xlsx(&snipegrid_xlsx::write_xlsx(&doc.wb).unwrap()).unwrap();
     for cell in [a, b] {
         let note = &reopened.active().unwrap().comments[&cell];
         assert_eq!(note.text, "Original");
@@ -10833,9 +10833,9 @@ fn a_refused_cut_paste_leaves_the_cut_to_paste_plainly() {
 
 #[test]
 fn opt_in_recalculates_manual_xlsx_if_when_the_unavailable_arm_is_skipped() {
-    use gridcraft_calc::{Calc, SavedFormulaReason};
-    use gridcraft_core::CellError;
-    use gridcraft_model::{CalcMode, Cell, Formula, Workbook};
+    use snipegrid_calc::{Calc, SavedFormulaReason};
+    use snipegrid_core::CellError;
+    use snipegrid_model::{CalcMode, Cell, Formula, Workbook};
 
     let at = |name| CellRef::parse(name).unwrap();
     let mut source = Workbook::new();
@@ -10852,8 +10852,8 @@ fn opt_in_recalculates_manual_xlsx_if_when_the_unavailable_arm_is_skipped() {
     }
     // A manual edit leaves the old formula results in the saved XLSX.
     sheet.set_value(at("A1"), Value::Number(7.0));
-    let bytes = gridcraft_xlsx::write_xlsx(&source).unwrap();
-    let (mut loaded, _) = gridcraft_xlsx::read_xlsx(&bytes).unwrap();
+    let bytes = snipegrid_xlsx::write_xlsx(&source).unwrap();
+    let (mut loaded, _) = snipegrid_xlsx::read_xlsx(&bytes).unwrap();
     let value = |book: &Workbook, name| book.sheet(0).unwrap().value(at(name));
     assert_eq!(loaded.calc.mode, CalcMode::Manual);
     assert_eq!(value(&loaded, "A1"), Value::Number(7.0));

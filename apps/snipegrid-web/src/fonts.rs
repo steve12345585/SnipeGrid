@@ -19,7 +19,7 @@ impl FontFetcher for BrowserFetcher {
     }
 
     fn now(&self) -> f64 {
-        gridcraft_ui_egui::monotonic_ms() / 1000.0
+        snipegrid_ui_egui::monotonic_ms() / 1000.0
     }
 
     fn after(&self, seconds: f64, wake: FetchWake) {

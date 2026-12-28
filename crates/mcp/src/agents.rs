@@ -58,7 +58,7 @@ pub fn settings_dir_for(platform: &str, env: &impl Fn(&str) -> Option<std::ffi::
     }
 }
 
-/// [`settings_dir_for`] this system. Adopts a GridCraft-era settings folder when SnipeGrid's
+/// [`settings_dir_for`] this system. Adopts a SnipeGrid-era settings folder when SnipeGrid's
 /// own doesn't exist yet, so a migrated install keeps its agent settings.
 pub fn settings_dir() -> Option<PathBuf> {
     let dir = settings_dir_for(std::env::consts::OS, &|key| std::env::var_os(key));
@@ -66,11 +66,11 @@ pub fn settings_dir() -> Option<PathBuf> {
         Some(d) if !d.is_dir() => {
             let env = |key: &str| std::env::var_os(key).filter(|v| !v.is_empty());
             let legacy = match std::env::consts::OS {
-                "macos" => env("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/GridCraft")),
-                "windows" => env("APPDATA").map(|a| PathBuf::from(a).join("GridCraft")),
+                "macos" => env("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/SnipeGrid")),
+                "windows" => env("APPDATA").map(|a| PathBuf::from(a).join("SnipeGrid")),
                 _ => env("XDG_CONFIG_HOME").map(PathBuf::from)
                     .or_else(|| env("HOME").map(|h| PathBuf::from(h).join(".config")))
-                    .map(|c| c.join("gridcraft")),
+                    .map(|c| c.join("snipegrid")),
             };
             legacy.filter(|d| d.is_dir()).or(Some(d))
         }
@@ -186,7 +186,7 @@ impl Window {
 
     fn tcp_connect(&self) -> Result<TcpStream, AttemptError> {
         TcpStream::connect_timeout(&self.addr, CONNECT_TIMEOUT)
-            .map_err(|e| AttemptError::Unsent(format!("could not connect to the GridCraft window ({e})")))
+            .map_err(|e| AttemptError::Unsent(format!("could not connect to the SnipeGrid window ({e})")))
     }
 
     fn open_connection(&self) -> Result<(BufReader<TcpStream>, TcpStream), AttemptError> {
@@ -197,7 +197,7 @@ impl Window {
         stream.set_write_timeout(Some(CALL_TIMEOUT)).map_err(setup_error)?;
         let mut conn = (BufReader::new(stream.try_clone().map_err(setup_error)?), stream);
         self.authenticate(&mut conn)
-            .map_err(|e| AttemptError::Handshake(format!("the GridCraft window handshake failed ({e}); the command was not sent")))?;
+            .map_err(|e| AttemptError::Handshake(format!("the SnipeGrid window handshake failed ({e}); the command was not sent")))?;
         Ok(conn)
     }
 

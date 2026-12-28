@@ -412,7 +412,7 @@ fn delete_sheet_lines(s: &mut Session, p: &Json, axis: Axis, preserve_table_body
                 });
                 for row in retained {
                     for (at, mut cell) in sh.take_cells(row) {
-                        cell.value = gridcraft_core::Value::Empty;
+                        cell.value = snipegrid_core::Value::Empty;
                         cell.formula = None;
                         cell.py = None;
                         sh.cells.set(at, cell);

@@ -145,7 +145,7 @@ fn size_menu_scrolls_keyboard_focus_into_view_before_selecting() {
     let track = h.get_by_role_and_label(Role::ScrollBar, "Paper Size").rect();
     assert!(h.get_by_role_and_label(Role::Button, "Envelope DL").rect().top() >= track.bottom());
 
-    for _ in gridcraft_engine::model::paper::PAPERS {
+    for _ in snipegrid_engine::model::paper::PAPERS {
         if h.get_by_role_and_label(Role::Button, "Envelope DL").is_focused() {
             break;
         }

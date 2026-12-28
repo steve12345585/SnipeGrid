@@ -666,7 +666,7 @@ fn source_follows_a_renamed_table() {
     assert_eq!(total(&s), Value::Number(32.0));
     // The PivotTable is saved and still resolves after reopening.
     let wb = (*s.doc().unwrap().wb).clone();
-    let (back, _) = gridcraft_xlsx::read_xlsx(&gridcraft_xlsx::write_xlsx(&wb).unwrap()).unwrap();
+    let (back, _) = snipegrid_xlsx::read_xlsx(&snipegrid_xlsx::write_xlsx(&wb).unwrap()).unwrap();
     let pts = &back.sheet(0).unwrap().pivots;
     assert_eq!(pts.len(), 1);
     assert!(crate::pivot::resolve_source(&back, &pts[0].source, 0).is_ok(), "{}", pts[0].source);
@@ -1361,9 +1361,9 @@ fn getpivotdata_matches_numeric_items_by_value_before_label() {
 
 /// The static precedents of `formula` entered on sheet `sheet` of the session's workbook, and
 /// whether it is dynamic.
-fn walked(s: &Session, sheet: usize, formula: &str) -> (Vec<gridcraft_calc::Area>, bool) {
-    let e = gridcraft_formula::parse(formula).unwrap();
-    gridcraft_calc::eval::precedents(&s.doc().unwrap().wb, sheet, &e)
+fn walked(s: &Session, sheet: usize, formula: &str) -> (Vec<snipegrid_calc::Area>, bool) {
+    let e = snipegrid_formula::parse(formula).unwrap();
+    snipegrid_calc::eval::precedents(&s.doc().unwrap().wb, sheet, &e)
 }
 
 #[test]
@@ -1371,7 +1371,7 @@ fn getpivotdata_on_a_reference_into_a_report_depends_on_the_whole_report() {
     let mut s = sales();
     s.execute("insert.pivotTable", json!({"rows": ["Region"], "columns": ["Product"], "values": ["Sales"]})).unwrap();
     let report_sheet = s.doc().unwrap().wb.sheet_index("Sheet2").unwrap();
-    let area = |address: &str| gridcraft_calc::Area { sheet: report_sheet, range: gridcraft_core::RangeRef::parse(address).unwrap() };
+    let area = |address: &str| snipegrid_calc::Area { sheet: report_sheet, range: snipegrid_core::RangeRef::parse(address).unwrap() };
     // From the report's sheet, and from another sheet naming it: the report, then the reference.
     for (sheet, formula, reference) in
         [(report_sheet, r#"=GETPIVOTDATA("Sales",$A$3,"Region","East")"#, "A3"), (0, r#"=GETPIVOTDATA("Sales",Sheet2!C6,"Region","East")"#, "C6")]
@@ -2428,7 +2428,7 @@ fn source_follows_a_renamed_sheet() {
     s.execute("pivot.refresh", json!({"pivot": "RegionPivot"})).unwrap();
     // The PivotTable is saved and still refreshes after reopening.
     let wb = (*s.doc().unwrap().wb).clone();
-    let (back, _) = gridcraft_xlsx::read_xlsx(&gridcraft_xlsx::write_xlsx(&wb).unwrap()).unwrap();
+    let (back, _) = snipegrid_xlsx::read_xlsx(&snipegrid_xlsx::write_xlsx(&wb).unwrap()).unwrap();
     let si = back.sheet_index("Report").unwrap();
     let pts = &back.sheet(si).unwrap().pivots;
     assert_eq!(pts.len(), 1);

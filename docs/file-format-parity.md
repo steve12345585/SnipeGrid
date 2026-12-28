@@ -122,8 +122,8 @@ past the parser's limit, and a wrapper inside the text. **Saving writes the real
 
 **Paper sizes.** Page Layout → Size lists the same named papers as the `pageLayout.size` and
 `pageLayout.pageSetup` command help. Statement, Envelope #10 and Envelope DL use XLSX paper IDs
-6, 20 and 27. Current GridCraft writes A0, A1 and B6 (ISO) as explicit XLSX page dimensions and
-recognizes them again when reopened. Older GridCraft files saved without those dimensions can reopen
+6, 20 and 27. Current SnipeGrid writes A0, A1 and B6 (ISO) as explicit XLSX page dimensions and
+recognizes them again when reopened. Older SnipeGrid files saved without those dimensions can reopen
 as Letter. Unknown XLSX paper IDs with no custom dimensions fall back to Letter.
 
 ## Import sources (Get & Transform)

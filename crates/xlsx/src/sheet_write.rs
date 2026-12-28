@@ -176,7 +176,7 @@ pub fn write_sheet(wb: &Workbook, si: usize, selected: bool, out: &mut Out) -> (
 
     let max_row_outline = sheet.rows.values().map(|r| r.outline).max().unwrap_or(0);
     let max_col_outline = sheet.cols.values().map(|r| r.outline).max().unwrap_or(0);
-    let default_col_w = ((sheet.default_col_width - gridcraft_model::DEFAULT_COL_WIDTH).abs() > 0.01).then(|| {
+    let default_col_w = ((sheet.default_col_width - snipegrid_model::DEFAULT_COL_WIDTH).abs() > 0.01).then(|| {
         let px = if sheet.default_col_width > 0.0 { sheet.default_col_width.max(1.0) } else { sheet.default_col_width };
         px_to_col_width(px)
     });
@@ -440,7 +440,7 @@ fn write_sparkline_group(s: &mut String, sheet: &Sheet, first: &Sparkline, membe
         let src = if member.source.contains('!') {
             member.source.clone()
         } else {
-            format!("{}!{}", gridcraft_formula::quote_sheet(&sheet.name), member.source)
+            format!("{}!{}", snipegrid_formula::quote_sheet(&sheet.name), member.source)
         };
         let _ = write!(s, "<x14:sparkline><xm:f>{}</xm:f><xm:sqref>{}</xm:sqref></x14:sparkline>", esc(&src), member.cell.a1());
     }

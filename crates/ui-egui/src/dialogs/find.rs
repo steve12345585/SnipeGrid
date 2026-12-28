@@ -1,5 +1,5 @@
 use egui::Modifiers;
-use gridcraft_engine::model::Visibility;
+use snipegrid_engine::model::Visibility;
 
 use super::show::ok_cancel_with_button_priority;
 use super::{Dialog, Json, Key, SheetApp, json};

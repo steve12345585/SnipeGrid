@@ -115,7 +115,7 @@ fn zero_width_shape_outlines_paint_a_device_pixel_at_each_zoom() {
         shape.format.line_width_pt = width;
         shape.format.no_line = no_line;
         if no_line {
-            shape.fill = gridcraft_engine::model::Color::Rgb(0x654321);
+            shape.fill = snipegrid_engine::model::Color::Rgb(0x654321);
         }
     }
     session.execute("selection.set", json!({"range": "A1"})).unwrap();

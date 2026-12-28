@@ -1,4 +1,4 @@
-use gridcraft_model::Hyperlink;
+use snipegrid_model::Hyperlink;
 
 use super::cell::input_to_cell;
 use super::paste_special::paste_special;

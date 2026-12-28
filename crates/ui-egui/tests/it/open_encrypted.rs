@@ -113,8 +113,8 @@ fn password_protected_open_shows_the_google_sheets_fallback_advisory() {
     let mut session = Session::new();
     session.new_workbook();
     session.run("cell.set", json!({"cell": "A1", "input": r#"=IFERROR(__xludf.DUMMYFUNCTION("QUERY(B1)"),42)"#})).unwrap();
-    let plain = gridcraft_xlsx::write_xlsx(&session.active().unwrap().wb).unwrap();
-    let encrypted = gridcraft_xlsx::testing::encrypt_workbook(&plain, PW);
+    let plain = snipegrid_xlsx::write_xlsx(&session.active().unwrap().wb).unwrap();
+    let encrypted = snipegrid_xlsx::testing::encrypt_workbook(&plain, PW);
     let inbox: Inbox = Default::default();
     let mut h = harness(Services { inbox: Some(inbox.clone()), ..Default::default() });
     inbox.lock().unwrap().push(("Encrypted export.xlsx".into(), encrypted));

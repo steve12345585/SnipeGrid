@@ -821,7 +821,7 @@ fn handle_cell_double_click(app: &mut SheetApp, input: &InteractionInput<'_>, c:
             match app.run("formulas.selectPrecedents", json!({"cell": anchor.a1(), "allowEmpty": true})) {
                 Ok(serde_json::Value::Null) => {}
                 Ok(_) => app.grid.ensure_visible = true,
-                Err(e) => app.message = Some(("GridCraft".into(), crate::clean_error(&e))),
+                Err(e) => app.message = Some(("SnipeGrid".into(), crate::clean_error(&e))),
             }
         }
         return true;

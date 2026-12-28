@@ -3,9 +3,9 @@
 
 use egui::text_selection::TextCursorState;
 use egui::{FontId, Key, Rect, Sense, Stroke, StrokeKind, TextEdit, pos2, vec2};
-use gridcraft_engine::DocState;
-use gridcraft_engine::core::CellRef;
-use gridcraft_engine::model::Sheet;
+use snipegrid_engine::DocState;
+use snipegrid_engine::core::CellRef;
+use snipegrid_engine::model::Sheet;
 use serde_json::json;
 
 use crate::SheetApp;

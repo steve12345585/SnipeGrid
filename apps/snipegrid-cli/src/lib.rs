@@ -1,5 +1,5 @@
-//! Headless GridCraft (`gridcraft-cli`). [`run`] is the whole program, so it can be tested in-process as well as
-//! through the binary; `gridcraft-cli --help` lists the subcommands. The conventions are RFC-0018's: exit 0, 1 (a
+//! Headless SnipeGrid (`snipegrid-cli`). [`run`] is the whole program, so it can be tested in-process as well as
+//! through the binary; `snipegrid-cli --help` lists the subcommands. The conventions are RFC-0018's: exit 0, 1 (a
 //! command failed) or 2 (a usage error), results on stdout, `error: <message>` on stderr.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
@@ -25,7 +25,7 @@ pub(crate) struct Io<'a> {
 }
 
 /// Writes a line of results; fails with [`CliError::Stdout`], which `run` turns into a quiet end for a closed pipe
-/// (`gridcraft-cli commands | head`) and a message for any other error.
+/// (`snipegrid-cli commands | head`) and a message for any other error.
 macro_rules! outln {
     ($io:expr, $($arg:tt)*) => {
         writeln!($io.out, $($arg)*).map_err($crate::error::CliError::Stdout)?
@@ -68,13 +68,13 @@ where
 {
     let args: Vec<OsString> = args.into_iter().map(Into::into).collect();
     // A confined launcher run (and its probes) comes first, before anything else starts.
-    if let Some(code) = gridcraft_sandbox::handle_args(&args) {
+    if let Some(code) = snipegrid_sandbox::handle_args(&args) {
         return code;
     }
     // The nightly profile protocol belongs to the desktop app: the Launcher's selector is not a CLI option, and a CLI
     // that silently ignored it would act on the wrong files.
     if let Some(flag) = launch_profile_argument(&args) {
-        let _ = writeln!(err, "error: {flag} belongs to the GridCraft desktop app, not this CLI");
+        let _ = writeln!(err, "error: {flag} belongs to the SnipeGrid desktop app, not this CLI");
         return 2;
     }
     // Help and the version (`help`, `-h`, `<subcommand> --help`, `-V`) come back as errors too.

@@ -71,7 +71,7 @@ pub(super) struct PaperCommandParams {
 }
 
 pub(super) static PAPER_COMMAND_PARAMS: std::sync::LazyLock<PaperCommandParams> = std::sync::LazyLock::new(|| {
-    let papers = gridcraft_model::paper::PAPERS.map(|(name, _, _)| name).join("|");
+    let papers = snipegrid_model::paper::PAPERS.map(|(name, _, _)| name).join("|");
     PaperCommandParams {
         size: format!("{{paper: {papers} (B4/B5/B6 are the JIS sizes)}}"),
         setup: format!(
@@ -273,7 +273,7 @@ fn build_pdf(s: &mut Session, p: &Json, cmd: &str) -> Result<(Vec<u8>, usize, Op
     let lays = layouts(&d.wb, &opts);
     let (first, last) = opts.page_span(lays.iter().map(|l| l.pages.len()).sum(), cmd)?;
     let path = d.path.clone().unwrap_or_default();
-    let pdf = render_pdf_with_image_budget(&d.wb, &lays, &d.display_title(), &path, gridcraft_pdf::MAX_DOC_IMAGE_BYTES, first..=last)?;
+    let pdf = render_pdf_with_image_budget(&d.wb, &lays, &d.display_title(), &path, snipegrid_pdf::MAX_DOC_IMAGE_BYTES, first..=last)?;
     let warning = missing_font_warning(&pdf);
     if let Some(warning) = warning {
         s.ui_requests.push(crate::UiRequest::Message(warning.into()));

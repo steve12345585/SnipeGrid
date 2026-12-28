@@ -338,7 +338,7 @@ impl Ctx for FnCtx<'_, '_> {
         self.ev.host.workbook().date_system
     }
     /// Expose the workbook runtime region to DATEVALUE and TIMEVALUE.
-    fn region(&self) -> &gridcraft_core::Region {
+    fn region(&self) -> &snipegrid_core::Region {
         self.ev.host.workbook().region
     }
     fn now_serial(&self) -> f64 {
@@ -513,7 +513,7 @@ impl<'h> Evaluator<'h> {
     pub fn reference_areas(&self, r: &Reference) -> Result<Vec<Area>, CellError> {
         let range = r.range();
         let sheets = self.resolve_sheet(&r.sheet).map_err(|error| {
-            let external = gridcraft_formula::is_external_workbook_qualifier;
+            let external = snipegrid_formula::is_external_workbook_qualifier;
             if self.track_unavailable
                 && match &r.sheet {
                     SheetSel::Current => false,
@@ -673,14 +673,14 @@ impl<'h> Evaluator<'h> {
     /// for (`[0]!Name`, `may_be_bound`). Every evaluator lookup of a binding by a name's spelling
     /// goes through here, so they agree on which uses are bindings.
     pub(super) fn binding(&self, n: &str) -> Option<&Ev> {
-        if !gridcraft_formula::may_be_bound(n) {
+        if !snipegrid_formula::may_be_bound(n) {
             return None;
         }
-        self.env.iter().rev().find(|(k, _)| gridcraft_formula::same_name(k, n)).map(|(_, v)| v)
+        self.env.iter().rev().find(|(k, _)| snipegrid_formula::same_name(k, n)).map(|(_, v)| v)
     }
 
     /// Resolves a name in a formula, in this order:
-    /// 1. A call `NAME(…)` runs the function GridCraft has by that spelling (`call`, then the
+    /// 1. A call `NAME(…)` runs the function SnipeGrid has by that spelling (`call`, then the
     ///    registry in `builtin`), before any binding or defined name; only without one is `NAME`
     ///    looked up as below, for a LAMBDA. A bare word starts at the next step.
     /// 2. A LET variable or LAMBDA parameter in scope, the innermost first (`same_name`).
@@ -700,7 +700,7 @@ impl<'h> Evaluator<'h> {
         // workbook-wide name, past a sheet's own name of that spelling; `Sheet1!Name` from that
         // sheet, which the parser stores unquoted, so it is used as is (`' Sales '` keeps its
         // spaces) and split at the last `!` (`'a!b'!Name`); a bare name from the formula's sheet.
-        let (position, bare) = match n.strip_prefix(gridcraft_formula::WORKBOOK_NAME_PREFIX) {
+        let (position, bare) = match n.strip_prefix(snipegrid_formula::WORKBOOK_NAME_PREFIX) {
             Some(bare) => (self.host.workbook_name_position(bare), bare),
             None => match n.rsplit_once('!') {
                 Some((s, b)) => match self.host.workbook().sheet_index(s) {
@@ -779,7 +779,7 @@ impl<'h> Evaluator<'h> {
     /// The error for a `Qualifier!Name` whose qualifier is no sheet: `missing`, unless the
     /// qualifier names a workbook that isn't available.
     fn missing_name_error(&self, n: &str, missing: CellError) -> CellError {
-        let external = n.rsplit_once('!').is_some_and(|(qualifier, _)| gridcraft_formula::is_external_workbook_qualifier(qualifier));
+        let external = n.rsplit_once('!').is_some_and(|(qualifier, _)| snipegrid_formula::is_external_workbook_qualifier(qualifier));
         if self.track_unavailable && external { CellError::UnavailableWorkbook } else { missing }
     }
 

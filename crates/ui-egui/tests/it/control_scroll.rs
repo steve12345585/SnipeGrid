@@ -1,8 +1,8 @@
 //! Synthetic workbooks for Control viewport scrolling with a live rendered grid.
 
 use crate::common::Harness;
-use gridcraft_engine::core::CellRef;
-use gridcraft_ui_egui::control::{Outcome, handle};
+use snipegrid_engine::core::CellRef;
+use snipegrid_ui_egui::control::{Outcome, handle};
 use serde_json::{Value as Json, json};
 
 fn request(h: &mut Harness, method: &str, params: Json) -> Json {

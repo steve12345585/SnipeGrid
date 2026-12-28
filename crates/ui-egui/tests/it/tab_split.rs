@@ -233,7 +233,7 @@ fn control_harness(width: f32) -> Harness {
 
 fn control(h: &mut Harness, method: &str, params: serde_json::Value) -> serde_json::Value {
     let ctx = egui::Context::default();
-    let gridcraft_ui_egui::control::Outcome::Done(reply) = gridcraft_ui_egui::control::handle(h.state_mut(), &ctx, method, &params) else {
+    let snipegrid_ui_egui::control::Outcome::Done(reply) = snipegrid_ui_egui::control::handle(h.state_mut(), &ctx, method, &params) else {
         panic!("{method} must reply without waiting")
     };
     reply

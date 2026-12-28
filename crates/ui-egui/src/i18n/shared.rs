@@ -1,6 +1,6 @@
-//! The shared craft-i18n catalogs (storytold/craft-i18n), embedded when the build sets
-//! `CRAFT_I18N_DIR`. They answer for labels GridCraft's own catalogs in this directory lack; a build
-//! without them has GridCraft's own catalogs only.
+//! The shared craft-i18n catalogs (steve12345585/Snipe-i18n), embedded when the build sets
+//! `CRAFT_I18N_DIR`. They answer for labels SnipeGrid's own catalogs in this directory lack; a build
+//! without them has SnipeGrid's own catalogs only.
 
 use std::sync::LazyLock;
 
@@ -18,18 +18,18 @@ static CATALOGS: LazyLock<I18n> = LazyLock::new(|| {
     catalogs
 });
 
-/// The craft-i18n locale of a language, where it is not GridCraft's own code.
+/// The craft-i18n locale of a language, where it is not SnipeGrid's own code.
 fn locale(language: Language) -> &'static str {
     match language {
         Language::PtBr => "pt-br",
         Language::Zh => "zh-hans",
-        // GridCraft's Serbian is written in Latin script.
+        // SnipeGrid's Serbian is written in Latin script.
         Language::Sr => "sr-latn",
         _ => language.code(),
     }
 }
 
-/// Whether this build embeds a GridCraft catalog for `language`.
+/// Whether this build embeds a SnipeGrid catalog for `language`.
 pub(super) fn has(language: Language) -> bool {
     CATALOGS.from_code(locale(language)).is_some()
 }
@@ -75,7 +75,7 @@ mod tests {
             let embedded = CRAFT_I18N.iter().any(|(locale, _, app)| *locale == code && !app.is_empty());
             assert_eq!(Language::for_picker().contains(&language), embedded, "{code}");
             assert_eq!(Language::code_list("|").contains(&format!("\"{code}\"")), embedded, "{code}");
-            let mut app = crate::SheetApp::new(gridcraft_engine::Session::default(), Default::default());
+            let mut app = crate::SheetApp::new(snipegrid_engine::Session::default(), Default::default());
             assert_eq!(app.run("app.language.set", serde_json::json!({"language": code})).is_ok(), embedded, "{code}");
             let saved: crate::UiState = serde_json::from_value(serde_json::json!({"language": code})).unwrap();
             assert_eq!(saved.language, language, "{code}");

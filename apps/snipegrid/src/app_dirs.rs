@@ -26,17 +26,17 @@ pub fn config_dir_for(platform: &str, env: &impl Fn(&str) -> Option<OsString>, n
 
 pub fn config_dir() -> Option<PathBuf> {
     let dir = config_dir_for(std::env::consts::OS, &|key| std::env::var_os(key), crate::launch_profile::current().root());
-    // Adopt a GridCraft-era settings folder when SnipeGrid's own doesn't exist yet, so a
+    // Adopt a SnipeGrid-era settings folder when SnipeGrid's own doesn't exist yet, so a
     // migrated install keeps its preferences and recents.
     match dir {
         Some(d) if !d.is_dir() && crate::launch_profile::current().root().is_none() => {
             let env = |key: &str| std::env::var_os(key).filter(|v| !v.is_empty());
             let legacy = match std::env::consts::OS {
-                "macos" => env("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/GridCraft")),
-                "windows" => env("APPDATA").map(|a| PathBuf::from(a).join("GridCraft")),
+                "macos" => env("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/SnipeGrid")),
+                "windows" => env("APPDATA").map(|a| PathBuf::from(a).join("SnipeGrid")),
                 _ => env("XDG_CONFIG_HOME").map(PathBuf::from)
                     .or_else(|| env("HOME").map(|h| PathBuf::from(h).join(".config")))
-                    .map(|c| c.join("gridcraft")),
+                    .map(|c| c.join("snipegrid")),
             };
             legacy.filter(|d| d.is_dir()).or(Some(d))
         }

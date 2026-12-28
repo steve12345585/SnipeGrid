@@ -50,7 +50,7 @@ No alpha blockers: every core workflow passes the [alpha gate](roadmap.md#alpha-
   faster, in ~21 s instead of ~145 s, and opened alone about 2× faster, in ~17 s instead of ~36 s. When another formula reads a formula's spill cells through a defined name, the
   name now behaves as a direct reference does: a loop of that shape runs to the round limit,
   where it previously stopped after two evaluations. Such a loop is wrong both ways (#4470):
-  Excel reports it as a circular reference, and whether and how GridCraft should is still open.
+  Excel reports it as a circular reference, and whether and how SnipeGrid should is still open.
   A known regression: when an array is laid out in a later round of a calculation because it
   reads, through a name, a cell an earlier round of the same calculation wrote, a dynamic
   formula (INDIRECT, OFFSET) that read the array's cells earlier keeps a stale value until a full

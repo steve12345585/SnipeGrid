@@ -194,7 +194,7 @@ fn office_math_with_nonbreaking_spaces_stays_editable() {
         let wb = book(vec![equation(1, "B2", src, Color::Auto), text_box]);
         let baseline = unzip(&write_xlsx(&wb).unwrap());
         let name = baseline.keys().find(|key| key.starts_with("xl/drawings/drawing")).unwrap().clone();
-        let document = drawing(&baseline).replace("descr=\"gridcraft:latex:", "descr=\"external:");
+        let document = drawing(&baseline).replace("descr=\"snipegrid:latex:", "descr=\"external:");
         let run = format!("<m:t>{operator}</m:t>");
         assert_eq!(document.matches(&run).count(), 1, "{src}");
         for gap in [' ', '\u{a0}'] {

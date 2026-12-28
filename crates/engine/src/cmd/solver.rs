@@ -201,7 +201,7 @@ fn verify_displayed_solution(wb: &Workbook, ev: &mut Evaluator, prob: &problem::
     if !wb.calc.precision_as_displayed {
         return Some((x, false));
     }
-    let mut prec = gridcraft_calc::DisplayedPrecision::new();
+    let mut prec = snipegrid_calc::DisplayedPrecision::new();
     // A locked cell on a protected sheet is not rounded by the commit, so it is not rounded here.
     let rounded: Vec<f64> = ev
         .vars

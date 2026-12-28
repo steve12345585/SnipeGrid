@@ -553,7 +553,7 @@ mod protected_cell_tests {
 mod localized_formula_entry_tests {
     use super::*;
     use egui_kittest::kittest::{NodeT as _, Queryable as _};
-    use gridcraft_engine::Session;
+    use snipegrid_engine::Session;
 
     #[test]
     fn formula_parse_message_is_accessible_and_keeps_the_original_draft() {
@@ -648,13 +648,13 @@ mod merged_cell_enter_tests {
 #[cfg(test)]
 mod regional_number_tests {
     use super::*;
-    use gridcraft_engine::core::{CellRef, Region, Value, region::EN_US};
+    use snipegrid_engine::core::{CellRef, Region, Value, region::EN_US};
 
     static CUSTOM: Region = Region { decimal: ',', group: '\u{202f}', ..EN_US };
 
     #[test]
     fn custom_system_marks_round_trip_between_cell_and_editor() {
-        let mut session = gridcraft_engine::Session::new();
+        let mut session = snipegrid_engine::Session::new();
         session.set_system_region(&CUSTOM);
         session.new_workbook();
         let mut app = SheetApp::new(session, Default::default());
@@ -665,7 +665,7 @@ mod regional_number_tests {
             let d = app.session.doc().unwrap();
             let sh = d.wb.active().unwrap();
             assert_eq!(sh.value(at), Value::Number(1234.5));
-            assert_eq!(gridcraft_engine::display::cell_text(&d.wb, sh, at), "1\u{202f}234,50");
+            assert_eq!(snipegrid_engine::display::cell_text(&d.wb, sh, at), "1\u{202f}234,50");
         }
         app.begin_edit(None, true);
         assert_eq!(app.editor.as_ref().map(|ed| ed.text.as_str()), Some("1234,5"));
@@ -684,26 +684,26 @@ mod regional_number_tests {
     #[test]
     fn typed_dates_follow_the_region_the_grid_shows() {
         for (tag, typed, (y, m, d)) in [("en-GB", "01/02/2024", (2024, 2, 1)), ("de-DE", "05.12.2026", (2026, 12, 5))] {
-            let mut session = gridcraft_engine::Session::new();
-            session.set_system_region(gridcraft_engine::core::region::find(tag).unwrap());
+            let mut session = snipegrid_engine::Session::new();
+            session.set_system_region(snipegrid_engine::core::region::find(tag).unwrap());
             session.new_workbook();
             let mut app = SheetApp::new(session, Default::default());
             app.begin_edit(Some(typed.into()), false);
             assert!(app.commit_edit(0, 0, false, false), "{:?}", app.message);
-            let serial = gridcraft_engine::core::date::serial_from_ymd(gridcraft_engine::core::DateSystem::D1900, y, m, d).unwrap();
+            let serial = snipegrid_engine::core::date::serial_from_ymd(snipegrid_engine::core::DateSystem::D1900, y, m, d).unwrap();
             assert_eq!(a1(&app), Value::Number(serial), "{typed} in {tag}");
             let doc = app.session.doc().unwrap();
             let sh = doc.wb.active().unwrap();
-            assert_eq!(gridcraft_engine::display::cell_text(&doc.wb, sh, CellRef::new(0, 0)), typed, "shown as typed");
+            assert_eq!(snipegrid_engine::display::cell_text(&doc.wb, sh, CellRef::new(0, 0)), typed, "shown as typed");
             // F2 shows it the same way and Enter keeps it.
-            assert_eq!(gridcraft_engine::display::edit_text(&doc.wb, sh, CellRef::new(0, 0)), typed);
+            assert_eq!(snipegrid_engine::display::edit_text(&doc.wb, sh, CellRef::new(0, 0)), typed);
         }
     }
 
     #[test]
     fn a_signed_formula_language_decimal_stays_text_under_regional_marks() {
         // Spanish formulas write 1,5; an en-US regional format writes 1.5. Neither -1,5 nor 1,5 is a number.
-        let mut session = gridcraft_engine::Session::new();
+        let mut session = snipegrid_engine::Session::new();
         session.set_system_region(&EN_US);
         session.new_workbook();
         let mut app = SheetApp::new(session, Default::default());
@@ -714,7 +714,7 @@ mod regional_number_tests {
     }
 
     fn custom_app() -> SheetApp {
-        let mut session = gridcraft_engine::Session::new();
+        let mut session = snipegrid_engine::Session::new();
         session.set_system_region(&CUSTOM);
         session.new_workbook();
         SheetApp::new(session, Default::default())
@@ -758,7 +758,7 @@ mod regional_number_tests {
     #[test]
     fn an_accepted_list_entry_is_not_converted_by_the_formula_language() {
         // Spanish formula syntax reads `1,5` as a number; the list's text entry must stay as is.
-        let mut session = gridcraft_engine::Session::new();
+        let mut session = snipegrid_engine::Session::new();
         session.new_workbook();
         let mut app = SheetApp::new(session, Default::default());
         app.run("range.setValues", json!({"range": "H1", "values": [["1,5"], ["2,5"]]})).unwrap();

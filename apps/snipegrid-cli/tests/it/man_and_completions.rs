@@ -11,21 +11,21 @@ mod example;
 
 #[test]
 fn command_is_consistent() {
-    gridcraft_cli::command().debug_assert();
+    snipegrid_cli::command().debug_assert();
 }
 
 #[test]
 fn completions_generate_for_every_shell() {
     for &shell in Shell::value_variants() {
         let mut out = Vec::new();
-        clap_complete::generate(shell, &mut gridcraft_cli::command(), "gridcraft-cli", &mut out);
+        clap_complete::generate(shell, &mut snipegrid_cli::command(), "snipegrid-cli", &mut out);
         assert!(!out.is_empty(), "{shell}");
     }
 }
 
 #[test]
 fn man_pages_render_for_the_command_and_every_subcommand() {
-    let cmd = gridcraft_cli::command();
+    let cmd = snipegrid_cli::command();
     for page in std::iter::once(&cmd).chain(cmd.get_subcommands()) {
         let mut out = Vec::new();
         clap_mangen::Man::new(page.clone()).render(&mut out).unwrap();
@@ -34,7 +34,7 @@ fn man_pages_render_for_the_command_and_every_subcommand() {
 }
 
 /// The example writes the five completion files under the names `packaging/linux/package.sh` and
-/// `packaging/freebsd/package.sh` install, `gridcraft-cli.1` and a page per subcommand, and no
+/// `packaging/freebsd/package.sh` install, `snipegrid-cli.1` and a page per subcommand, and no
 /// pages for the `help` subcommand.
 #[test]
 fn the_example_writes_the_files_the_packages_install() {
@@ -44,11 +44,11 @@ fn the_example_writes_the_files_the_packages_install() {
 
     let mut written: Vec<String> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
     written.sort();
-    let completions = ["gridcraft-cli.bash", "_gridcraft-cli", "gridcraft-cli.fish", "gridcraft-cli.elv", "_gridcraft-cli.ps1"];
+    let completions = ["snipegrid-cli.bash", "_snipegrid-cli", "snipegrid-cli.fish", "snipegrid-cli.elv", "_snipegrid-cli.ps1"];
     let subcommands = ["cat", "check", "commands", "convert", "eval", "functions", "info", "mcp", "run", "sandbox-check", "send"];
     let mut expected: Vec<String> = completions.map(String::from).into();
-    expected.push("gridcraft-cli.1".into());
-    expected.extend(subcommands.iter().map(|s| format!("gridcraft-cli-{s}.1")));
+    expected.push("snipegrid-cli.1".into());
+    expected.extend(subcommands.iter().map(|s| format!("snipegrid-cli-{s}.1")));
     expected.sort();
     assert_eq!(written, expected);
     std::fs::remove_dir_all(&dir).unwrap();

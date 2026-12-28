@@ -22,7 +22,7 @@ pub(crate) fn canonical(
         return Ok(text.to_string());
     }
     if let Some(region) = numbers
-        && let Some(canonical) = gridcraft_engine::core::parse::canonical_typed_input(text, wb.date_system, region)
+        && let Some(canonical) = snipegrid_engine::core::parse::canonical_typed_input(text, wb.date_system, region)
     {
         return Ok(canonical);
     }

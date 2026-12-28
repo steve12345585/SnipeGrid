@@ -523,7 +523,7 @@ fn region_is_applied_before_oracle_recalculation() {
     for (tag, text) in [("en-GB", "13/01/2026"), ("ja-JP", "26/01/13")] {
         let formula = format!("=DATEVALUE(\"{text}\")");
         let wb = book(&[("A1", &formula, n(46035.0)), ("B1", "=MONTH(A1)", n(1.0))]);
-        let selected = check(&wb, &Options { region: gridcraft_engine::find_region(tag).unwrap(), ..Default::default() });
+        let selected = check(&wb, &Options { region: snipegrid_engine::find_region(tag).unwrap(), ..Default::default() });
         assert_eq!((selected.calc.checked, selected.calc.matched, selected.calc.mismatched), (2, 2, 0));
         assert!(selected.is_clean(), "{selected:?}");
         let default = check(&wb, &Options::default());

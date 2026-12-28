@@ -746,9 +746,9 @@ fn format_cells_preserves_each_selected_cells_hidden_font_effects_through_xlsx()
     for (cell, font) in [("A1", json!({"shadow": true, "extend": true})), ("B1", json!({"condense": true}))] {
         session.execute("home.formatCells", json!({"range": cell, "style": {"font": font}})).unwrap();
     }
-    let original = gridcraft_xlsx::write_xlsx(&session.active().unwrap().wb).unwrap();
+    let original = snipegrid_xlsx::write_xlsx(&session.active().unwrap().wb).unwrap();
     let mut h = harness(blank());
-    h.state_mut().run("file.open", json!({"name": "font-effects.xlsx", "base64": gridcraft_engine::io::base64_encode(&original)})).unwrap();
+    h.state_mut().run("file.open", json!({"name": "font-effects.xlsx", "base64": snipegrid_engine::io::base64_encode(&original)})).unwrap();
     h.state_mut().run("selection.set", json!({"range": "A1:B1"})).unwrap();
     h.state_mut().open_dialog("formatCells", json!({"tab": "Number"}));
     h.run_steps(3);
@@ -759,8 +759,8 @@ fn format_cells_preserves_each_selected_cells_hidden_font_effects_through_xlsx()
     assert!(h.state().dialog.is_none());
 
     let book = &h.state().session.active().unwrap().wb;
-    let updated = gridcraft_xlsx::write_xlsx(book).unwrap();
-    let (reopened, _) = gridcraft_xlsx::read_xlsx(&updated).unwrap();
+    let updated = snipegrid_xlsx::write_xlsx(book).unwrap();
+    let (reopened, _) = snipegrid_xlsx::read_xlsx(&updated).unwrap();
     for book in [book.as_ref(), &reopened] {
         let sheet = book.active().unwrap();
         for (col, expected) in [(0, (true, false, true)), (1, (false, true, false))] {
@@ -1618,7 +1618,7 @@ fn accounting_currency_option_validates_and_persists() {
     // The Accounting command now applies the chosen currency and position.
     h.state_mut().run("home.accounting", json!({"range": "A1"})).unwrap();
     let doc = h.state().session.active().unwrap();
-    let text = gridcraft_engine::display::cell_text(&doc.wb, doc.wb.active().unwrap(), CellRef::parse("A1").unwrap());
+    let text = snipegrid_engine::display::cell_text(&doc.wb, doc.wb.active().unwrap(), CellRef::parse("A1").unwrap());
     assert!(text.contains("€ 1,234.50"), "{text:?}");
 }
 
@@ -1626,7 +1626,7 @@ fn accounting_currency_option_validates_and_persists() {
 #[test]
 fn regional_format_setting_can_override_and_restore_system() {
     use egui::accesskit::Role;
-    use gridcraft_engine::core::{Region, region::EN_US};
+    use snipegrid_engine::core::{Region, region::EN_US};
     static SYSTEM: Region = Region { decimal: ',', group: '.', ..EN_US };
     let mut s = blank();
     s.set_system_region(&SYSTEM);
@@ -1762,7 +1762,7 @@ fn a_short_notice_takes_much_less_height_than_a_long_wrapped_one() {
     let mut h = crate::common::harness_with(crate::common::builder().with_size(size), crate::common::app(blank()), 4);
     let grid_top = |h: &crate::common::Harness| h.state().grid.rect.expect("grid drawn").top();
     let none = grid_top(&h);
-    let notice = |text: String| gridcraft_ui_egui::Notice { text, kind: gridcraft_ui_egui::NoticeKind::Info, action: None };
+    let notice = |text: String| snipegrid_ui_egui::Notice { text, kind: snipegrid_ui_egui::NoticeKind::Info, action: None };
 
     h.state_mut().notice = Some(notice("The workbook has macros.".into()));
     h.run_steps(3);

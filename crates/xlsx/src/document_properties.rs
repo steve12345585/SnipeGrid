@@ -3,8 +3,8 @@
 
 use std::sync::Arc;
 
-use gridcraft_model::custom_properties::MAX_CUSTOM_PROPERTIES_BYTES;
-use gridcraft_model::{CustomProperties, Workbook};
+use snipegrid_model::custom_properties::MAX_CUSTOM_PROPERTIES_BYTES;
+use snipegrid_model::{CustomProperties, Workbook};
 
 use crate::IoError;
 use crate::package::normalize;

@@ -16,12 +16,12 @@ pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
     name: "SnipeGrid",
     tagline: "Spreadsheets and data",
     repo: "steve12345585/SnipeGrid",
-    former_ids: &["gridcraft"],
-    former_names: &["GridCraft"],
+    former_ids: &["snipegrid"],
+    former_names: &["SnipeGrid"],
     developer: "Snipe Group Limited",
     bundle_id_override: Some("com.snipebrowser.snipegrid"),
 
-    ..craft_update::suite::GRIDCRAFT
+    ..craft_update::suite::SNIPEGRID
 };
 
 #[cfg(not(target_arch = "wasm32"))]

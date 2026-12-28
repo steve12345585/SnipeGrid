@@ -89,13 +89,13 @@ pub(crate) fn criterion_matches(v: &Value, text: &str, crit: &Value) -> bool {
 /// explicit references to the list sheet advance per record; all other references stay fixed on
 /// their own sheet (or the criteria sheet when unqualified with an absolute row).
 fn shift_computed_criterion(
-    wb: &gridcraft_model::Workbook,
+    wb: &snipegrid_model::Workbook,
     list_sheet: usize,
     list_sheet_name: &str,
-    expr: gridcraft_formula::Expr,
+    expr: snipegrid_formula::Expr,
     dr: i64,
-) -> gridcraft_formula::Expr {
-    use gridcraft_formula::{Expr, RefKind, Reference, SheetSel, adjust::shift_relative};
+) -> snipegrid_formula::Expr {
+    use snipegrid_formula::{Expr, RefKind, Reference, SheetSel, adjust::shift_relative};
     expr.map(&mut |x| match x {
         Expr::Ref(r) => {
             let rel_row = match &r.kind {
@@ -144,7 +144,7 @@ pub(super) fn advanced_filter(s: &mut Session, p: &Json) -> Result<Json> {
     // The value's General text, not the cell's display text: a format never changes the match, and
     // General's 11-character width never rounds two numeric headers into one key.
     let header_key =
-        |sheet: &gridcraft_model::Sheet, c: CellRef| crate::display::value_text_full_as(wb, &sheet.value(c), "General").trim().to_lowercase();
+        |sheet: &snipegrid_model::Sheet, c: CellRef| crate::display::value_text_full_as(wb, &sheet.value(c), "General").trim().to_lowercase();
     let headers: Vec<String> = (list.start.col..=list.end.col).map(|c| header_key(sh, CellRef::new(list.start.row, c))).collect();
     let first_data = list.start.row + 1;
     // Criteria rows → conditions.

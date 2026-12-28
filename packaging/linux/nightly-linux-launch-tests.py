@@ -213,7 +213,7 @@ class StagedFormats(unittest.TestCase):
         example.parent.mkdir(parents=True, exist_ok=True)
         example.write_text(
             '#!/bin/sh\nmkdir -p "$1"\n'
-            'for f in gridcraft-cli.bash _gridcraft-cli gridcraft-cli.fish gridcraft-cli.1 gridcraft-cli-run.1; do\n'
+            'for f in snipegrid-cli.bash _snipegrid-cli snipegrid-cli.fish snipegrid-cli.1 snipegrid-cli-run.1; do\n'
             '  echo "stub" >"$1/$f"\n'
             'done\n'
         )

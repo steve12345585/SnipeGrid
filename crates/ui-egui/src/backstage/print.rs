@@ -199,8 +199,8 @@ fn paint_page(p: &egui::Painter, rect: Rect, paper_w: f32, page: &Json, wb: &sni
             let cell = snipegrid_engine::core::CellRef::new(row, col);
             let text = snipegrid_engine::display::cell_text(wb, sh, cell);
             let value = sh.value(cell);
-            let text = gridcraft_engine::cmd::print::cell_print_text_override(wb, sh, cell, &value)
-                .unwrap_or_else(|| gridcraft_engine::display::cell_text(wb, sh, cell));
+            let text = snipegrid_engine::cmd::print::cell_print_text_override(wb, sh, cell, &value)
+                .unwrap_or_else(|| snipegrid_engine::display::cell_text(wb, sh, cell));
             let checkbox = match &value {
                 snipegrid_engine::core::Value::Bool(on) => Some(*on),
                 snipegrid_engine::core::Value::Empty => Some(false),

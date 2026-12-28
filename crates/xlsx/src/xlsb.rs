@@ -307,7 +307,7 @@ fn remap_workbook_external_ordinals(wb: &mut Workbook, remap: &[Option<usize>], 
 pub(crate) fn remap_external_formula(text: &str, remap: &[Option<usize>]) -> Result<Option<String>, ()> {
     let mut out: Option<String> = None;
     let mut copied = 0;
-    for (span, old) in gridcraft_formula::workbook_reference_ordinals(text) {
+    for (span, old) in snipegrid_formula::workbook_reference_ordinals(text) {
         if old == 0 {
             continue;
         }

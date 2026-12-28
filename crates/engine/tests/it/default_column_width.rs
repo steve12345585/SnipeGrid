@@ -1,5 +1,5 @@
-use gridcraft_engine::Session;
-use gridcraft_model::DEFAULT_COL_WIDTH;
+use snipegrid_engine::Session;
+use snipegrid_model::DEFAULT_COL_WIDTH;
 use serde_json::{Value, json};
 
 /// Helper that writes `defaultColumnWidth` into `Session::prefs` via JSON round-trip.
@@ -96,7 +96,7 @@ fn command_updates_new_workbook_column_width() {
 /// and a configured width of `0` survives an XLSX save and reopen.
 #[test]
 fn invalid_pref_keeps_sibling_settings_and_zero_width_roundtrips_xlsx() {
-    let prefs: gridcraft_engine::Prefs = serde_json::from_value(json!({
+    let prefs: snipegrid_engine::Prefs = serde_json::from_value(json!({
         "enterDirection": "right",
         "defaultColumnWidth": "wide"
     }))
@@ -109,13 +109,13 @@ fn invalid_pref_keeps_sibling_settings_and_zero_width_roundtrips_xlsx() {
     let idx = session.new_workbook();
     assert_eq!(session.documents()[idx].wb.sheets[0].default_col_width, 0.0);
 
-    let bytes = gridcraft_xlsx::write_xlsx(&session.documents()[idx].wb).unwrap();
-    let (reopened, _) = gridcraft_engine::io::open_bytes("zero.xlsx", &bytes).unwrap();
+    let bytes = snipegrid_xlsx::write_xlsx(&session.documents()[idx].wb).unwrap();
+    let (reopened, _) = snipegrid_engine::io::open_bytes("zero.xlsx", &bytes).unwrap();
     assert_eq!(reopened.sheets[0].default_col_width, 0.0, "explicit zero default column width must survive XLSX round-trip");
 
     // Malformed JSON syntax errors still fail deserialization, while tiny negative floats fall back to 64.
-    assert!(serde_json::from_str::<gridcraft_engine::Prefs>(r#"{"enterDirection":"right","defaultColumnWidth":}"#).is_err());
-    let neg_prefs: gridcraft_engine::Prefs = serde_json::from_str(r#"{"defaultColumnWidth":-1e-50}"#).unwrap();
+    assert!(serde_json::from_str::<snipegrid_engine::Prefs>(r#"{"enterDirection":"right","defaultColumnWidth":}"#).is_err());
+    let neg_prefs: snipegrid_engine::Prefs = serde_json::from_str(r#"{"defaultColumnWidth":-1e-50}"#).unwrap();
     assert_eq!(neg_prefs.default_column_width, DEFAULT_COL_WIDTH);
 
     // Positive subpixel widths remain positive across XLSX round-trip rather than collapsing to zero,
@@ -124,8 +124,8 @@ fn invalid_pref_keeps_sibling_settings_and_zero_width_roundtrips_xlsx() {
     subpx.execute("options.newWorkbookColumnWidth", json!({"width": 0.4})).unwrap();
     let sidx = subpx.new_workbook();
     subpx.execute("home.bold", json!({"range": "B:B"})).unwrap();
-    let subpx_bytes = gridcraft_xlsx::write_xlsx(&subpx.documents()[sidx].wb).unwrap();
-    let (reopened_subpx, _) = gridcraft_engine::io::open_bytes("subpx.xlsx", &subpx_bytes).unwrap();
+    let subpx_bytes = snipegrid_xlsx::write_xlsx(&subpx.documents()[sidx].wb).unwrap();
+    let (reopened_subpx, _) = snipegrid_engine::io::open_bytes("subpx.xlsx", &subpx_bytes).unwrap();
     let reopened_sh = &reopened_subpx.sheets[0];
     assert!(reopened_sh.default_col_width > 0.0, "positive subpixel width must stay positive on reopen");
     assert_eq!(reopened_sh.cols.get(&1).and_then(|c| c.size), None, "styled column B must keep inheriting default width");

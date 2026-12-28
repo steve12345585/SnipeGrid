@@ -2,8 +2,8 @@
 
 use egui::accesskit::Role;
 use egui_kittest::kittest::Queryable as _;
-use gridcraft_engine::Session;
-use gridcraft_ui_egui::{Services, SheetApp, i18n::Language};
+use snipegrid_engine::Session;
+use snipegrid_ui_egui::{Services, SheetApp, i18n::Language};
 use serde_json::json;
 
 /// English decimal input updates the new-workbook column width preference.

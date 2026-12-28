@@ -248,7 +248,7 @@ struct ParsedDefinition {
 
 impl ParsedDefinition {
     fn new(text: &str) -> ParsedDefinition {
-        ParsedDefinition { text: text.into(), expr: gridcraft_formula::parse_name(text).ok().map(Arc::new) }
+        ParsedDefinition { text: text.into(), expr: snipegrid_formula::parse_name(text).ok().map(Arc::new) }
     }
 }
 

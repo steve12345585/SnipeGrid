@@ -204,19 +204,19 @@ fn region(s: &mut Session, p: &Json) -> Result<Json> {
         None => s.region(),
     };
     let order = match r.date_order {
-        gridcraft_core::region::DateOrder::Mdy => "MDY",
-        gridcraft_core::region::DateOrder::Dmy => "DMY",
-        gridcraft_core::region::DateOrder::Ymd => "YMD",
+        snipegrid_core::region::DateOrder::Mdy => "MDY",
+        snipegrid_core::region::DateOrder::Dmy => "DMY",
+        snipegrid_core::region::DateOrder::Ymd => "YMD",
     };
     Ok(json!({
         "region": r.tag,
         "name": r.name,
         "decimal": r.decimal.to_string(),
-        "group": if r.grouping == gridcraft_core::region::Grouping::None { String::new() } else { r.group.to_string() },
+        "group": if r.grouping == snipegrid_core::region::Grouping::None { String::new() } else { r.group.to_string() },
         "dateOrder": order,
         "shortDate": r.short_date,
         "longDate": r.long_date,
-        "available": gridcraft_core::region::all().iter().map(|r| r.tag).collect::<Vec<_>>(),
+        "available": snipegrid_core::region::all().iter().map(|r| r.tag).collect::<Vec<_>>(),
     }))
 }
 

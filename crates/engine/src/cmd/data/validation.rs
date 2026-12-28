@@ -242,14 +242,14 @@ fn has_incomplete_list_range(source: &str) -> bool {
     if !source.contains(':') || !source.contains('$') {
         return false;
     }
-    let Ok(Expr::Binary(BinOp::Range, left, right)) = gridcraft_formula::parse(source) else { return false };
+    let Ok(Expr::Binary(BinOp::Range, left, right)) = snipegrid_formula::parse(source) else { return false };
     let cell = |expr: &Expr| matches!(expr, Expr::Ref(Reference { kind: RefKind::Cell(_), .. }));
     let incomplete = |expr: &Expr| {
         let Expr::Name(name) = expr else { return false };
         let (_, endpoint) = name.rsplit_once('!').unwrap_or(("", name));
         let Some(endpoint) = endpoint.strip_prefix('$') else { return false };
         let column = endpoint.strip_suffix('$').unwrap_or(endpoint);
-        gridcraft_core::letters_to_col(column).is_some() || endpoint.parse::<u32>().is_ok_and(|row| (1..=gridcraft_core::MAX_ROWS).contains(&row))
+        snipegrid_core::letters_to_col(column).is_some() || endpoint.parse::<u32>().is_ok_and(|row| (1..=snipegrid_core::MAX_ROWS).contains(&row))
     };
     (cell(&left) && incomplete(&right)) || (incomplete(&left) && cell(&right))
 }

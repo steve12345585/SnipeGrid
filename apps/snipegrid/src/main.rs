@@ -207,11 +207,11 @@ fn load_prefs(app: &mut SheetApp) {
         app.ui.language = language;
     }
     if let Ok(b) = std::fs::read(dir.join("prefs.json"))
-        && let Ok(p) = serde_json::from_slice::<gridcraft_engine::Prefs>(&b)
+        && let Ok(p) = serde_json::from_slice::<snipegrid_engine::Prefs>(&b)
     {
         app.session.prefs = p;
         // Older files have no region and inherit `auto`. Keep it as a mode, not the current OS tag.
-        if app.session.prefs.region != "auto" && gridcraft_engine::find_region(&app.session.prefs.region).is_err() {
+        if app.session.prefs.region != "auto" && snipegrid_engine::find_region(&app.session.prefs.region).is_err() {
             app.session.prefs.region = "auto".into();
         }
     }
@@ -445,7 +445,7 @@ struct DesktopArgs {
     /// option): the launch is refused rather than run with other folders.
     invalid: Option<String>,
     sample: Option<String>,
-    region: Option<&'static gridcraft_engine::core::Region>,
+    region: Option<&'static snipegrid_engine::core::Region>,
     files: Vec<String>,
 }
 
@@ -470,11 +470,11 @@ impl std::fmt::Debug for DesktopArgs {
 /// The app uses the host's numeric conventions, not the translated interface language.
 /// `os_marks`: Windows and macOS report the user's own decimal and grouping marks. Elsewhere the
 /// only such overrides come from the C locale, which states no regional preference.
-fn grid_region(settings: &craft_i18n::Region, os_marks: bool) -> gridcraft_engine::core::Region {
-    use gridcraft_engine::core::region;
+fn grid_region(settings: &craft_i18n::Region, os_marks: bool) -> snipegrid_engine::core::Region {
+    use snipegrid_engine::core::region;
     let base = region::lookup(&settings.numbers);
     let (os_decimal, os_grouping) = if os_marks { (settings.decimal, settings.grouping) } else { (None, None) };
-    // GridCraft's own table is authoritative for its regions (fr-CH writes 1'234.5 where CLDR has a
+    // SnipeGrid's own table is authoritative for its regions (fr-CH writes 1'234.5 where CLDR has a
     // decimal comma). CLDR, as the other Craft apps use it, covers locales the table lacks.
     if os_decimal.is_none() && os_grouping.is_none() && region::find(&settings.numbers).is_some() {
         return *base;
@@ -494,8 +494,8 @@ fn grid_region(settings: &craft_i18n::Region, os_marks: bool) -> gridcraft_engin
     base.with_number_symbols(decimal, group)
 }
 
-fn system_grid_region() -> &'static gridcraft_engine::core::Region {
-    static REGION: std::sync::OnceLock<gridcraft_engine::core::Region> = std::sync::OnceLock::new();
+fn system_grid_region() -> &'static snipegrid_engine::core::Region {
+    static REGION: std::sync::OnceLock<snipegrid_engine::core::Region> = std::sync::OnceLock::new();
     REGION.get_or_init(|| grid_region(&craft_i18n::Region::system(), cfg!(any(windows, target_vendor = "apple"))))
 }
 
@@ -539,7 +539,7 @@ fn desktop_args(args: &[String], control_port: Option<u16>, control_token: Optio
                 });
                 let result = value
                     .ok_or_else(|| "--region needs a tag such as en-GB or it-IT".to_owned())
-                    .and_then(|tag| gridcraft_engine::find_region(tag).map_err(|e| format!("--region: {e}")));
+                    .and_then(|tag| snipegrid_engine::find_region(tag).map_err(|e| format!("--region: {e}")));
                 match result {
                     Ok(region) => parsed.region = Some(region),
                     Err(error) => {
@@ -839,7 +839,7 @@ mod region_tests {
 
     #[test]
     fn system_region_preserves_a_custom_separator_pair_and_disabled_grouping() {
-        use gridcraft_engine::core::{Value, date::DateSystem, parse::parse_input_in, region::Grouping};
+        use snipegrid_engine::core::{Value, date::DateSystem, parse::parse_input_in, region::Grouping};
         let mut os = craft_i18n::Region::from_tag("en-US");
         os.decimal = Some(',');
         os.grouping = Some(Some('\u{202f}'));
@@ -854,11 +854,11 @@ mod region_tests {
 
     #[test]
     fn locale_only_hosts_keep_the_table_and_treat_c_as_no_preference() {
-        use gridcraft_engine::core::region::Grouping;
+        use snipegrid_engine::core::region::Grouping;
         // LC_NUMERIC=C states no preference: thousands stay grouped.
         let c = grid_region(&craft_i18n::Region::from_tag("C"), false);
         assert_eq!((c.decimal, c.group, c.grouping), ('.', ',', Grouping::Thousands));
-        // GridCraft's table writes Swiss French 1'234.5, as glibc does.
+        // SnipeGrid's table writes Swiss French 1'234.5, as glibc does.
         let ch = grid_region(&craft_i18n::Region::from_tag("fr-CH"), false);
         assert_eq!((ch.decimal, ch.group), ('.', '\''));
     }
@@ -867,7 +867,7 @@ mod region_tests {
     #[test]
     fn linux_numeric_locale_survives_into_grid_formatting() {
         // Run the same test in a clean process: never change the parent test runner's locale.
-        const CHILD: &str = "GRIDCRAFT_TEST_NUMERIC_LOCALE";
+        const CHILD: &str = "SNIPEGRID_TEST_NUMERIC_LOCALE";
         if std::env::var_os(CHILD).is_some() {
             let region = super::system_grid_region();
             assert_eq!(region.decimal, ',');
@@ -938,7 +938,7 @@ mod region_tests {
     #[test]
     fn native_region_override_does_not_persist_across_launches() {
         for saved in ["en-US", "en-GB"] {
-            let mut s = gridcraft_engine::Session::new();
+            let mut s = snipegrid_engine::Session::new();
             s.prefs = serde_json::from_value(serde_json::json!({"numberRegion": saved})).unwrap();
             let region = desktop_args(&args(&["--region=it_IT"]), None, None).region;
             s.set_region_override(region.unwrap());
@@ -947,11 +947,11 @@ mod region_tests {
             assert_eq!(s.region().tag, "it-IT");
             assert_eq!(s.doc().unwrap().wb.region.tag, "it-IT");
             assert_eq!(
-                s.doc().unwrap().wb.active().unwrap().value(gridcraft_engine::core::CellRef::new(0, 0)),
-                gridcraft_engine::core::Value::Number(46035.0)
+                s.doc().unwrap().wb.active().unwrap().value(snipegrid_engine::core::CellRef::new(0, 0)),
+                snipegrid_engine::core::Value::Number(46035.0)
             );
             let bytes = serde_json::to_vec(&s.prefs).unwrap();
-            let mut restarted = gridcraft_engine::Session::new();
+            let mut restarted = snipegrid_engine::Session::new();
             restarted.prefs = serde_json::from_slice(&bytes).unwrap();
             assert_eq!(restarted.region().tag, saved);
         }
@@ -961,7 +961,7 @@ mod region_tests {
     #[test]
     fn native_region_override_preserves_deliberate_preference_changes() {
         for chosen in ["it-IT", "ja-JP", "en-US"] {
-            let mut s = gridcraft_engine::Session::new();
+            let mut s = snipegrid_engine::Session::new();
             let region = desktop_args(&args(&["--region", "it-IT"]), None, None).region;
             s.set_region_override(region.unwrap());
             assert!(s.execute("app.region", serde_json::json!({"region":"unsupported"})).is_err());
@@ -971,7 +971,7 @@ mod region_tests {
             s.new_workbook();
             assert_eq!(s.region().tag, chosen);
             assert_eq!(s.doc().unwrap().wb.region.tag, chosen);
-            let mut restarted = gridcraft_engine::Session::new();
+            let mut restarted = snipegrid_engine::Session::new();
             restarted.prefs = serde_json::from_slice(&serde_json::to_vec(&s.prefs).unwrap()).unwrap();
             assert_eq!(restarted.region().tag, chosen);
         }

@@ -77,7 +77,7 @@ fn store_scenarios(wb: &mut Workbook, list: &[Scenario]) {
 }
 
 /// A protected sheet keeps its scenarios as they are: replacing or deleting one is refused,
-/// as Excel does with "Edit scenarios" off (GridCraft scenarios are all "Prevent changes").
+/// as Excel does with "Edit scenarios" off (SnipeGrid scenarios are all "Prevent changes").
 fn check_scenario_unprotected(wb: &Workbook, sc: &Scenario) -> Result<()> {
     if wb.sheet_index(&sc.sheet).and_then(|i| wb.sheet(i)).is_some_and(|sh| sh.is_protected()) {
         return Err(EngineError::Other(crate::cmd::PROTECTED.into()));
@@ -259,7 +259,7 @@ pub(super) fn scenario_summary(s: &mut Session, p: &Json) -> Result<Json> {
     let current_results: Vec<Value> = results.iter().map(|c| sh.value(*c)).collect();
     let mut trial = Trial::new(d);
     let reads: Vec<(usize, CellRef)> = results.iter().map(|c| (si, *c)).collect();
-    let mut displayed_precision = d.wb.calc.precision_as_displayed.then(gridcraft_calc::DisplayedPrecision::new);
+    let mut displayed_precision = d.wb.calc.precision_as_displayed.then(snipegrid_calc::DisplayedPrecision::new);
     let scenario_results: Vec<Vec<Value>> = per
         .iter()
         .map(|m| {

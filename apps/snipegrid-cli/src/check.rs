@@ -67,7 +67,7 @@ pub struct Options {
 impl Default for Options {
     /// Use the standard comparison tolerance, report limit and canonical formula region.
     fn default() -> Self {
-        Options { tolerance: 1e-9, max_report: 20, region: gridcraft_engine::core::region::default_region() }
+        Options { tolerance: 1e-9, max_report: 20, region: snipegrid_engine::core::region::default_region() }
     }
 }
 

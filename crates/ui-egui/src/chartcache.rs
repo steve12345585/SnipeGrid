@@ -187,7 +187,7 @@ mod tests {
     #[test]
     fn the_name_scan_runs_once_per_workbook_allocation() {
         use crate::namevolatile::NameVolatility;
-        let name = |formula: &str| gridcraft_engine::model::DefinedName {
+        let name = |formula: &str| snipegrid_engine::model::DefinedName {
             name: "Clock".into(),
             scope: None,
             formula: formula.into(),
@@ -501,7 +501,7 @@ mod tests {
 
     fn define(h: &mut Harness, name: &str, formula: &str) {
         let d = h.state_mut().session.active_mut().unwrap();
-        Arc::make_mut(&mut d.wb).names.push(gridcraft_engine::model::DefinedName {
+        Arc::make_mut(&mut d.wb).names.push(snipegrid_engine::model::DefinedName {
             name: name.into(),
             scope: None,
             formula: formula.into(),

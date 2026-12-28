@@ -99,7 +99,7 @@ fn page_order_is_translated_where_page_setup_is() {
         assert!(h.query_by_label(german).is_some(), "no {german}");
         assert!(h.query_by_label(english).is_none(), "{english} is untranslated");
     }
-    // Every catalog of GridCraft's own with the dialog's margin labels has the page order too. The
+    // Every catalog of SnipeGrid's own with the dialog's margin labels has the page order too. The
     // Indian ones are in craft-i18n and may be partial: `indian_page_order_rows_are_translated`
     // checks the rows they have.
     for language in Language::offered().into_iter().filter(|l| !Language::INDIAN.contains(l)) {

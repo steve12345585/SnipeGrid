@@ -356,7 +356,7 @@ pub(super) fn platform() -> String {
 /// the interface language. Only the choice is stored; System reads this machine at startup.
 #[cfg(not(target_arch = "wasm32"))]
 fn regional_format(app: &mut SheetApp, ui: &mut Ui, lang: Language) {
-    use gridcraft_engine::core::region;
+    use snipegrid_engine::core::region;
     let label = ui.label(lang.tr("Regional format"));
     let current = app.session.region_choice().to_owned();
     let system = lang.tr("System");

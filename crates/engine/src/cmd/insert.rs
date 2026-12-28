@@ -351,8 +351,8 @@ mod tests {
         s.execute("chart.set", json!({"title": "Sales"})).unwrap();
         assert_eq!(style(&s), 48);
         let workbook = s.active().unwrap().wb.clone();
-        let bytes = gridcraft_xlsx::write_xlsx(&workbook).unwrap();
-        let (reopened, _) = gridcraft_xlsx::read_xlsx(&bytes).unwrap();
+        let bytes = snipegrid_xlsx::write_xlsx(&workbook).unwrap();
+        let (reopened, _) = snipegrid_xlsx::read_xlsx(&bytes).unwrap();
         assert_eq!(reopened.active().unwrap().charts[0].style, 48);
         // Keep the command's existing lower/upper normalization for out-of-range values.
         s.execute("chart.set", json!({"style": 49})).unwrap();

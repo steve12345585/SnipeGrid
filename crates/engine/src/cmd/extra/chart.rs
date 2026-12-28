@@ -239,7 +239,7 @@ pub(super) fn select_data(s: &mut Session, p: &Json) -> Result<Json> {
 /// Changes one scatter series without rebuilding the chart's data block.
 pub(super) fn set_scatter_series_x(s: &mut Session, p: &Json) -> Result<Json> {
     use crate::chart_data::{MAX_CELLS, block};
-    use gridcraft_model::ChartKind::{Scatter, ScatterLines};
+    use snipegrid_model::ChartKind::{Scatter, ScatterLines};
 
     const CMD: &str = "chart.setScatterSeriesX";
     if let Some(chart_id) = p.get("chart")
@@ -269,8 +269,8 @@ pub(super) fn set_scatter_series_x(s: &mut Session, p: &Json) -> Result<Json> {
     }
 
     let name = &doc.wb.sheet(x_sheet).ok_or(EngineError::NoDocument)?.name;
-    let absolute = |c: CellRef| format!("${}${}", gridcraft_core::col_to_letters(c.col), c.row + 1);
-    let reference = format!("{}!{}:{}", gridcraft_formula::quote_sheet(name), absolute(x.start), absolute(x.end));
+    let absolute = |c: CellRef| format!("${}${}", snipegrid_core::col_to_letters(c.col), c.row + 1);
+    let reference = format!("{}!{}:{}", snipegrid_formula::quote_sheet(name), absolute(x.start), absolute(x.end));
     with_chart(s, p, move |c| {
         c.series.get_mut(index).ok_or_else(|| bad(CMD, "no such series"))?.categories = Some(reference);
         // The original rectangular source no longer describes all the chart inputs.

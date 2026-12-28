@@ -554,7 +554,7 @@ fn current_array_selects_the_legacy_range_containing_the_active_cell() {
 
 #[test]
 fn current_array_selects_the_realized_legacy_spill_when_an_overlap_is_blocked() {
-    use gridcraft_model::{Cell, Formula, Workbook};
+    use snipegrid_model::{Cell, Formula, Workbook};
 
     let at = |name| CellRef::parse(name).unwrap();
     let mut wb = Workbook::new();
@@ -562,7 +562,7 @@ fn current_array_selects_the_realized_legacy_spill_when_an_overlap_is_blocked() 
     owner.array = RangeRef::parse("B2:D2");
     wb.sheet_mut(0).unwrap().cells.set(at("B2"), Cell::formula(owner));
     // Establish B2's spill first, as in a workbook that already showed this array.
-    gridcraft_calc::Calc::new().recalc_all(&mut wb);
+    snipegrid_calc::Calc::new().recalc_all(&mut wb);
     let mut blocked = Formula::new("=SEQUENCE(3,1,100,100)");
     blocked.array = RangeRef::parse("C1:C3");
     wb.sheet_mut(0).unwrap().cells.set(at("C1"), Cell::formula(blocked));
@@ -570,7 +570,7 @@ fn current_array_selects_the_realized_legacy_spill_when_an_overlap_is_blocked() 
     let mut s = Session::new();
     s.add_document(crate::DocState::new(wb, None, "Overlap".into(), crate::Trust::FromFile));
     let sh = s.doc().unwrap().wb.active().unwrap();
-    assert_eq!(sh.value(at("C1")), Value::Error(gridcraft_core::CellError::Spill));
+    assert_eq!(sh.value(at("C1")), Value::Error(snipegrid_core::CellError::Spill));
     assert_eq!(sh.value(at("C2")), Value::number(20.0));
     assert_eq!(sh.spill_anchor(at("C2")), Some(at("B2")));
     assert!(!sh.spill_ranges.contains_key(&at("C1")));
@@ -582,7 +582,7 @@ fn current_array_selects_the_realized_legacy_spill_when_an_overlap_is_blocked() 
 
 #[test]
 fn current_array_ignores_malformed_anchor_metadata_and_keeps_a_single_cell_array() {
-    use gridcraft_model::{Cell, Formula, Workbook};
+    use snipegrid_model::{Cell, Formula, Workbook};
 
     let mut wb = Workbook::new();
     let sh = wb.sheet_mut(0).unwrap();

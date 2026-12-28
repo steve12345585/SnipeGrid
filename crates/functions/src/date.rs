@@ -928,7 +928,7 @@ mod tests {
     /// Read DATEVALUE text in the context region while preserving canonical numeric coercion.
     fn datevalue_uses_the_context_region() {
         let spec = crate::lookup("DATEVALUE").unwrap();
-        let mut ctx = TestCtx { region: gridcraft_core::region::find("en-GB").unwrap(), ..TestCtx::default() };
+        let mut ctx = TestCtx { region: snipegrid_core::region::find("en-GB").unwrap(), ..TestCtx::default() };
         close(crate::call(spec, &[t("13/01/2026")], &mut ctx), d(2026.0, 1.0, 13.0));
         close(crate::call(spec, &[t("02/01/2026")], &mut ctx), d(2026.0, 1.0, 2.0));
         close(crate::call(spec, &[t("02/01/26 18:00")], &mut ctx), d(2026.0, 1.0, 2.0));
@@ -951,21 +951,21 @@ mod tests {
     fn regional_datevalue_and_timevalue_respect_the_date_system() {
         let date = crate::lookup("DATEVALUE").unwrap();
         let time = crate::lookup("TIMEVALUE").unwrap();
-        for sys in [gridcraft_core::DateSystem::D1900, gridcraft_core::DateSystem::D1904] {
+        for sys in [snipegrid_core::DateSystem::D1900, snipegrid_core::DateSystem::D1904] {
             for (region, leap_day, january, invalid) in [
                 ("en-US", "02/29/1904", "01/13/2026", "04/31/2026"),
                 ("en-GB", "29/02/1904", "13/01/2026", "31/04/2026"),
                 ("ja-JP", "1904/02/29", "2026/01/13", "2026/04/31"),
             ] {
-                let mut ctx = TestCtx { sys, region: gridcraft_core::region::find(region).unwrap(), ..TestCtx::default() };
-                close(crate::call(date, &[t(leap_day)], &mut ctx), gridcraft_core::date::serial_from_ymd(sys, 1904, 2, 29).unwrap());
+                let mut ctx = TestCtx { sys, region: snipegrid_core::region::find(region).unwrap(), ..TestCtx::default() };
+                close(crate::call(date, &[t(leap_day)], &mut ctx), snipegrid_core::date::serial_from_ymd(sys, 1904, 2, 29).unwrap());
                 close(crate::call(time, &[t(&format!("{january} 18:00"))], &mut ctx), 0.75);
                 close(crate::call(time, &[t("6:00 PM")], &mut ctx), 0.75);
                 is_err(crate::call(time, &[t(&format!("{invalid} 18:00"))], &mut ctx), CellError::Value);
             }
         }
         let mut ctx =
-            TestCtx { sys: gridcraft_core::DateSystem::D1904, region: gridcraft_core::region::find("en-GB").unwrap(), ..TestCtx::default() };
+            TestCtx { sys: snipegrid_core::DateSystem::D1904, region: snipegrid_core::region::find("en-GB").unwrap(), ..TestCtx::default() };
         close(crate::call(date, &[t("01/01/1904")], &mut ctx), 0.0);
         is_err(crate::call(date, &[t("29/02/1900")], &mut ctx), CellError::Value);
         is_err(ev("TIMEVALUE", vec![t("13/01/2026 18:00")]), CellError::Value);
@@ -979,11 +979,11 @@ mod tests {
         for (region, input) in
             [("it-IT", "13 gennaio 2026"), ("fr-FR", "13 janvier 2026"), ("de-DE", "13. Januar 2026"), ("ja-JP", "26/01/13"), ("ja-JP", "2026/01/13")]
         {
-            let mut ctx = TestCtx { region: gridcraft_core::region::find(region).unwrap(), ..TestCtx::default() };
+            let mut ctx = TestCtx { region: snipegrid_core::region::find(region).unwrap(), ..TestCtx::default() };
             close(crate::call(date, &[t(input)], &mut ctx), d(2026.0, 1.0, 13.0));
             close(crate::call(time, &[t(&format!("{input} 18:00"))], &mut ctx), 0.75);
         }
-        let mut ctx = TestCtx { region: gridcraft_core::region::find("ja-JP").unwrap(), ..TestCtx::default() };
+        let mut ctx = TestCtx { region: snipegrid_core::region::find("ja-JP").unwrap(), ..TestCtx::default() };
         close(crate::call(date, &[t("26/01/02")], &mut ctx), d(2026.0, 1.0, 2.0));
         close(crate::call(time, &[t("午後3:30")], &mut ctx), 15.5 / 24.0);
         close(crate::call(time, &[t("午前3:30")], &mut ctx), 3.5 / 24.0);
@@ -994,7 +994,7 @@ mod tests {
     #[test]
     /// Keep implicit date arguments and numeric text canonical outside DATEVALUE and TIMEVALUE.
     fn regional_date_text_does_not_change_other_functions_text_coercion() {
-        let mut ctx = TestCtx { region: gridcraft_core::region::find("it-IT").unwrap(), ..TestCtx::default() };
+        let mut ctx = TestCtx { region: snipegrid_core::region::find("it-IT").unwrap(), ..TestCtx::default() };
         let date = crate::lookup("DATEVALUE").unwrap();
         close(crate::call(date, &[t("02/01/2026")], &mut ctx), d(2026.0, 1.0, 2.0));
         close(crate::call(crate::lookup("VALUE").unwrap(), &[t("1,234")], &mut ctx), 1234.0);

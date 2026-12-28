@@ -297,7 +297,7 @@ impl Language {
         }
     }
 
-    /// Translates an interface label: GridCraft's own catalog, then the shared craft-i18n one, then
+    /// Translates an interface label: SnipeGrid's own catalog, then the shared craft-i18n one, then
     /// English.
     ///
     /// A label that needs two translations (Home's text "Orientation" vs Page Layout's print
@@ -313,7 +313,7 @@ impl Language {
         self.own(&format!("Tab|{tab}")).or_else(|| self.own(tab)).or_else(|| shared::translate(self, "Tab", tab)).unwrap_or(tab)
     }
 
-    /// The translation of `text` in GridCraft's own catalog or else the shared one, if there is one.
+    /// The translation of `text` in SnipeGrid's own catalog or else the shared one, if there is one.
     fn translated(self, text: &str) -> Option<&str> {
         self.own(text).or_else(|| {
             let (context, label) = text.rsplit_once('|').unwrap_or(("", text));
@@ -328,7 +328,7 @@ impl Language {
         Self::INDIAN.contains(&self) && self.translated(text).is_none()
     }
 
-    /// The entry for `text` in GridCraft's own catalog, if this language has one.
+    /// The entry for `text` in SnipeGrid's own catalog, if this language has one.
     fn own(self, text: &str) -> Option<&'static str> {
         #[cfg(test)]
         if let Some(t) = TEST_CATALOG.with(|c| c.borrow().iter().find(|(k, _)| *k == text).map(|(_, v)| *v)) {
@@ -771,7 +771,7 @@ mod tests {
         }
     }
 
-    /// The Page Setup test covers GridCraft's own catalogs; a craft-i18n one may lack these labels,
+    /// The Page Setup test covers SnipeGrid's own catalogs; a craft-i18n one may lack these labels,
     /// but a row that is there is not English.
     #[test]
     fn indian_page_order_rows_are_translated() {

@@ -24,7 +24,7 @@ pub enum CallGives {
 /// OFFSET, INDIRECT, INDEX, XLOOKUP and TRIMRANGE make references; LET gives what its result gives,
 /// and LAMBDA's body gives whatever it gives where the LAMBDA is called. The other functions it
 /// handles itself give values, and so does every function in the registry
-/// (`gridcraft_functions::call` returns a `Value`). A function the evaluator handles itself and
+/// (`snipegrid_functions::call` returns a `Value`). A function the evaluator handles itself and
 /// this list doesn't name counts as one that may. Every name [`Evaluator::call`] dispatches on is
 /// listed here, which a test checks against its source.
 pub fn call_gives(name: &str) -> CallGives {
@@ -36,7 +36,7 @@ pub fn call_gives(name: &str) -> CallGives {
         | "SUBTOTAL" | "AGGREGATE" | "TEXT" | "ISOMITTED" | "MAP" | "REDUCE" | "SCAN" | "BYROW" | "BYCOL" | "MAKEARRAY" | "GROUPBY" | "PIVOTBY"
         | "NOW" | "TODAY" | "RAND" | "RANDBETWEEN" | "RANDARRAY" => CallGives::Value,
         _ if super::special::is_special(name) => CallGives::MayBeReference,
-        _ if gridcraft_functions::lookup(name).is_some() => CallGives::Value,
+        _ if snipegrid_functions::lookup(name).is_some() => CallGives::Value,
         _ => CallGives::ByName,
     }
 }

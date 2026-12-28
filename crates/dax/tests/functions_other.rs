@@ -214,7 +214,7 @@ fn info_storagetables_repeats_restriction_pairs() {
 
 #[test]
 fn empty_pair_variadic_overload_has_no_parameter_kinds() {
-    use gridcraft_dax::functions::{FunctionFlags, pairs, spec as make_spec};
+    use snipegrid_dax::functions::{FunctionFlags, pairs, spec as make_spec};
 
     static EMPTY_PAIRS: FunctionSpec = make_spec(
         "EMPTY.PAIRS",

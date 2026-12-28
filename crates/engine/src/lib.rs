@@ -417,7 +417,7 @@ impl DocState {
     }
     /// Reinterprets formula date text in the session's region, preserving the saved state.
     /// Undo/redo uses this too: a history snapshot must not restore an old application option.
-    pub(crate) fn apply_region(&mut self, region: &'static gridcraft_core::Region) {
+    pub(crate) fn apply_region(&mut self, region: &'static snipegrid_core::Region) {
         if *self.wb.region == *region {
             return;
         }
@@ -579,12 +579,12 @@ impl Prefs {
     /// Invalid values from hand-edited preferences fall back to the default.
     pub fn new_workbook_column_width(&self) -> f32 {
         let width = self.default_column_width;
-        if width.is_finite() && (0.0..=1800.0).contains(&width) { width } else { gridcraft_model::DEFAULT_COL_WIDTH }
+        if width.is_finite() && (0.0..=1800.0).contains(&width) { width } else { snipegrid_model::DEFAULT_COL_WIDTH }
     }
 }
 
 /// Deserializes `defaultColumnWidth` leniently so an invalid hand-edited preference falls back to
-/// [`gridcraft_model::DEFAULT_COL_WIDTH`] without discarding sibling settings. Malformed JSON
+/// [`snipegrid_model::DEFAULT_COL_WIDTH`] without discarding sibling settings. Malformed JSON
 /// syntax errors, and numbers outside the `f64` range (such as `1e400`) that `serde_json` refuses
 /// while parsing, still fail the whole preferences parse.
 fn deserialize_default_col_width<'de, D: serde::Deserializer<'de>>(d: D) -> std::result::Result<f32, D::Error> {
@@ -594,7 +594,7 @@ fn deserialize_default_col_width<'de, D: serde::Deserializer<'de>>(d: D) -> std:
         .as_f64()
         .filter(|w| w.is_finite() && (0.0..=1800.0).contains(w))
         .map(|w| if w == 0.0 { 0.0 } else { w as f32 })
-        .unwrap_or(gridcraft_model::DEFAULT_COL_WIDTH))
+        .unwrap_or(snipegrid_model::DEFAULT_COL_WIDTH))
 }
 /// Requests from commands to the UI (open a dialog, show a message…).
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -631,9 +631,9 @@ pub struct Session {
     pub clipboard: Option<Clipboard>,
     pub prefs: Prefs,
     /// Per-launch selection; serialized preferences retain the user's deliberate choice.
-    region_override: Option<&'static gridcraft_core::Region>,
+    region_override: Option<&'static snipegrid_core::Region>,
     /// A native host's effective settings. Headless sessions leave this unset.
-    system_region: Option<&'static gridcraft_core::Region>,
+    system_region: Option<&'static snipegrid_core::Region>,
     /// Running commands' content snapshots, rebound when only their runtime region changes.
     /// One entry per active execute call; released as that call returns, including on panic.
     region_frames: Vec<Option<(u64, Arc<Workbook>)>>,
@@ -709,9 +709,9 @@ pub struct Session {
 
 /// The region a tag names (`pt-BR`, case and `_` insensitive); an error listing the valid tags
 /// when there is none.
-pub fn find_region(tag: &str) -> Result<&'static gridcraft_core::Region> {
-    gridcraft_core::region::find(tag).ok_or_else(|| {
-        let tags: Vec<&str> = gridcraft_core::region::all().iter().map(|r| r.tag).collect();
+pub fn find_region(tag: &str) -> Result<&'static snipegrid_core::Region> {
+    snipegrid_core::region::find(tag).ok_or_else(|| {
+        let tags: Vec<&str> = snipegrid_core::region::all().iter().map(|r| r.tag).collect();
         EngineError::Other(format!("unknown region {tag:?} (use one of {})", tags.join(", ")))
     })
 }
@@ -722,11 +722,11 @@ impl Session {
         Session::default()
     }
     /// Effective region: a launch override, an explicit preference, then system or canonical defaults.
-    pub fn region(&self) -> &'static gridcraft_core::Region {
+    pub fn region(&self) -> &'static snipegrid_core::Region {
         self.region_override
-            .or_else(|| gridcraft_core::region::find(&self.prefs.region))
+            .or_else(|| snipegrid_core::region::find(&self.prefs.region))
             .or(self.system_region)
-            .unwrap_or_else(gridcraft_core::region::default_region)
+            .unwrap_or_else(snipegrid_core::region::default_region)
     }
 
     /// The active choice for the regional-format picker, including a one-launch override.
@@ -735,7 +735,7 @@ impl Session {
     }
 
     /// Supplies a host formatting default without persisting it in preferences or workbook files.
-    pub fn set_system_region(&mut self, region: &'static gridcraft_core::Region) {
+    pub fn set_system_region(&mut self, region: &'static snipegrid_core::Region) {
         self.system_region = Some(region);
         self.apply_region();
     }
@@ -747,7 +747,7 @@ impl Session {
     /// Sets the region (a tag such as `pt-BR`) and recalculates every open document.
     /// This leaves source formulas, workbook dirty state and PivotTable reports unchanged;
     /// refresh PivotTables separately after changing their calculated source dates.
-    pub fn set_region(&mut self, tag: &str) -> Result<&'static gridcraft_core::Region> {
+    pub fn set_region(&mut self, tag: &str) -> Result<&'static snipegrid_core::Region> {
         let setting = if tag.eq_ignore_ascii_case("auto") { "auto" } else { find_region(tag)?.tag };
         self.region_override = None;
         self.prefs.region = setting.into();
@@ -756,7 +756,7 @@ impl Session {
     }
     /// Selects a per-launch region without changing serialized preferences.
     /// A later deliberate [`Session::set_region`] choice replaces this override and is persisted.
-    pub fn set_region_override(&mut self, region: &'static gridcraft_core::Region) {
+    pub fn set_region_override(&mut self, region: &'static snipegrid_core::Region) {
         self.region_override = Some(region);
         self.apply_region();
     }

@@ -31,7 +31,7 @@ fn version_and_usage() {
     assert!(String::from_utf8_lossy(&o.stderr).contains("unknown subcommand"));
     let o = run(&[]);
     assert_eq!(o.status.code(), Some(2));
-    assert!(o.stdout.is_empty() && String::from_utf8_lossy(&o.stderr).contains("Usage: gridcraft-cli"));
+    assert!(o.stdout.is_empty() && String::from_utf8_lossy(&o.stderr).contains("Usage: snipegrid-cli"));
 }
 
 #[test]

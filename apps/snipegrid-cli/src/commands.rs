@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use gridcraft_engine::{Session, core::Region};
+use snipegrid_engine::{Session, core::Region};
 use serde_json::{Value, json};
 
 use crate::args::{CatArgs, Command, ConvertArgs, EvalArgs, FunctionsArgs, InfoArgs, ListArgs, McpArgs, RunArgs, RunStep, SendArgs};
@@ -205,7 +205,7 @@ fn convert(a: &ConvertArgs, io: &mut Io) -> Result<(), CliError> {
     refuse_replace(&a.input, &a.output, a.overwrite)?;
     let out = unicode(&a.output)?;
     let pdf = out.to_ascii_lowercase().ends_with(".pdf");
-    if !pdf && gridcraft_engine::io::FileKind::from_path(out).is_none() {
+    if !pdf && snipegrid_engine::io::FileKind::from_path(out).is_none() {
         return Err(CliError::OutputFormat { out: out.to_owned() });
     }
     let mut s = open(io, &a.input, a.region)?;
@@ -218,12 +218,12 @@ fn convert(a: &ConvertArgs, io: &mut Io) -> Result<(), CliError> {
         errln!(io, "wrote {out} ({} bytes, {} pages)", result["bytes"], result["pages"]);
         return Ok(());
     }
-    for warning in gridcraft_engine::cmd::file::save_losses(&s, "file.save", &json!({"path": out})).messages() {
+    for warning in snipegrid_engine::cmd::file::save_losses(&s, "file.save", &json!({"path": out})).messages() {
         errln!(io, "Warning: {warning}");
     }
     let d = s.doc().map_err(CliError::engine)?;
-    let bytes = gridcraft_engine::io::save_file_bytes(&d.wb, out).map_err(CliError::engine)?;
-    gridcraft_engine::io::write_file(out, &bytes).map_err(CliError::engine)?;
+    let bytes = snipegrid_engine::io::save_file_bytes(&d.wb, out).map_err(CliError::engine)?;
+    snipegrid_engine::io::write_file(out, &bytes).map_err(CliError::engine)?;
     errln!(io, "wrote {out} ({} bytes)", bytes.len());
     Ok(())
 }
@@ -404,7 +404,7 @@ fn functions(a: &FunctionsArgs, io: &mut Io) -> Result<(), CliError> {
 }
 
 /// The stderr line for `mcp --connect`: the flag works for one more release.
-const CONNECT_DEPRECATED: &str = "gridcraft-cli: --connect is deprecated and will be removed in a later release; plain `gridcraft-cli mcp` finds the open GridCraft window while AI agents are on in ArtCraft Launcher › Settings › AI agents";
+const CONNECT_DEPRECATED: &str = "snipegrid-cli: --connect is deprecated and will be removed in a later release; plain `snipegrid-cli mcp` finds the open SnipeGrid window while AI agents are on in ArtCraft Launcher › Settings › AI agents";
 
 /// The session a headless `mcp` serves: `--in` (read through the roots when they are given), `--sample`, or a blank one.
 fn mcp_session(io: &mut Io, a: &McpArgs) -> Result<Session, CliError> {
@@ -415,14 +415,14 @@ fn mcp_session(io: &mut Io, a: &McpArgs) -> Result<Session, CliError> {
     }
 }
 
-/// `mcp`: the open GridCraft window while the person lets agents use it, found through its connection file on every
-/// tool call, otherwise a headless session (`gridcraft_mcp::agents`). `--headless` (or `--in`/`--sample`, which name a
-/// headless workbook) always runs headless. `--connect PORT|HOST:PORT` drives an app started with `gridcraft --control
+/// `mcp`: the open SnipeGrid window while the person lets agents use it, found through its connection file on every
+/// tool call, otherwise a headless session (`snipegrid_mcp::agents`). `--headless` (or `--in`/`--sample`, which name a
+/// headless workbook) always runs headless. `--connect PORT|HOST:PORT` drives an app started with `snipegrid --control
 /// PORT` (deprecated). JSON-RPC on stdin/stdout; logs on stderr.
 fn mcp(a: &McpArgs, io: &mut Io) -> Result<(), CliError> {
-    use gridcraft_engine::file_access::{AutomationRoots, confine_process};
-    use gridcraft_mcp::agents::{APP_EXE, LiveBackend, LiveConfig, control_window, settings_dir};
-    use gridcraft_mcp::{Backend, Headless, Server};
+    use snipegrid_engine::file_access::{AutomationRoots, confine_process};
+    use snipegrid_mcp::agents::{APP_EXE, LiveBackend, LiveConfig, control_window, settings_dir};
+    use snipegrid_mcp::{Backend, Headless, Server};
     // The roots are checked before anything is opened or connected to.
     let roots = AutomationRoots::new(a.read_root.as_deref(), a.write_root.as_deref()).map_err(CliError::engine)?;
     let headless_only = a.headless || a.input.is_some() || a.sample.is_some() || a.region.is_some();
@@ -441,7 +441,7 @@ fn mcp(a: &McpArgs, io: &mut Io) -> Result<(), CliError> {
         }
         (None, None) if !headless_only && a.when_closed.is_some() => {
             return Err(CliError::engine(
-                "no settings folder (APPDATA or HOME is not set), so the open GridCraft window can't be found; use --headless for a session without a window",
+                "no settings folder (APPDATA or HOME is not set), so the open SnipeGrid window can't be found; use --headless for a session without a window",
             ));
         }
         (None, _) => {
@@ -465,7 +465,7 @@ fn mcp(a: &McpArgs, io: &mut Io) -> Result<(), CliError> {
             Box::new(Headless::with_session(session).with_automation_roots(Some(roots)))
         }
     };
-    errln!(io, "gridcraft-cli: MCP server on stdio ({})", backend.describe());
+    errln!(io, "snipegrid-cli: MCP server on stdio ({})", backend.describe());
     // Replies go to the writer supplied to `run` (the CLI binary passes process stdout).
     let stdin = std::io::stdin();
     // A client that closed our stdout is the end of the session, not a failure: `Stdout` ends it quietly in `run`.
@@ -475,10 +475,10 @@ fn mcp(a: &McpArgs, io: &mut Io) -> Result<(), CliError> {
     })
 }
 
-/// `send PORT METHOD [JSON]`: one control-channel request to a running `gridcraft --control` app.
+/// `send PORT METHOD [JSON]`: one control-channel request to a running `snipegrid --control` app.
 fn send(a: &SendArgs, io: &mut Io) -> Result<(), CliError> {
-    use gridcraft_mcp::Backend;
-    use gridcraft_mcp::agents::control_window;
+    use snipegrid_mcp::Backend;
+    use snipegrid_mcp::agents::control_window;
     let params = a.params.clone().unwrap_or_else(|| json!({}));
     let v = control_window(&a.port).map_err(CliError::engine)?.call(&a.method, params).map_err(CliError::engine)?;
     outln!(io, "{}", pretty(&v));
@@ -506,14 +506,14 @@ mod tests {
 
     #[test]
     fn convert_xlsx_to_pdf_keeps_links() {
-        let dir = std::env::temp_dir().join(format!("gridcraft-cli-pdf-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("snipegrid-cli-pdf-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let input = dir.join("links.xlsx");
         let output = dir.join("links.pdf");
         let mut s = blank(None);
         s.execute("insert.link", json!({"cell": "A1", "target": "https://example.org"})).unwrap();
-        let bytes = gridcraft_engine::io::save_file_bytes(&s.doc().unwrap().wb, input.to_str().unwrap()).unwrap();
-        gridcraft_engine::io::write_file(input.to_str().unwrap(), &bytes).unwrap();
+        let bytes = snipegrid_engine::io::save_file_bytes(&s.doc().unwrap().wb, input.to_str().unwrap()).unwrap();
+        snipegrid_engine::io::write_file(input.to_str().unwrap(), &bytes).unwrap();
         let (mut out, mut err) = (Vec::new(), Vec::new());
         let code = crate::run(["convert", input.to_str().unwrap(), output.to_str().unwrap()], &mut out, &mut err);
         assert_eq!(code, 0, "{}", String::from_utf8_lossy(&err));

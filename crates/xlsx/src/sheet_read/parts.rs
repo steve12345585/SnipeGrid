@@ -1,8 +1,8 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use gridcraft_model::CommentThread;
-use gridcraft_model::preserved::PreservedNoteText;
+use snipegrid_model::CommentThread;
+use snipegrid_model::preserved::PreservedNoteText;
 use quick_xml::Reader;
 use quick_xml::events::Event;
 

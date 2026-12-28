@@ -1,9 +1,9 @@
-//! `gridcraft_cli::run` called in-process: the same program the binary is, with its streams captured, so the whole of
+//! `snipegrid_cli::run` called in-process: the same program the binary is, with its streams captured, so the whole of
 //! RFC-0018's surface is covered without a subprocess per case.
 
 fn run(args: &[&str]) -> (i32, String, String) {
     let (mut out, mut err) = (Vec::new(), Vec::new());
-    let code = gridcraft_cli::run(args.iter().copied(), &mut out, &mut err);
+    let code = snipegrid_cli::run(args.iter().copied(), &mut out, &mut err);
     (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 
@@ -37,7 +37,7 @@ fn help_and_version_exit_0_on_stdout_and_usage_errors_exit_2_on_stderr() {
     for args in [&[][..], &["bogus"], &["info"], &["run", "--nope"], &["info", "--bogus"]] {
         let (code, out, err) = run(args);
         assert_eq!((code, out.as_str()), (2, ""), "{args:?}");
-        assert!(err.contains("Usage: gridcraft-cli"), "{args:?}: {err}");
+        assert!(err.contains("Usage: snipegrid-cli"), "{args:?}: {err}");
     }
 }
 
@@ -119,13 +119,13 @@ fn check_reports_and_exits_with_the_verdict() {
 #[test]
 fn sandbox_check_without_a_program_reports_on_stdout() {
     // In-process `run` is not the CLI binary, so the no-program self-test is refused. The real
-    // verdict is asserted in `tests/it/sandbox.rs` through `CARGO_BIN_EXE_gridcraft-cli`.
+    // verdict is asserted in `tests/it/sandbox.rs` through `CARGO_BIN_EXE_snipegrid-cli`.
     let (code, out, err) = run(&["sandbox-check"]);
     assert_eq!((code, out.as_str()), (1, ""), "{err}");
-    assert!(err.contains("error:") && err.contains("gridcraft-cli binary"), "{err}");
+    assert!(err.contains("error:") && err.contains("snipegrid-cli binary"), "{err}");
 }
 
-/// A closed stdout (`gridcraft-cli commands | head`) ends the program quietly; any other write error is reported.
+/// A closed stdout (`snipegrid-cli commands | head`) ends the program quietly; any other write error is reported.
 #[test]
 fn a_closed_pipe_ends_quietly_and_another_write_error_is_an_error() {
     struct Failing(std::io::ErrorKind);
@@ -138,9 +138,9 @@ fn a_closed_pipe_ends_quietly_and_another_write_error_is_an_error() {
         }
     }
     let mut err = Vec::new();
-    assert_eq!(gridcraft_cli::run(["commands"], &mut Failing(std::io::ErrorKind::BrokenPipe), &mut err), 0);
+    assert_eq!(snipegrid_cli::run(["commands"], &mut Failing(std::io::ErrorKind::BrokenPipe), &mut err), 0);
     assert!(err.is_empty());
-    assert_eq!(gridcraft_cli::run(["commands"], &mut Failing(std::io::ErrorKind::StorageFull), &mut err), 1);
+    assert_eq!(snipegrid_cli::run(["commands"], &mut Failing(std::io::ErrorKind::StorageFull), &mut err), 1);
     assert!(String::from_utf8(err).unwrap().starts_with("error:"));
 }
 
@@ -177,12 +177,12 @@ fn help_write_failures_other_than_a_closed_pipe_return_1() {
         }
     }
     let mut err = Vec::new();
-    assert_eq!(gridcraft_cli::run(["--help"], &mut Failing(std::io::ErrorKind::BrokenPipe), &mut err), 0);
+    assert_eq!(snipegrid_cli::run(["--help"], &mut Failing(std::io::ErrorKind::BrokenPipe), &mut err), 0);
     assert!(err.is_empty());
     err.clear();
-    assert_eq!(gridcraft_cli::run(["--help"], &mut Failing(std::io::ErrorKind::StorageFull), &mut err), 1);
+    assert_eq!(snipegrid_cli::run(["--help"], &mut Failing(std::io::ErrorKind::StorageFull), &mut err), 1);
     assert!(String::from_utf8(err.clone()).unwrap().starts_with("error:"));
     err.clear();
     let mut out = Vec::new();
-    assert_eq!(gridcraft_cli::run(["eval"], &mut out, &mut Failing(std::io::ErrorKind::StorageFull)), 2);
+    assert_eq!(snipegrid_cli::run(["eval"], &mut out, &mut Failing(std::io::ErrorKind::StorageFull)), 2);
 }

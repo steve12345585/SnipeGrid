@@ -144,7 +144,7 @@ fn dragging_the_formula_display_selects_text_for_delete_and_cut() {
         h.input_mut().events.push(Event::PointerButton { pos: end, button: PointerButton::Primary, pressed: false, modifiers: Modifiers::NONE });
         h.run_steps(3);
 
-        let id = egui::Id::unique("gridcraft.formula_bar");
+        let id = egui::Id::unique("snipegrid.formula_bar");
         assert_eq!(h.ctx.memory(|mem| mem.focused()), Some(id));
         let editor = h.state().editor.as_ref().expect("the formula bar owns the draft");
         assert!(editor.from_formula_bar);
@@ -231,7 +231,7 @@ fn mouse_drag_selects_unicode_formula_display_text_after_touch() {
     let editor = h.state().editor.as_ref().expect("a mouse drag must open the formula bar after a touch");
     assert!(editor.from_formula_bar && !editor.python);
     assert_eq!((editor.anchor, editor.caret), (anchor, caret), "the selection uses character indices");
-    assert_eq!(h.ctx.memory(|mem| mem.focused()), Some(egui::Id::unique("gridcraft.formula_bar")));
+    assert_eq!(h.ctx.memory(|mem| mem.focused()), Some(egui::Id::unique("snipegrid.formula_bar")));
     h.check_accessibility();
 
     h.input_mut().events.extend(key(Key::Delete, Modifiers::NONE));
@@ -281,7 +281,7 @@ fn dragging_visible_python_code_selects_it_in_the_real_editor() {
     assert!(editor.python && editor.from_formula_bar);
     assert_eq!(editor.text, code);
     assert_eq!((editor.anchor, editor.caret), (2, code.len()));
-    assert_eq!(h.ctx.memory(|m| m.focused()), Some(egui::Id::unique("gridcraft.formula_bar")));
+    assert_eq!(h.ctx.memory(|m| m.focused()), Some(egui::Id::unique("snipegrid.formula_bar")));
     assert_eq!(h.get_by_label("Formula Bar").accesskit_node().text_selection().unwrap().text(), " + 345");
     h.check_accessibility();
 
@@ -306,7 +306,7 @@ fn dragging_picture_alt_text_leaves_the_display_unselected_and_keeps_grid_focus(
     let shown = "Picture: example picture";
     let mut bytes = Cursor::new(Vec::new());
     image::RgbaImage::new(1, 1).write_to(&mut bytes, image::ImageFormat::Png).unwrap();
-    let picture = Arc::new(gridcraft_engine::model::CellPicture { data: bytes.into_inner(), mime: "image/png".into(), alt: alt.into() });
+    let picture = Arc::new(snipegrid_engine::model::CellPicture { data: bytes.into_inner(), mime: "image/png".into(), alt: alt.into() });
     let mut session = blank();
     Arc::make_mut(&mut session.active_mut().unwrap().wb).sheet_mut(0).unwrap().set_picture(at, picture.clone());
     session.execute("cell.set", json!({"cell": "B1", "input": "neighbor"})).unwrap();

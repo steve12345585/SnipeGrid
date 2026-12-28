@@ -670,7 +670,7 @@ fn format_cells(s: &mut Session, p: &Json) -> Result<Json> {
     ok()
 }
 
-const UNDRAWN_FONT_EFFECTS: &str = "Outline, shadow, condense and extend font effects are kept and saved, but GridCraft doesn't draw them yet.";
+const UNDRAWN_FONT_EFFECTS: &str = "Outline, shadow, condense and extend font effects are kept and saved, but SnipeGrid doesn't draw them yet.";
 
 /// The style patch with camelCase keys (`numFmt`, `diagDown`, as documented) renamed to the
 /// style's own snake_case (`num_fmt`, `diag_down`). Keys starting with a capital (`Rgb`) stay.
@@ -1276,8 +1276,8 @@ mod tests {
             assert_eq!(font[effect], false, "{effect} remains set after applying the copied whole style");
         }
 
-        let xlsx = gridcraft_xlsx::write_xlsx(&s.doc().unwrap().wb).unwrap();
-        let (reopened, _) = gridcraft_xlsx::read_xlsx(&xlsx).unwrap();
+        let xlsx = snipegrid_xlsx::write_xlsx(&s.doc().unwrap().wb).unwrap();
+        let (reopened, _) = snipegrid_xlsx::read_xlsx(&xlsx).unwrap();
         let sheet = reopened.sheet(0).unwrap();
         let font = &reopened.styles.get(sheet.style_id(CellRef::new(0, 1))).font;
         assert_eq!((font.shadow, font.condense, font.extend), (false, false, false), "B1 after XLSX reopen");

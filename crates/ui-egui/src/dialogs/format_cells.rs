@@ -226,7 +226,7 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
         }
         _ => {}
     }
-    if let Ok(v) = gridcraft_engine::cmd::format::format_cells_style_json(&st) {
+    if let Ok(v) = snipegrid_engine::cmd::format::format_cells_style_json(&st) {
         d.values.insert("style".into(), v);
     }
     let mut open = true;

@@ -213,7 +213,7 @@ fn dummy_function_source(e: &Expr) -> Option<&str> {
     Some(src)
 }
 
-/// The original formula if GridCraft can calculate every function it calls.
+/// The original formula if SnipeGrid can calculate every function it calls.
 fn dummy_function_inner(e: &Expr, known: &dyn Fn(&str) -> bool) -> Option<Expr> {
     let src = dummy_function_source(e)?;
     // The text came out of a formula within the length limit, so it is within it too; check

@@ -48,8 +48,8 @@ fn copied(wb: &Workbook, range: &str) -> String {
 
 #[test]
 fn native_save_warns_about_an_unsupported_imported_chart_and_keeps_the_rest() {
-    use gridcraft_core::Value;
-    use gridcraft_model::preserved::{Preserved, PreservedPart, PreservedRel, PreservedSheet};
+    use snipegrid_core::Value;
+    use snipegrid_model::preserved::{Preserved, PreservedPart, PreservedRel, PreservedSheet};
     use serde_json::json;
     use std::io::{Cursor, Read, Write};
     use std::sync::Arc;
@@ -76,7 +76,7 @@ fn native_save_warns_about_an_unsupported_imported_chart_and_keeps_the_rest() {
         });
     }
     source.preserved = Some(Arc::new(charts));
-    let xlsx = gridcraft_xlsx::write_xlsx(&source).unwrap();
+    let xlsx = snipegrid_xlsx::write_xlsx(&source).unwrap();
     // An XLSX reader can retain a chart sheet with this legacy tab name, but the
     // stricter native model cannot write it again. The independent sibling is valid.
     let unsupported_name = "A chart-sheet name longer than 31 characters";
@@ -120,7 +120,7 @@ fn native_save_warns_about_an_unsupported_imported_chart_and_keeps_the_rest() {
 
 #[test]
 fn native_save_omits_unsupported_external_chart_graph_with_warning_and_keeps_sibling() {
-    use gridcraft_model::preserved::{Preserved, PreservedPart, PreservedRel, PreservedSheet};
+    use snipegrid_model::preserved::{Preserved, PreservedPart, PreservedRel, PreservedSheet};
     use serde_json::json;
     use std::sync::Arc;
 
@@ -158,7 +158,7 @@ fn native_save_omits_unsupported_external_chart_graph_with_warning_and_keeps_sib
         charts.parts.push(part);
     }
     source.preserved = Some(Arc::new(charts));
-    let xlsx = gridcraft_xlsx::write_xlsx(&source).unwrap();
+    let xlsx = snipegrid_xlsx::write_xlsx(&source).unwrap();
     for format in ["json", "scjson"] {
         let mut session = crate::Session::new();
         session.execute("file.open", json!({"name": "mixed.xlsx", "base64": super::base64_encode(&xlsx)})).unwrap();
@@ -186,7 +186,7 @@ fn native_save_omits_unsupported_external_chart_graph_with_warning_and_keeps_sib
 
 #[test]
 fn native_save_omits_chart_sheets_that_plot_a_linked_workbook_or_a_missing_sheet() {
-    use gridcraft_model::preserved::{Preserved, PreservedPart, PreservedRel, PreservedSheet};
+    use snipegrid_model::preserved::{Preserved, PreservedPart, PreservedRel, PreservedSheet};
     use serde_json::json;
     use std::sync::Arc;
 
@@ -233,7 +233,7 @@ fn native_save_omits_chart_sheets_that_plot_a_linked_workbook_or_a_missing_sheet
         ));
     }
     source.preserved = Some(Arc::new(charts));
-    let xlsx = gridcraft_xlsx::write_xlsx(&source).unwrap();
+    let xlsx = snipegrid_xlsx::write_xlsx(&source).unwrap();
     let chart_names = |wb: &Workbook| wb.preserved.as_ref().unwrap().sheets.iter().map(|s| s.name.clone()).collect::<Vec<_>>();
 
     let mut session = crate::Session::new();
@@ -262,11 +262,11 @@ fn native_save_omits_chart_sheets_that_plot_a_linked_workbook_or_a_missing_sheet
 fn damaged_chart_sheets_leave_the_rest_of_a_native_workbook_openable() {
     let mut wb = Workbook::new();
     let cell = CellRef::new(0, 0);
-    wb.sheet_mut(0).unwrap().set_value(cell, gridcraft_core::Value::Number(23.0));
+    wb.sheet_mut(0).unwrap().set_value(cell, snipegrid_core::Value::Number(23.0));
     let mut file = serde_json::to_value(&wb).unwrap();
     file["chart_sheets"] = serde_json::json!({"sheets": "not a list"});
     let (back, warnings) = open_bytes("damaged.json", file.to_string().as_bytes()).unwrap();
-    assert_eq!(back.sheet(0).unwrap().value(cell), gridcraft_core::Value::Number(23.0));
+    assert_eq!(back.sheet(0).unwrap().value(cell), snipegrid_core::Value::Number(23.0));
     assert!(back.preserved.is_none());
     assert!(warnings.iter().any(|w| w.contains("chart sheets")), "{warnings:?}");
 }
@@ -638,8 +638,8 @@ fn html_export_of_latin_ltr_sheet_is_unchanged() {
 
 #[test]
 fn html_export_collapses_hidden_columns_and_keeps_the_table_slots() {
-    use gridcraft_core::Value;
-    use gridcraft_model::{HAlign, LineInfo};
+    use snipegrid_core::Value;
+    use snipegrid_model::{HAlign, LineInfo};
 
     let mut wb = book(
         false,
@@ -1244,7 +1244,7 @@ fn opening_google_sheets_export_unwraps_only_formulas_snipegrid_calculates() {
     assert_eq!(text("A2").as_deref(), Some("IFERROR(__XLUDF.DUMMYFUNCTION(\"GOOGLETRANSLATE(\"\"hi\"\",\"\"en\"\",\"\"fr\"\")\"),\"salut\")"));
     assert_eq!(opened.sheets[0].cells.get(CellRef::parse("A2").unwrap()).map(|c| c.value.clone()), Some(Value::text("salut")));
     opened.sheet_mut(0).unwrap().set_value(CellRef::parse("B1").unwrap(), Value::Number(9.0));
-    gridcraft_calc::Calc::new().recalc_all(&mut opened);
+    snipegrid_calc::Calc::new().recalc_all(&mut opened);
     assert_eq!(opened.sheets[0].value(CellRef::parse("A3").unwrap()), Value::Number(18.0));
     assert_eq!(opened.sheets[0].value(CellRef::parse("A2").unwrap()), Value::text("salut"));
 }
@@ -1276,7 +1276,7 @@ fn xlsx_keeps_locale_builtin_style_ids_until_a_number_format_edit() {
             <c r="E2" s="1"><v>1</v></c>
         </row></sheetData>
     </worksheet>"#;
-    let seed = gridcraft_xlsx::write_xlsx(&Workbook::new()).unwrap();
+    let seed = snipegrid_xlsx::write_xlsx(&Workbook::new()).unwrap();
     let mut seed = zip::ZipArchive::new(Cursor::new(seed)).unwrap();
     let mut package = zip::ZipWriter::new(Cursor::new(Vec::new()));
     for index in 0..seed.len() {
@@ -1449,8 +1449,8 @@ fn a_web_page_table_uses_the_declared_charset() {
         page.extend_from_slice(b"</td><td>sentinel</td></tr></table></body></html>");
         let (book, _) = open_bytes("table.htm", &page).unwrap();
         let sheet = book.sheet(0).unwrap();
-        assert_eq!(sheet.value(CellRef::new(0, 0)), gridcraft_core::Value::text(expected));
-        assert_eq!(sheet.value(CellRef::new(0, 1)), gridcraft_core::Value::text("sentinel"));
+        assert_eq!(sheet.value(CellRef::new(0, 0)), snipegrid_core::Value::text(expected));
+        assert_eq!(sheet.value(CellRef::new(0, 1)), snipegrid_core::Value::text("sentinel"));
     }
 }
 
@@ -1458,7 +1458,7 @@ fn a_web_page_table_uses_the_declared_charset() {
 fn a_web_page_table_bom_overrides_a_conflicting_declaration() {
     let page = "\u{feff}<html><head><meta charset=\"windows-1252\"></head><body><table><tr><td>caf\u{e9}</td></tr></table></body></html>";
     let (book, _) = open_bytes("table.htm", page.as_bytes()).unwrap();
-    assert_eq!(book.sheet(0).unwrap().value(CellRef::new(0, 0)), gridcraft_core::Value::text("caf\u{e9}"));
+    assert_eq!(book.sheet(0).unwrap().value(CellRef::new(0, 0)), snipegrid_core::Value::text("caf\u{e9}"));
 }
 
 #[test]
@@ -1480,13 +1480,13 @@ fn html_import_preserves_outer_cells_and_rows_after_nested_table() {
     assert!(warnings.is_empty(), "{warnings:?}");
     let sh = wb.sheet(0).unwrap();
     let v = |a: &str| sh.value(CellRef::parse(a).unwrap());
-    assert_eq!(v("A1"), gridcraft_core::Value::text("Start"));
-    assert_eq!(v("B1"), gridcraft_core::Value::number(11.0));
-    assert_eq!(v("A2"), gridcraft_core::Value::text("Container"));
-    assert_eq!(v("B2"), gridcraft_core::Value::number(22.0));
-    assert_eq!(v("A3"), gridcraft_core::Value::text("Inner"));
-    assert_eq!(v("A4"), gridcraft_core::Value::text("After inner table"));
-    assert_eq!(v("B4"), gridcraft_core::Value::number(33.0));
+    assert_eq!(v("A1"), snipegrid_core::Value::text("Start"));
+    assert_eq!(v("B1"), snipegrid_core::Value::number(11.0));
+    assert_eq!(v("A2"), snipegrid_core::Value::text("Container"));
+    assert_eq!(v("B2"), snipegrid_core::Value::number(22.0));
+    assert_eq!(v("A3"), snipegrid_core::Value::text("Inner"));
+    assert_eq!(v("A4"), snipegrid_core::Value::text("After inner table"));
+    assert_eq!(v("B4"), snipegrid_core::Value::number(33.0));
 }
 
 /// A small SYLK file written the way spreadsheets export one: a header, number formats, column
@@ -1577,31 +1577,31 @@ fn sylk_options_record_keeps_the_1904_calendar() {
 C;Y1;X1;K42428.5\r\nC;X2;K17.5\r\nC;X3;EYEAR(RC[-2])\r\nC;X4;EMONTH(RC[-3])\r\nC;X5;EDAY(RC[-4])\r\nE\r\n";
     let (mut wb, warnings) = open_bytes("1904.slk", text).unwrap();
     assert!(warnings.is_empty(), "{warnings:?}");
-    assert_eq!(wb.date_system, gridcraft_core::DateSystem::D1904);
-    gridcraft_calc::Calc::new().recalc_all(&mut wb);
+    assert_eq!(wb.date_system, snipegrid_core::DateSystem::D1904);
+    snipegrid_calc::Calc::new().recalc_all(&mut wb);
     let sh = wb.sheet(0).unwrap();
     let at = |a: &str| CellRef::parse(a).unwrap();
-    assert_eq!(sh.value(at("A1")), gridcraft_core::Value::Number(42428.5), "the serial is kept");
+    assert_eq!(sh.value(at("A1")), snipegrid_core::Value::Number(42428.5), "the serial is kept");
     let fmt = wb.styles.get(sh.style_id(at("A1"))).num_fmt.as_str().to_string();
     assert_eq!(crate::display::format(&sh.value(at("A1")), &fmt, &wb).text, "2020-02-29 12:00");
-    assert_eq!(sh.value(at("C1")), gridcraft_core::Value::Number(2020.0));
-    assert_eq!(sh.value(at("D1")), gridcraft_core::Value::Number(2.0));
-    assert_eq!(sh.value(at("E1")), gridcraft_core::Value::Number(29.0));
+    assert_eq!(sh.value(at("C1")), snipegrid_core::Value::Number(2020.0));
+    assert_eq!(sh.value(at("D1")), snipegrid_core::Value::Number(2.0));
+    assert_eq!(sh.value(at("E1")), snipegrid_core::Value::Number(29.0));
     // Saving as XLSX keeps the calendar, so Excel reopens the represented date.
-    let bytes = gridcraft_xlsx::write_xlsx(&wb).unwrap();
-    let (back, _) = gridcraft_xlsx::read_xlsx(&bytes).unwrap();
-    assert_eq!(back.date_system, gridcraft_core::DateSystem::D1904);
+    let bytes = snipegrid_xlsx::write_xlsx(&wb).unwrap();
+    let (back, _) = snipegrid_xlsx::read_xlsx(&bytes).unwrap();
+    assert_eq!(back.date_system, snipegrid_core::DateSystem::D1904);
 
     // A UTF-8 BOM before the ID record doesn't hide the option.
     let mut bom = b"\xEF\xBB\xBF".to_vec();
     bom.extend_from_slice(text);
     let (wb, _) = open_bytes("bom.slk", &bom).unwrap();
-    assert_eq!(wb.date_system, gridcraft_core::DateSystem::D1904);
+    assert_eq!(wb.date_system, snipegrid_core::DateSystem::D1904);
 
     // The 1900 control record (`V0`) keeps the default calendar.
     let text_1900 = String::from_utf8_lossy(text).replace("V4", "V0");
     let (wb, _) = open_bytes("1900.slk", text_1900.as_bytes()).unwrap();
-    assert_eq!(wb.date_system, gridcraft_core::DateSystem::D1900);
+    assert_eq!(wb.date_system, snipegrid_core::DateSystem::D1900);
 }
 
 #[test]
@@ -1888,15 +1888,15 @@ fn html_export_spans_a_merge_over_the_rows_the_table_keeps() {
     let book = |hidden_row: bool| {
         let mut wb = Workbook::new();
         let sh = wb.sheet_mut(0).unwrap();
-        sh.set_value(CellRef::new(0, 0), gridcraft_core::Value::text("label"));
+        sh.set_value(CellRef::new(0, 0), snipegrid_core::Value::text("label"));
         for row in 0..3 {
-            sh.set_value(CellRef::new(row, 1), gridcraft_core::Value::Number(f64::from(row + 1)));
+            sh.set_value(CellRef::new(row, 1), snipegrid_core::Value::Number(f64::from(row + 1)));
         }
-        sh.set_value(CellRef::new(3, 0), gridcraft_core::Value::text("AFTER_A"));
-        sh.set_value(CellRef::new(3, 1), gridcraft_core::Value::text("AFTER_B"));
+        sh.set_value(CellRef::new(3, 0), snipegrid_core::Value::text("AFTER_A"));
+        sh.set_value(CellRef::new(3, 1), snipegrid_core::Value::text("AFTER_B"));
         sh.merges.push(RangeRef::parse("A1:A3").unwrap());
         if hidden_row {
-            sh.rows.insert(1, gridcraft_model::LineInfo { hidden: true, ..Default::default() });
+            sh.rows.insert(1, snipegrid_model::LineInfo { hidden: true, ..Default::default() });
         }
         wb
     };
@@ -1909,9 +1909,9 @@ fn html_export_spans_a_merge_over_the_rows_the_table_keeps() {
 
     // A sheet with a picture takes the fixed-layout export, which already counted visible rows.
     let mut wb = book(true);
-    wb.sheet_mut(0).unwrap().images.push(gridcraft_model::Image {
+    wb.sheet_mut(0).unwrap().images.push(snipegrid_model::Image {
         id: 1,
-        anchor: gridcraft_model::Anchor { cell: CellRef::new(0, 0), dx: 0.0, dy: 0.0, width: 10.0, height: 10.0, mode: Default::default() },
+        anchor: snipegrid_model::Anchor { cell: CellRef::new(0, 0), dx: 0.0, dy: 0.0, width: 10.0, height: 10.0, mode: Default::default() },
         data: vec![1].into(),
         mime: "image/png".into(),
         alt: String::new(),

@@ -5,9 +5,9 @@ use crate::common;
 
 use egui::{Event, Key, Modifiers, PointerButton};
 use egui_kittest::kittest::Queryable;
-use gridcraft_engine::Session;
-use gridcraft_engine::core::CellRef;
-use gridcraft_ui_egui::grid;
+use snipegrid_engine::Session;
+use snipegrid_engine::core::CellRef;
+use snipegrid_ui_egui::grid;
 use serde_json::json;
 
 fn key(h: &mut common::Harness, key: Key, modifiers: Modifiers) {

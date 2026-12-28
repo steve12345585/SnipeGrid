@@ -169,7 +169,7 @@ fn print_preview_draws_checkbox_cells_but_keeps_plain_booleans() {
 #[test]
 fn print_preview_uses_error_modes_and_preserves_visible_formulas() {
     use egui::Shape;
-    use gridcraft_engine::model::ErrorPrintMode;
+    use snipegrid_engine::model::ErrorPrintMode;
     use serde_json::json;
 
     let mut h = harness(Services::default());
@@ -201,16 +201,16 @@ fn print_preview_uses_error_modes_and_preserves_visible_formulas() {
 #[test]
 fn clear_recent_files_from_backstage_keeps_open_workbooks() {
     use egui::accesskit::Role;
-    use gridcraft_engine::model::Workbook;
+    use snipegrid_engine::model::Workbook;
 
     const CLEAR: &str = "Clear recent files";
     const FIRST: &str = "Recent Alpha.xlsx";
     const SECOND: &str = "Recent Beta.xlsx";
-    let dir = std::env::temp_dir().join(format!("gridcraft-clear-recent-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("snipegrid-clear-recent-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let alpha = dir.join(FIRST);
     let beta = dir.join(SECOND);
-    let bytes = gridcraft_xlsx::write_xlsx(&Workbook::new()).unwrap();
+    let bytes = snipegrid_xlsx::write_xlsx(&Workbook::new()).unwrap();
     for path in [&alpha, &beta] {
         std::fs::write(path, &bytes).unwrap();
     }
@@ -248,7 +248,7 @@ fn clear_recent_files_from_backstage_keeps_open_workbooks() {
 
     let saved_prefs = serde_json::to_vec(&h.state().ui).unwrap();
     let mut restarted = harness(Services::default());
-    restarted.state_mut().ui = serde_json::from_slice::<gridcraft_ui_egui::UiState>(&saved_prefs).unwrap().at_startup();
+    restarted.state_mut().ui = serde_json::from_slice::<snipegrid_ui_egui::UiState>(&saved_prefs).unwrap().at_startup();
     choose(&mut restarted, "Open");
     assert!(restarted.get_by_role_and_label(Role::Button, CLEAR).accesskit_node().is_disabled());
     assert!(!restarted.state().ui.autocomplete);
@@ -424,7 +424,7 @@ fn hosted_save_and_save_as_keep_the_same_name_and_send_distinct_edits() {
     click(&mut h, "Download (.xlsx)");
     let first_save = files.lock().unwrap().pop().unwrap();
     assert!(!first_save.0, "first Save keeps its intent when it uses the Save As page");
-    h.state_mut().run("file.open", json!({"name": "same-name.xlsx", "base64": gridcraft_engine::io::base64_encode(&first_save.2)})).unwrap();
+    h.state_mut().run("file.open", json!({"name": "same-name.xlsx", "base64": snipegrid_engine::io::base64_encode(&first_save.2)})).unwrap();
     h.run_steps(3);
 
     h.state_mut().run("cell.set", json!({"cell": "A1", "input": "22"})).unwrap();
@@ -448,7 +448,7 @@ fn hosted_save_and_save_as_keep_the_same_name_and_send_distinct_edits() {
     for ((save_as, name, bytes), (expected_intent, value)) in captured.iter().zip([(false, 22.0), (true, 33.0), (true, 44.0)]) {
         assert_eq!(*save_as, expected_intent);
         assert_eq!(name, "same-name.xlsx");
-        let (wb, _) = gridcraft_engine::io::open_bytes(name, bytes).unwrap();
+        let (wb, _) = snipegrid_engine::io::open_bytes(name, bytes).unwrap();
         assert_eq!(wb.active().unwrap().value(CellRef::new(0, 0)), Value::Number(value));
     }
     let (save_as, name, bytes) = &captured[3];
@@ -1408,7 +1408,7 @@ fn a_download_asks_before_it_drops_a_print_exclusion() {
 
 #[test]
 fn get_data_imports_a_csv_into_the_open_workbook_instead_of_replacing_it() {
-    let dir = std::env::temp_dir().join(format!("gridcraft-get-data-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("snipegrid-get-data-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let csv = dir.join("people.csv");
     std::fs::write(&csv, "name,age\nAda,36\n").unwrap();
@@ -1437,7 +1437,7 @@ fn get_data_imports_a_csv_into_the_open_workbook_instead_of_replacing_it() {
 
 #[test]
 fn get_data_keeps_the_import_options_when_the_picker_supplies_the_file() {
-    let dir = std::env::temp_dir().join(format!("gridcraft-get-data-opts-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("snipegrid-get-data-opts-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let csv = dir.join("people.csv");
     std::fs::write(&csv, "name;age\nAda;36\n").unwrap();

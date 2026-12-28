@@ -104,8 +104,8 @@ fn a_reply_draft_is_discarded_only_when_its_primary_thread_is_deleted() {
         resolved: true,
         dates: vec![],
     });
-    let bytes = gridcraft_xlsx::write_xlsx(wb).unwrap();
-    h.state_mut().run("file.open", json!({"name": "threads.xlsx", "base64": gridcraft_engine::io::base64_encode(&bytes)})).unwrap();
+    let bytes = snipegrid_xlsx::write_xlsx(wb).unwrap();
+    h.state_mut().run("file.open", json!({"name": "threads.xlsx", "base64": snipegrid_engine::io::base64_encode(&bytes)})).unwrap();
     let imported = &h.state().session.doc().unwrap().wb.active().unwrap().comments;
     assert_eq!(imported.len(), 2);
     let active = &imported[&primary];

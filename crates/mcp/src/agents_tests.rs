@@ -276,6 +276,6 @@ fn remote_backend_does_not_retry_a_refused_handshake() {
     let response = crate::call_tool(&mut window, "get_cell", &json!({"cell": "A1"}));
     assert!(response.is_error);
     let message = response.content[0]["text"].as_str().unwrap();
-    assert!(message.contains("could not connect to the GridCraft window"), "{message}");
+    assert!(message.contains("could not connect to the SnipeGrid window"), "{message}");
     assert!(!message.contains("handshake failed") && !message.contains("Check the workbook"), "{message}");
 }

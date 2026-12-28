@@ -213,7 +213,7 @@ pub fn json_bytes(wb: &Workbook) -> crate::Result<Vec<u8>> {
     for m in &wb.macros {
         check(m).map_err(crate::EngineError::Other)?;
     }
-    let native = gridcraft_xlsx::native_workbook(wb);
+    let native = snipegrid_xlsx::native_workbook(wb);
     let wb = native.as_ref().unwrap_or(wb);
     craft_gridcraft_format::write_with_kept(wb, "macros", &wb.macros_unread).map_err(|e| crate::EngineError::Other(e.to_string()))
 }

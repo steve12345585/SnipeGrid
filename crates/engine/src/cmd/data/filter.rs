@@ -833,7 +833,7 @@ fn formulas_read_body(wb: &Workbook, sheet: usize, start: Vec<CellRef>, body: Ra
             continue;
         }
         let Some(e) = sh.cell(cell).and_then(|c| c.formula.as_ref()).and_then(|f| f.expr()) else { continue };
-        for a in gridcraft_calc::eval::precedents(wb, sheet, &e).0 {
+        for a in snipegrid_calc::eval::precedents(wb, sheet, &e).0 {
             if a.sheet != sheet {
                 continue;
             }

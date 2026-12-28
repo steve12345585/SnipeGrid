@@ -462,7 +462,7 @@ fn embedding_allowed(bytes: &[u8], index: u32) -> bool {
 /// outlines, which is what the Type3 fonts here are. Restricted-licence faces can't be embedded at
 /// all; faces marked "no subsetting" or "bitmap embedding only" can't be embedded as outline
 /// subsets. The OpenType specification gives those two bits a meaning only from version 2. Refusing
-/// them in versions 0 and 1 too is GridCraft's export policy, a conservative choice: there the bits
+/// them in versions 0 and 1 too is SnipeGrid's export policy, a conservative choice: there the bits
 /// say nothing about what the font permits. From version 3 the usage permission (bits 0–3) must be
 /// exactly one value, and any other combination is refused; in versions 0–2 several may be set and
 /// the least restrictive applies, as the specification says. Bit 0 is reserved and grants nothing.
@@ -1110,7 +1110,7 @@ mod tests {
         ] {
             assert_eq!(super::outline_subset_allowed(1, fs_type), allowed, "version 1, {fs_type:#06x}: {what}");
         }
-        // GridCraft's export policy refuses bits 8 and 9 on every version, older tables included.
+        // SnipeGrid's export policy refuses bits 8 and 9 on every version, older tables included.
         for version in 0..=5 {
             for fs_type in [0x0100, 0x0108, 0x0200, 0x0204] {
                 assert!(!super::outline_subset_allowed(version, fs_type), "version {version}, {fs_type:#06x}");
@@ -1122,7 +1122,7 @@ mod tests {
     fn an_unreadable_font_file_does_not_end_the_search() {
         use super::Script;
         let installed = super::system_font_dirs();
-        let unreadable = std::env::temp_dir().join(format!("gridcraft-unreadable-font-{}", std::process::id()));
+        let unreadable = std::env::temp_dir().join(format!("snipegrid-unreadable-font-{}", std::process::id()));
         // A folder where a font file should be: opening or reading it fails.
         std::fs::create_dir_all(unreadable.join("Nirmala.ttc")).unwrap();
         std::fs::create_dir_all(unreadable.join("NotoSansDevanagari-Regular.ttf")).unwrap();

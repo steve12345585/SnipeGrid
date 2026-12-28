@@ -703,7 +703,7 @@ fn refused_shared_copies_keep_their_values_inside_array_ranges() {
 /// the seconds or the day (`10:34:56:ZZ`, `2025-01-02-05Z`): blank, not a misread time.
 #[test]
 fn typed_dates_with_negative_utc_offsets_are_read() {
-    use gridcraft_core::{CellRef, Value};
+    use snipegrid_core::{CellRef, Value};
     let row = |r: u32, v: &str| format!(r#"<row r="{r}"><c r="A{r}" t="d"><v>{v}</v></c><c r="B{r}"><v>{r}</v></c></row>"#);
     let body = format!(
         "<sheetData>{}{}{}{}{}{}{}</sheetData>",

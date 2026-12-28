@@ -49,7 +49,7 @@ fn print_area_uses_the_qualified_sheet_and_survives_xlsx_reopen() {
     check(&d.wb);
     let saved = s.execute("file.saveBytes", json!({"format": "xlsx"})).unwrap();
     let bytes = crate::io::base64_decode(saved["base64"].as_str().unwrap()).unwrap();
-    let (reopened, _) = gridcraft_xlsx::read_xlsx(&bytes).unwrap();
+    let (reopened, _) = snipegrid_xlsx::read_xlsx(&bytes).unwrap();
     check(&reopened);
 
     let mut archive = zip::ZipArchive::new(std::io::Cursor::new(&bytes)).unwrap();
@@ -373,7 +373,7 @@ fn rotated_wrapped_dates_fit_the_row_height_in_pdf() {
 fn rotated_wrapped_general_uses_row_height_and_region_in_pdf() {
     for (angle, matrix) in [("up", "\n0 1 -1 0 "), ("down", "\n0 -1 1 0 ")] {
         let mut s = s();
-        std::sync::Arc::make_mut(&mut s.doc_mut().unwrap().wb).region = gridcraft_core::region::find("de-DE").unwrap();
+        std::sync::Arc::make_mut(&mut s.doc_mut().unwrap().wb).region = snipegrid_core::region::find("de-DE").unwrap();
         s.execute("cell.set", json!({"cell": "A1", "input": 1234.5})).unwrap();
         s.execute("home.wrapText", json!({"range": "A1", "on": true})).unwrap();
         s.execute("home.orientation", json!({"range": "A1", "angle": angle})).unwrap();
@@ -955,8 +955,8 @@ fn print_error_fixture() -> Session {
 
 #[test]
 fn pdf_print_error_modes_change_only_error_values() {
-    use gridcraft_core::CellError;
-    use gridcraft_model::ErrorPrintMode;
+    use snipegrid_core::CellError;
+    use snipegrid_model::ErrorPrintMode;
 
     let mut s = print_error_fixture();
     let at = |row| CellRef::new(row, 0);
@@ -989,7 +989,7 @@ fn pdf_print_error_modes_change_only_error_values() {
 
 #[test]
 fn print_error_modes_use_the_effective_text_at_a_page_boundary() {
-    use gridcraft_model::ErrorPrintMode;
+    use snipegrid_model::ErrorPrintMode;
 
     let mut s = s();
     s.execute("cell.set", json!({"cell": "A1", "input": "Keep this on page one"})).unwrap();
@@ -1021,7 +1021,7 @@ fn print_error_modes_use_the_effective_text_at_a_page_boundary() {
 
 #[test]
 fn native_json_print_na_writes_canonical_spelling_and_reads_the_legacy_alias() {
-    use gridcraft_model::ErrorPrintMode;
+    use snipegrid_model::ErrorPrintMode;
 
     let mut wb = Workbook::new();
     wb.sheet_mut(0).unwrap().print.error_print_mode = Some(ErrorPrintMode::Na);
@@ -1039,7 +1039,7 @@ fn native_json_print_na_writes_canonical_spelling_and_reads_the_legacy_alias() {
 
 #[test]
 fn pdf_formula_view_shows_the_formula_and_applies_error_modes_to_a_literal_error() {
-    use gridcraft_model::ErrorPrintMode;
+    use snipegrid_model::ErrorPrintMode;
 
     let mut s = print_error_fixture();
     s.execute("formulas.showFormulas", json!({"on": true})).unwrap();
@@ -1904,7 +1904,7 @@ fn a_page_range_prints_its_pages_under_the_whole_jobs_numbers() {
         }
     }
     // A written file holds the same pages.
-    let dir = std::env::temp_dir().join(format!("gridcraft-print-range-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("snipegrid-print-range-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("p.pdf");
     let r = s.execute("file.exportPdf", json!({"path": path.to_str().unwrap(), "from": 2, "to": 3})).unwrap();
@@ -2366,7 +2366,7 @@ fn imported_statement_and_envelopes_print_at_their_xlsx_paper_sizes() {
 #[test]
 fn paper_command_help_lists_the_model_catalog() {
     let commands = s().commands();
-    let papers = gridcraft_model::paper::PAPERS.map(|(name, _, _)| name);
+    let papers = snipegrid_model::paper::PAPERS.map(|(name, _, _)| name);
     for (id, prefix) in [("pageLayout.size", "paper: "), ("pageLayout.pageSetup", "paper?: ")] {
         let params = commands.iter().find(|command| command.id == id).unwrap().params;
         let (_, options) = params.split_once(prefix).unwrap();
@@ -2403,7 +2403,7 @@ fn text_no_font_can_draw_still_exports_and_warns_the_caller() {
     s.execute("cell.set", json!({"cell": "A1", "input": "ગુજરાતી \u{0a84}"})).unwrap();
     s.execute("cell.set", json!({"cell": "A2", "input": "Total"})).unwrap();
     s.take_ui_requests();
-    let path = std::env::temp_dir().join(format!("gridcraft-missing-font-warning-{}.pdf", std::process::id()));
+    let path = std::env::temp_dir().join(format!("snipegrid-missing-font-warning-{}.pdf", std::process::id()));
     let path_text = path.to_str().unwrap();
     let r = s.execute("file.exportPdf", json!({"path": path_text})).unwrap();
     let warning = r["warning"].as_str().expect("the caller gets the warning");

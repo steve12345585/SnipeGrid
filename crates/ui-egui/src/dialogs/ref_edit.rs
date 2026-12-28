@@ -64,7 +64,7 @@ struct Home {
     /// The ranges, active cell, and Shift anchor on the dialog's sheet from before picking began,
     /// taken when a box starts picking (from the sheet's kept selection when another sheet is shown
     /// then), and put back once when the dialog runs its command or closes.
-    selection: Option<(String, String, gridcraft_engine::core::CellRef)>,
+    selection: Option<(String, String, snipegrid_engine::core::CellRef)>,
 }
 
 /// Whether the dialog has reference boxes: Goal Seek, Solver, Data Analysis, and any form with a
@@ -89,7 +89,7 @@ pub(super) fn record_home(app: &SheetApp, d: &mut Dialog) {
 /// The selection on the dialog's own sheet as (ranges, active cell, Shift anchor): the one shown
 /// while that sheet is active, else the one the sheet keeps for when it is shown again. `None`
 /// once the sheet is deleted.
-fn home_selection(doc: &DocState, home: &Home) -> Option<(String, String, gridcraft_engine::core::CellRef)> {
+fn home_selection(doc: &DocState, home: &Home) -> Option<(String, String, snipegrid_engine::core::CellRef)> {
     let i = doc.wb.sheets.iter().position(|s| s.uid.get() == home.uid.get())?;
     let sel = if i == doc.wb.active_sheet() { &doc.selection } else { doc.sheet_selections.get(i)? };
     let ranges: Vec<String> = sel.ranges.iter().map(|r| r.a1()).collect();

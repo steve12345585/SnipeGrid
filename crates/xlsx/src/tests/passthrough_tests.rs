@@ -991,8 +991,8 @@ fn chart_sheets_survive_a_round_trip_in_place() {
 /// Original generated package/inputs; inspection follows the written package relationships.
 #[test]
 fn chart_sheets_survive_the_native_json_and_scjson_workbook_format() {
-    use gridcraft_core::{CellRef, Value};
-    use gridcraft_model::Workbook;
+    use snipegrid_core::{CellRef, Value};
+    use snipegrid_model::Workbook;
 
     for active in [2, 1] {
         let (mut wb, _) = read_xlsx(&chartsheet_package_with_active(active)).unwrap();
@@ -2273,10 +2273,10 @@ fn document_properties_package(shape: &str) -> Vec<u8> {
     make_zip(&files)
 }
 
-fn assert_document_property_controls(wb: &gridcraft_model::Workbook) {
+fn assert_document_property_controls(wb: &snipegrid_model::Workbook) {
     assert_eq!(wb.props.title, "Built-in title");
     assert_eq!(wb.props.company, "Example Company");
-    assert_eq!(wb.sheet(0).unwrap().value(gridcraft_core::CellRef::new(0, 0)), gridcraft_core::Value::Number(44.0));
+    assert_eq!(wb.sheet(0).unwrap().value(snipegrid_core::CellRef::new(0, 0)), snipegrid_core::Value::Number(44.0));
 }
 
 fn assert_custom_property_package(bytes: &[u8]) {
@@ -2311,7 +2311,7 @@ fn custom_document_properties_survive_native_round_trips() {
         } else {
             craft_gridcraft_format::write_with_kept(&wb, "future_entries", &[serde_json::json!({"opaque": true})]).unwrap()
         };
-        let native: gridcraft_model::Workbook = craft_gridcraft_format::read(&bytes).unwrap();
+        let native: snipegrid_model::Workbook = craft_gridcraft_format::read(&bytes).unwrap();
         assert!(native.preserved.is_none(), "this proof must not borrow runtime XLSX preservation");
         assert_document_property_controls(&native);
         assert_custom_property_package(&write_xlsx(&native).unwrap());
@@ -2319,7 +2319,7 @@ fn custom_document_properties_survive_native_round_trips() {
     let (absent, _) = read_xlsx(&document_properties_package("absent")).unwrap();
     let bytes = craft_gridcraft_format::write(&absent).unwrap();
     assert!(!String::from_utf8_lossy(&bytes).contains("custom_properties"), "old native shape stays unchanged");
-    let old: gridcraft_model::Workbook = craft_gridcraft_format::read(&bytes).unwrap();
+    let old: snipegrid_model::Workbook = craft_gridcraft_format::read(&bytes).unwrap();
     assert!(old.props.custom_properties.is_none());
     let out = Unpacked::new(&write_xlsx(&old).unwrap());
     out.assert_valid();
@@ -2337,8 +2337,8 @@ fn custom_document_properties_survive_native_round_trips() {
         ("doctype", VALUED_CUSTOM_PROPS.replacen("<Properties", "<!DOCTYPE Properties><Properties", 1)),
         ("doctype with empty subset", VALUED_CUSTOM_PROPS.replacen("<Properties", "<!DOCTYPE Properties []><Properties", 1)),
     ] {
-        invalid["props"]["custom_properties"] = serde_json::json!(gridcraft_model::b64::encode(xml.as_bytes()));
-        let native: gridcraft_model::Workbook = craft_gridcraft_format::read(&serde_json::to_vec(&invalid).unwrap()).unwrap();
+        invalid["props"]["custom_properties"] = serde_json::json!(snipegrid_model::b64::encode(xml.as_bytes()));
+        let native: snipegrid_model::Workbook = craft_gridcraft_format::read(&serde_json::to_vec(&invalid).unwrap()).unwrap();
         assert!(write_xlsx(&native).unwrap_err().to_string().contains("not a Properties XML part"), "{shape}");
     }
     assert_custom_property_encoding_controls();
@@ -2365,8 +2365,8 @@ fn assert_custom_property_encoding_controls() {
             let mut low = units.clone();
             low[at] = 0xDC00;
             for invalid in [odd, encode(&high), encode(&low), encode(&doctype)] {
-                let mut wb = gridcraft_model::Workbook::default();
-                wb.props.custom_properties = Some(gridcraft_model::CustomProperties::Xml(Arc::from(invalid)));
+                let mut wb = snipegrid_model::Workbook::default();
+                wb.props.custom_properties = Some(snipegrid_model::CustomProperties::Xml(Arc::from(invalid)));
                 assert!(write_xlsx(&wb).unwrap_err().to_string().contains("not a Properties XML part"));
             }
         }
@@ -2385,8 +2385,8 @@ fn assert_custom_property_encoded_round_trip(payload: &[u8]) {
     package.parts.insert("docProps/custom.xml".into(), payload.to_vec());
     let files: Vec<_> = package.parts.iter().map(|(name, data)| (name.as_str(), data.as_slice())).collect();
     let (wb, _) = read_xlsx(&make_zip(&files)).unwrap();
-    assert!(matches!(&wb.props.custom_properties, Some(gridcraft_model::CustomProperties::Xml(data)) if data.as_ref() == payload));
-    let native: gridcraft_model::Workbook = craft_gridcraft_format::read(&craft_gridcraft_format::write(&wb).unwrap()).unwrap();
+    assert!(matches!(&wb.props.custom_properties, Some(snipegrid_model::CustomProperties::Xml(data)) if data.as_ref() == payload));
+    let native: snipegrid_model::Workbook = craft_gridcraft_format::read(&craft_gridcraft_format::write(&wb).unwrap()).unwrap();
     let out = Unpacked::new(&write_xlsx(&native).unwrap());
     out.assert_valid();
     assert_eq!(out.find(payload).len(), 1, "property XML changed or was dropped");
@@ -2399,7 +2399,7 @@ fn assert_nonstandard_custom_properties_shape(shape: &str) {
         assert!(report.warnings.iter().any(|w| w.contains("docProps/second.xml is missing")));
         assert_eq!(wb.preserved.as_deref().unwrap().package_rels.len(), 1, "only one source root could be retained");
     }
-    assert_eq!(wb.props.custom_properties, Some(gridcraft_model::CustomProperties::XlsxOnly));
+    assert_eq!(wb.props.custom_properties, Some(snipegrid_model::CustomProperties::XlsxOnly));
     assert!(craft_gridcraft_format::write(&wb).unwrap_err().to_string().contains("keep the original file"));
     let direct = write_xlsx(&wb).unwrap();
     let u = Unpacked::new(&direct);
@@ -2440,9 +2440,9 @@ fn assert_nonstandard_custom_properties_shape(shape: &str) {
     ) {
         // Direct XLSX writing repairs relationship IDs and drops missing parts. Re-importing
         // that now-supported package may promote it; the original property XML survives.
-        assert!(matches!(again.props.custom_properties.as_ref(), Some(gridcraft_model::CustomProperties::Xml(_))));
+        assert!(matches!(again.props.custom_properties.as_ref(), Some(snipegrid_model::CustomProperties::Xml(_))));
         let bytes = craft_gridcraft_format::write(&again).unwrap();
-        let native: gridcraft_model::Workbook = craft_gridcraft_format::read(&bytes).unwrap();
+        let native: snipegrid_model::Workbook = craft_gridcraft_format::read(&bytes).unwrap();
         assert_custom_property_package(&write_xlsx(&native).unwrap());
     } else {
         assert!(craft_gridcraft_format::write(&again).unwrap_err().to_string().contains("keep the original file"));
@@ -2454,7 +2454,7 @@ fn assert_nonstandard_custom_properties_shape(shape: &str) {
     assert!(craft_gridcraft_format::write_with_kept(&copied, "future_entries", &[serde_json::json!({})]).is_err());
     if shape == "alias" {
         let mut duplicate = wb.clone();
-        duplicate.props.custom_properties = Some(gridcraft_model::CustomProperties::Xml(Arc::from(VALUED_CUSTOM_PROPS.as_bytes())));
+        duplicate.props.custom_properties = Some(snipegrid_model::CustomProperties::Xml(Arc::from(VALUED_CUSTOM_PROPS.as_bytes())));
         assert!(write_xlsx(&duplicate).unwrap_err().to_string().contains("two write owners"));
     }
 }
@@ -2464,7 +2464,7 @@ fn incomplete_root_metadata_without_custom_property_evidence_allows_native_expor
     for shape in ["incomplete-metadata-absent", "metadata-limit-absent"] {
         let (wb, _) = read_xlsx(&document_properties_package(shape)).unwrap();
         assert!(wb.props.custom_properties.is_none(), "{shape}");
-        let native: gridcraft_model::Workbook = craft_gridcraft_format::read(&craft_gridcraft_format::write(&wb).unwrap()).unwrap();
+        let native: snipegrid_model::Workbook = craft_gridcraft_format::read(&craft_gridcraft_format::write(&wb).unwrap()).unwrap();
         assert_document_property_controls(&native);
     }
 }
@@ -2477,8 +2477,8 @@ fn nonstandard_custom_properties_remain_xlsx_only() {
     assert!(craft_gridcraft_format::write(&absent).is_ok());
     // An existing, well-formed but empty relationships part is as eligible as no .rels part.
     let (empty, _) = read_xlsx(&document_properties_package("empty-outgoing")).unwrap();
-    assert!(matches!(&empty.props.custom_properties, Some(gridcraft_model::CustomProperties::Xml(_))));
-    let native: gridcraft_model::Workbook = craft_gridcraft_format::read(&craft_gridcraft_format::write(&empty).unwrap()).unwrap();
+    assert!(matches!(&empty.props.custom_properties, Some(snipegrid_model::CustomProperties::Xml(_))));
+    let native: snipegrid_model::Workbook = craft_gridcraft_format::read(&craft_gridcraft_format::write(&empty).unwrap()).unwrap();
     assert_custom_property_package(&write_xlsx(&native).unwrap());
     for shape in [
         "strict",
@@ -2510,8 +2510,8 @@ fn nonstandard_custom_properties_remain_xlsx_only() {
     package.parts.insert("_rels/.rels".into(), root.into_bytes());
     let files: Vec<_> = package.parts.iter().map(|(name, data)| (name.as_str(), data.as_slice())).collect();
     let (wb, _) = read_xlsx(&make_zip(&files)).unwrap();
-    assert_eq!(wb.sheet(0).unwrap().value(gridcraft_core::CellRef::new(0, 0)), gridcraft_core::Value::Number(44.0));
-    assert_eq!(wb.props.custom_properties, Some(gridcraft_model::CustomProperties::XlsxOnly));
+    assert_eq!(wb.sheet(0).unwrap().value(snipegrid_core::CellRef::new(0, 0)), snipegrid_core::Value::Number(44.0));
+    assert_eq!(wb.props.custom_properties, Some(snipegrid_model::CustomProperties::XlsxOnly));
     assert!(craft_gridcraft_format::write(&wb).unwrap_err().to_string().contains("keep the original file"));
 
     // A custom leaf can also be owned by an imported raw chart or VML part. Recreate the
@@ -2520,15 +2520,15 @@ fn nonstandard_custom_properties_remain_xlsx_only() {
         let bytes = if owner == "chart" { embedded_chart_package(&formatted_chart_xml(), CHART_RELS) } else { rich_package() };
         let (mut wb, _) = read_xlsx(&bytes).unwrap();
         wb.props.custom_properties = None;
-        let root = gridcraft_model::PreservedRel {
+        let root = snipegrid_model::PreservedRel {
             id: "customProps".into(),
             rel_type: format!("{NS_R}/custom-properties"),
             target: "docProps/custom.xml".into(),
             external: false,
         };
-        let kept = Arc::make_mut(wb.preserved.get_or_insert_with(|| Arc::new(gridcraft_model::Preserved::default())));
+        let kept = Arc::make_mut(wb.preserved.get_or_insert_with(|| Arc::new(snipegrid_model::Preserved::default())));
         kept.package_rels.push(root.clone());
-        kept.parts.push(gridcraft_model::PreservedPart {
+        kept.parts.push(snipegrid_model::PreservedPart {
             name: root.target.clone(),
             content_type: "application/vnd.openxmlformats-officedocument.custom-properties+xml".into(),
             data: Arc::from(VALUED_CUSTOM_PROPS.as_bytes()),
@@ -2536,7 +2536,7 @@ fn nonstandard_custom_properties_remain_xlsx_only() {
         });
         let sheet = wb.sheet_mut(0).unwrap();
         let kept = Arc::make_mut(sheet.preserved.as_mut().unwrap());
-        let shared = gridcraft_model::PreservedRel { id: "shared".into(), rel_type: "https://example.invalid/shared".into(), ..root };
+        let shared = snipegrid_model::PreservedRel { id: "shared".into(), rel_type: "https://example.invalid/shared".into(), ..root };
         if owner == "chart" {
             assert!(!kept.charts.is_empty());
             kept.charts[0].parts[0].rels.push(shared);
@@ -2547,7 +2547,7 @@ fn nonstandard_custom_properties_remain_xlsx_only() {
             &mut wb,
             crate::document_properties::SourceProperties { roots: crate::document_properties::PropertyRoots::Complete(1), leaf: true },
         );
-        assert_eq!(wb.props.custom_properties, Some(gridcraft_model::CustomProperties::XlsxOnly), "{owner}");
+        assert_eq!(wb.props.custom_properties, Some(snipegrid_model::CustomProperties::XlsxOnly), "{owner}");
         assert!(wb.preserved.as_deref().unwrap().parts.iter().any(|p| p.name == "docProps/custom.xml"));
         assert!(craft_gridcraft_format::write(&wb).is_err());
     }

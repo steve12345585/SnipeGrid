@@ -180,7 +180,7 @@ does not revoke its open handle. Hard links, other local programs' own access,
 and a process-wide OS sandbox remain outside this document-I/O policy.
 
 The canonical path policy follows the implementation accepted in
-[DeckCraft #247](https://github.com/storytold/deckcraft/pull/247); the additional
+[DeckCraft #247](https://github.com/steve12345585/SnipeDeck/pull/247); the additional
 native handle-based I/O uses `cap-std`, with native-only `getrandom` temporary names.
 On macOS and Linux the component-containment rule is equivalent. On Windows SnipeGrid
 compares canonical components exactly rather than applying Unicode lowercasing,

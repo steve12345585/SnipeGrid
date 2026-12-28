@@ -1550,14 +1550,14 @@ fn legacy_gujarati_font(fs_type: u16) -> Vec<u8> {
 
 #[test]
 fn a_refused_legacy_face_gives_way_to_another_or_is_reported_missing() {
-    let root = std::env::temp_dir().join(format!("gridcraft-legacy-fonts-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("snipegrid-legacy-fonts-{}", std::process::id()));
     let install = |dir: &str, fs_type| {
         let dir = root.join(dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("NotoSansGujarati-Regular.ttf"), legacy_gujarati_font(fs_type)).unwrap();
         dir
     };
-    // The same font, apart from the flags GridCraft refuses on any OS/2 version.
+    // The same font, apart from the flags SnipeGrid refuses on any OS/2 version.
     let refused = [install("no-subsetting", 0x0100), install("bitmap-only", 0x0200)];
     let eligible = install("installable", 0x0000);
     let export = |dirs: &[std::path::PathBuf]| {

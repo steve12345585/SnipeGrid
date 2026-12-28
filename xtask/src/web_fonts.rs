@@ -1,4 +1,4 @@
-//! `cargo xtask web-fonts`: the Trunk `post_build` hook (`apps/gridcraft-web/Trunk.toml`).
+//! `cargo xtask web-fonts`: the Trunk `post_build` hook (`apps/snipegrid-web/Trunk.toml`).
 //! Publishes the craft-fonts Indic faces that the web build fetches on demand (`WEB_SERVED` in
 //! `crates/ui-egui/src/craft_fonts_policy.rs`) into `<TRUNK_STAGING_DIR>/fonts/ui/`, using the
 //! same `craft_fonts_build::Embed::serve` that `crates/ui-egui/build.rs` uses to emit
@@ -26,7 +26,7 @@ impl ScratchDir {
         let base = std::env::temp_dir();
         for _ in 0..32 {
             let seq = SCRATCH_SEQ.fetch_add(1, Ordering::Relaxed);
-            let path = base.join(format!("gridcraft-web-fonts-{}-{seq}", std::process::id()));
+            let path = base.join(format!("snipegrid-web-fonts-{}-{seq}", std::process::id()));
             match std::fs::create_dir(&path) {
                 Ok(()) => return Ok(Self(path)),
                 Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,

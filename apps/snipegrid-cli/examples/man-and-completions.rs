@@ -1,10 +1,10 @@
-//! Writes gridcraft-cli's shell completions ([`clap_complete`]: bash, zsh, fish, elvish,
-//! PowerShell) and man pages ([`clap_mangen`]: `gridcraft-cli.1` and one per subcommand, such as
-//! `gridcraft-cli-run.1`) into a directory. The Linux and FreeBSD packages ship them
+//! Writes snipegrid-cli's shell completions ([`clap_complete`]: bash, zsh, fish, elvish,
+//! PowerShell) and man pages ([`clap_mangen`]: `snipegrid-cli.1` and one per subcommand, such as
+//! `snipegrid-cli-run.1`) into a directory. The Linux and FreeBSD packages ship them
 //! (see `packaging/`):
 //!
 //! ```sh
-//! cargo run -p gridcraft-cli --example man-and-completions -- <out-dir>
+//! cargo run -p snipegrid-cli --example man-and-completions -- <out-dir>
 //! ```
 
 use std::path::Path;
@@ -32,11 +32,11 @@ fn main() -> ExitCode {
 /// Also run by the tests.
 pub(crate) fn generate(dir: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
-    let mut cmd = gridcraft_cli::command();
+    let mut cmd = snipegrid_cli::command();
     for &shell in Shell::value_variants() {
-        clap_complete::generate_to(shell, &mut cmd, "gridcraft-cli", dir)?;
+        clap_complete::generate_to(shell, &mut cmd, "snipegrid-cli", dir)?;
     }
     // A fresh command: `clap_complete::generate_to` built `cmd`, adding the `help` subcommand,
-    // which `clap_mangen` would otherwise give pages of its own (`gridcraft-cli-help-convert.1`).
-    clap_mangen::generate_to(gridcraft_cli::command(), dir)
+    // which `clap_mangen` would otherwise give pages of its own (`snipegrid-cli-help-convert.1`).
+    clap_mangen::generate_to(snipegrid_cli::command(), dir)
 }

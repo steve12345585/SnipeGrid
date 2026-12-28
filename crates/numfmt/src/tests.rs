@@ -971,7 +971,7 @@ fn closed_brackets_still_hold_their_semicolons() {
 }
 
 fn fin(region: &str, code: &str, n: f64) -> String {
-    format_value_in(&Value::Number(n), &NumberFormat::parse(code), S, gridcraft_core::region::find(region).unwrap()).text
+    format_value_in(&Value::Number(n), &NumberFormat::parse(code), S, snipegrid_core::region::find(region).unwrap()).text
 }
 
 #[test]
@@ -1028,7 +1028,7 @@ fn general_uses_the_regional_decimal() {
     assert_eq!(fin("en-GB", "General", 1.5), "1.5");
     assert_eq!(fin("de-DE", "General", 1234567.0), "1234567");
     assert_eq!(fin("de-DE", "\"x\"General", 2.5), "x2,5");
-    assert_eq!(format_general_fit_in(1.25, 11, gridcraft_core::region::find("fr-FR").unwrap()).as_deref(), Some("1,25"));
+    assert_eq!(format_general_fit_in(1.25, 11, snipegrid_core::region::find("fr-FR").unwrap()).as_deref(), Some("1,25"));
     assert_eq!(fin("de-DE", "@", 2.5), "2,5");
 }
 
@@ -1339,7 +1339,7 @@ fn misplaced_calendar_prefix_is_rejected() {
 fn region_codes_that_point_at_each_other_do_not_recurse() {
     // A hand-built region whose short date is the datetime code and the reverse: substituting
     // built-in 14 and 22 must stop after one step.
-    let mut crafted = gridcraft_core::region::EN_US;
+    let mut crafted = snipegrid_core::region::EN_US;
     crafted.short_date = "m/d/yyyy h:mm";
     crafted.datetime = "m/d/yyyy";
     let show = |code: &str| format_value_in(&Value::Number(46290.75), &NumberFormat::parse(code), S, &crafted).text;

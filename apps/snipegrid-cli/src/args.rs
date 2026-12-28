@@ -22,9 +22,9 @@ const TOP_NOTES: &str = "Environment:\n  none: the CLI reads no environment vari
 /// What a script line looks like (the `run` help ends with it).
 const SCRIPT_LINES: &str = "A script line is `id={json}`, `id {json}`, `id`, or {\"command\": \"id\", \"params\": {…}}; blank lines and lines starting with # or // are skipped.";
 
-/// Headless GridCraft: inspect, convert, evaluate, script and serve MCP without a window
+/// Headless SnipeGrid: inspect, convert, evaluate, script and serve MCP without a window
 #[derive(Parser, Debug)]
-#[command(name = "gridcraft-cli", version, propagate_version = true, arg_required_else_help = true, after_help = TOP_NOTES)]
+#[command(name = "snipegrid-cli", version, propagate_version = true, arg_required_else_help = true, after_help = TOP_NOTES)]
 pub(crate) struct Cli {
     #[command(subcommand)]
     pub(crate) command: Command,
@@ -56,7 +56,7 @@ pub(crate) enum Command {
     /// List the formula functions
     #[command(after_help = EXIT_STATUS)]
     Functions(FunctionsArgs),
-    /// Serve MCP on stdio: the open GridCraft window while agents may use it, otherwise a headless session
+    /// Serve MCP on stdio: the open SnipeGrid window while agents may use it, otherwise a headless session
     #[command(after_help = EXIT_STATUS)]
     Mcp(McpArgs),
     /// Send one control-channel request to the running app
@@ -67,7 +67,7 @@ pub(crate) enum Command {
     /// With a program it runs that program confined, with the given read and executable paths and the system's shared
     /// libraries, passing its output and exit status through; its own lines then go to standard error. Every path is
     /// absolute. Exit status: 0 when every attempt is as required (or the program succeeded), 1 otherwise (a refused
-    /// launch included), 2 when GridCraft has no sandbox for this kind of system.
+    /// launch included), 2 when SnipeGrid has no sandbox for this kind of system.
     #[command(name = "sandbox-check", after_help = EXIT_STATUS)]
     SandboxCheck(SandboxCheckArgs),
 }
@@ -76,7 +76,7 @@ pub(crate) enum Command {
 pub(crate) struct InfoArgs {
     /// The region for date-text calculation (en-US by default)
     #[arg(long, value_name = "TAG", value_parser = region_arg)]
-    pub(crate) region: Option<&'static gridcraft_engine::core::Region>,
+    pub(crate) region: Option<&'static snipegrid_engine::core::Region>,
     /// The workbook
     pub(crate) file: PathBuf,
     /// JSON alone on stdout
@@ -88,7 +88,7 @@ pub(crate) struct InfoArgs {
 pub(crate) struct ConvertArgs {
     /// The region for date-text calculation (en-US by default)
     #[arg(long, value_name = "TAG", value_parser = region_arg)]
-    pub(crate) region: Option<&'static gridcraft_engine::core::Region>,
+    pub(crate) region: Option<&'static snipegrid_engine::core::Region>,
     /// The workbook to read
     pub(crate) input: PathBuf,
     /// The file to write (.xlsx, .csv, .tsv, .json, .html or .pdf)
@@ -105,7 +105,7 @@ pub(crate) struct ConvertArgs {
 pub(crate) struct EvalArgs {
     /// The region for date-text calculation (en-US by default)
     #[arg(long, value_name = "TAG", value_parser = region_arg)]
-    pub(crate) region: Option<&'static gridcraft_engine::core::Region>,
+    pub(crate) region: Option<&'static snipegrid_engine::core::Region>,
     /// The formula; a leading `=` is optional
     #[arg(allow_hyphen_values = true)]
     pub(crate) formula: String,
@@ -127,7 +127,7 @@ pub(crate) struct EvalArgs {
 pub(crate) struct CatArgs {
     /// The region for date-text calculation (en-US by default)
     #[arg(long, value_name = "TAG", value_parser = region_arg)]
-    pub(crate) region: Option<&'static gridcraft_engine::core::Region>,
+    pub(crate) region: Option<&'static snipegrid_engine::core::Region>,
     /// The workbook
     pub(crate) file: PathBuf,
     /// The range to print (default: the used range)
@@ -148,7 +148,7 @@ pub(crate) struct CatArgs {
 pub(crate) struct CheckArgs {
     /// The region for date-text calculation (en-US by default)
     #[arg(long, value_name = "TAG", value_parser = region_arg)]
-    pub(crate) region: Option<&'static gridcraft_engine::core::Region>,
+    pub(crate) region: Option<&'static snipegrid_engine::core::Region>,
     /// Files to check, or folders to scan for .xlsx and .xlsm files
     #[arg(required = true, value_name = "FILE_OR_DIR")]
     pub(crate) inputs: Vec<PathBuf>,
@@ -163,8 +163,8 @@ pub(crate) struct CheckArgs {
     pub(crate) max_report: Option<usize>,
 }
 
-fn region_arg(text: &str) -> Result<&'static gridcraft_engine::core::Region, gridcraft_engine::EngineError> {
-    gridcraft_engine::find_region(text)
+fn region_arg(text: &str) -> Result<&'static snipegrid_engine::core::Region, snipegrid_engine::EngineError> {
+    snipegrid_engine::find_region(text)
 }
 
 fn tolerance(text: &str) -> Result<f64, UsageError> {
@@ -184,7 +184,7 @@ pub(crate) enum RunStep {
 pub(crate) struct RunArgs {
     /// The region for date-text calculation (en-US by default)
     #[arg(long, value_name = "TAG", value_parser = region_arg)]
-    pub(crate) region: Option<&'static gridcraft_engine::core::Region>,
+    pub(crate) region: Option<&'static snipegrid_engine::core::Region>,
     /// Start from this workbook
     #[arg(long = "in", value_name = "FILE", conflicts_with = "sample")]
     pub(crate) input: Option<PathBuf>,
@@ -274,14 +274,14 @@ pub(crate) struct FunctionsArgs {
 pub(crate) struct McpArgs {
     /// The region for date-text calculation; implies a headless session
     #[arg(long, value_name = "TAG", value_parser = region_arg, conflicts_with_all = ["connect", "when_closed"])]
-    pub(crate) region: Option<&'static gridcraft_engine::core::Region>,
-    /// Drive the app started with `gridcraft --control PORT` (deprecated: plain `mcp` finds the open window itself)
+    pub(crate) region: Option<&'static snipegrid_engine::core::Region>,
+    /// Drive the app started with `snipegrid --control PORT` (deprecated: plain `mcp` finds the open window itself)
     #[arg(long, value_name = "PORT", conflicts_with_all = ["input", "sample", "headless", "when_closed", "read_root", "write_root"])]
     pub(crate) connect: Option<String>,
-    /// Serve a headless session even while the open GridCraft window is available
+    /// Serve a headless session even while the open SnipeGrid window is available
     #[arg(long)]
     pub(crate) headless: bool,
-    /// What a tool call does while GridCraft is closed: launch (open it and wait), headless or error
+    /// What a tool call does while SnipeGrid is closed: launch (open it and wait), headless or error
     #[arg(long = "when-closed", value_name = "CHOICE", value_parser = when_closed, conflicts_with_all = ["headless", "input", "sample"])]
     pub(crate) when_closed: Option<WhenAppClosed>,
     /// Serve this workbook (a headless session)
@@ -356,7 +356,7 @@ pub fn command() -> clap::Command {
 
 /// Parse the arguments (without the program name). Help and the version come back as the `Err` clap uses for them.
 pub(crate) fn parse(args: &[OsString]) -> Result<Cli, clap::Error> {
-    let matches = Cli::command().try_get_matches_from(std::iter::once(OsString::from("gridcraft-cli")).chain(args.iter().cloned()))?;
+    let matches = Cli::command().try_get_matches_from(std::iter::once(OsString::from("snipegrid-cli")).chain(args.iter().cloned()))?;
     let mut cli = Cli::from_arg_matches(&matches)?;
     if let (Command::Run(run), Some(("run", sub))) = (&mut cli.command, matches.subcommand()) {
         run.check(sub);

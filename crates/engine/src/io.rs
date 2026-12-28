@@ -63,7 +63,7 @@ pub const WRONG_PASSWORD: &str = "The password is incorrect.";
 pub const DECRYPTED_NOTICE: &str = "This workbook was password-protected. SnipeGrid saves it without the password.";
 
 /// How the open warning about Google Sheets formulas that kept their saved values begins.
-pub use gridcraft_xlsx::GOOGLE_SHEETS_ADVISORY_PREFIX;
+pub use snipegrid_xlsx::GOOGLE_SHEETS_ADVISORY_PREFIX;
 
 /// Parses a file's bytes into a workbook. `name` picks the format by extension when the bytes
 /// don't say. An encrypted workbook needs [`open_bytes_with_password`].
@@ -379,7 +379,7 @@ fn read_plain(name: &str, bytes: &[u8], csv_as_text: bool) -> Result<(Workbook, 
             let mut warnings = Vec::new();
             if chart_sheets_unreadable {
                 warnings.push(format!(
-                    "{name}: its chart sheets are damaged or from a newer version of GridCraft and were left out. Saving over this file removes them."
+                    "{name}: its chart sheets are damaged or from a newer version of SnipeGrid and were left out. Saving over this file removes them."
                 ));
             }
             if dropped > 0 {
@@ -640,7 +640,7 @@ pub fn source_path(path: &str) -> Option<std::path::PathBuf> {
 /// characters in each cell" (Microsoft Support, *Excel formatting and features that are not
 /// transferred to other file formats*): number formats applied, never column-width `#####`.
 /// Always with en-US separators and names, whatever the workbook's region: CSV is read back with
-/// en-US rules (`gridcraft_xlsx::read_csv`), so a regional `1.000` would reopen as 1.
+/// en-US rules (`snipegrid_xlsx::read_csv`), so a regional `1.000` would reopen as 1.
 /// One intentional difference: a number shown as General is not narrowed to the cell width and
 /// never gets an exponent (`snipegrid_numfmt::format_value_full`). Below 1E+15 it is written as
 /// `&` converts it (15 significant digits); from 1E+15 as the shortest digits that read back as

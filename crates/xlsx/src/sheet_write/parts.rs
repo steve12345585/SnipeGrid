@@ -385,7 +385,7 @@ struct ThreadRef<'a> {
     dates: &'a [String],
 }
 
-fn threads(comment: &gridcraft_model::Comment) -> impl Iterator<Item = ThreadRef<'_>> {
+fn threads(comment: &snipegrid_model::Comment) -> impl Iterator<Item = ThreadRef<'_>> {
     comment
         .other_threads
         .iter()

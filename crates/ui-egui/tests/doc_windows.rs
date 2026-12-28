@@ -149,7 +149,7 @@ fn sent_to(sent: &[(ViewportId, ViewportCommand)], vp: ViewportId, cmd: &Viewpor
 }
 
 fn tab_strip_control(app: &mut SheetApp, ctx: &Context, method: &str, params: serde_json::Value) -> serde_json::Value {
-    let gridcraft_ui_egui::control::Outcome::Done(reply) = gridcraft_ui_egui::control::handle(app, ctx, method, &params) else {
+    let snipegrid_ui_egui::control::Outcome::Done(reply) = snipegrid_ui_egui::control::handle(app, ctx, method, &params) else {
         panic!("{method} must reply without waiting");
     };
     assert_eq!(reply["ok"], true, "{reply}");

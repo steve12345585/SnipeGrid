@@ -53,7 +53,7 @@ Sources: `crates/model/src/features.rs` (`ChartKind`, `Chart`, `Series`), `crate
 | Up/down bars, high-low lines, drop lines, series lines | yes | **missing** |
 | Data table under the chart | yes | yes for column, bar, line, area and compatible combo charts: live formatted values, blank cells, grouped category headers, optional legend keys, horizontal/vertical borders and outline; native `c:dTable` XLSX round-trip; shared UI/print/PDF rendering |
 | Per-series / per-point fill, line, marker, effects | Format pane for every element | series colour only; Format Chart pane covers chart-level options |
-| Chart styles and colour palettes | ~16 styles × colour sets | new charts use Excel style 2; chart.set preserves requested legacy style IDs 1–48 and loaded XLSX styles are preserved; GridCraft does not offer or render the full Excel style catalogue, and uses its own palettes |
+| Chart styles and colour palettes | ~16 styles × colour sets | new charts use Excel style 2; chart.set preserves requested legacy style IDs 1–48 and loaded XLSX styles are preserved; SnipeGrid does not offer or render the full Excel style catalogue, and uses its own palettes |
 | Chart sheets | yes | **kept, not editable**: not shown, and written back unchanged in their place on save (#727); left out when a sheet they plot is deleted or renamed. No F11 / Move Chart > New sheet |
 | Chart templates (`.crtx`) | yes | **missing** |
 | Recommended Charts | yes | dialog with recommendations from the data's shape (own heuristic) and an All Charts list, live previews (#215) |

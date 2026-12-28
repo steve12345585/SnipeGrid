@@ -2379,7 +2379,7 @@ fn volatile_defined_names_are_followed() {
 /// formula that calls a volatile name that way must not be taken for stable.
 #[test]
 fn volatile_names_are_followed_through_literal_indirect_and_question_marks() {
-    let name = |name: &str, formula: &str| gridcraft_model::DefinedName {
+    let name = |name: &str, formula: &str| snipegrid_model::DefinedName {
         name: name.into(),
         scope: None,
         formula: formula.into(),
@@ -2413,7 +2413,7 @@ fn volatile_names_are_followed_through_literal_indirect_and_question_marks() {
 /// while no name of the workbook is volatile, and an unclosed quote is text, not an INDIRECT call.
 #[test]
 fn computed_indirect_is_volatile_only_when_a_name_is() {
-    let name = |name: &str, formula: &str| gridcraft_model::DefinedName {
+    let name = |name: &str, formula: &str| snipegrid_model::DefinedName {
         name: name.into(),
         scope: None,
         formula: formula.into(),

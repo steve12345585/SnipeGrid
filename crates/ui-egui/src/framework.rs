@@ -47,7 +47,7 @@ fn ui_fonts() -> UiFonts<'static> {
     UiFonts::new(&SCRIPTS).system_fonts(SystemFonts::Off)
 }
 
-/// The web build's interface font stack: GridCraft's named role families, the embedded
+/// The web build's interface font stack: SnipeGrid's named role families, the embedded
 /// `WEB_ALLOWED` craft-fonts faces, and the `WEB_SERVED` Indic faces fetched on demand through a
 /// [`FontFetcher`].
 #[cfg(any(target_arch = "wasm32", test))]
@@ -192,7 +192,7 @@ fn command_overrides() -> Arc<Overrides> {
 impl SheetApp {
     /// The framework's part of `App::raw_input_hook`, once per frame before the first pass: runs the requests the
     /// passes made (links and files), takes what the runtime gathered since the last frame and gives the coming
-    /// passes the root values (theme mode, interface scale). It is `embed::before_input` with GridCraft's link
+    /// passes the root values (theme mode, interface scale). It is `embed::before_input` with SnipeGrid's link
     /// route in `run_request`.
     pub fn before_input(&mut self, ctx: &egui::Context) {
         let mut output = frame::take_output(ctx);
@@ -214,7 +214,7 @@ impl SheetApp {
                 if from_synthetic {
                     return Err(format!("control-channel input cannot open {url:?}"));
                 }
-                if !matches!(gridcraft_engine::links::classify(url.as_str()), gridcraft_engine::links::LinkKind::External(_)) {
+                if !matches!(snipegrid_engine::links::classify(url.as_str()), snipegrid_engine::links::LinkKind::External(_)) {
                     return Err(format!("Only http, https and mailto links open, not {url:?}"));
                 }
                 match &self.services.open_url {
@@ -395,7 +395,7 @@ mod font_tests {
         for role in [UI, UI_BOLD, CELL, CELL_BOLD, CELL_ITALIC, CELL_BOLD_ITALIC, SERIF, MONO, MATH, MATH_ITALIC, MATH_BOLD] {
             assert!(
                 stack.flat_definitions().families.contains_key(&egui::FontFamily::Name(role.into())),
-                "web stack must keep GridCraft role family {role}"
+                "web stack must keep SnipeGrid role family {role}"
             );
         }
         assert!(stack.covers_language("hi", false), "served Devanagari face must cover Hindi");

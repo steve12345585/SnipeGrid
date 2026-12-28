@@ -1268,7 +1268,7 @@ fn pivotby_sorts_both_axes_by_their_totals() {
     let mut check_spill = |formula: &str, extent: &str, expected: &str| {
         t.set("A1", formula);
         let sheet = t.wb.sheet(0).unwrap();
-        let extent = gridcraft_core::RangeRef::parse(extent).unwrap();
+        let extent = snipegrid_core::RangeRef::parse(extent).unwrap();
         assert_eq!(sheet.spill_ranges.get(&c("A1")), Some(&extent), "{formula}");
         let cells: Vec<_> = extent.iter().map(|cell| sheet.value(cell).display()).collect();
         assert_eq!(cells, expected.split('|').collect::<Vec<_>>(), "{formula}");
@@ -4002,7 +4002,7 @@ fn opt_in_keeps_saved_unavailable_results_and_recalculates_dependents() {
     use crate::SavedFormulaReason::{ExternalWorkbook, UnknownFunction};
 
     let mut t = T::new();
-    t.wb.names.push(gridcraft_model::DefinedName {
+    t.wb.names.push(snipegrid_model::DefinedName {
         name: "NamedDouble".into(),
         scope: None,
         formula: "LAMBDA(x,x*2)".into(),
@@ -4060,7 +4060,7 @@ fn opt_in_keeps_saved_unavailable_results_and_recalculates_dependents() {
     assert_eq!(t.num("B6"), 16.0);
     t.set("B1", "=A1*2");
     assert_eq!(t.num("C1"), 24.0);
-    t.wb.names.push(gridcraft_model::DefinedName {
+    t.wb.names.push(snipegrid_model::DefinedName {
         name: "MissingFunction".into(),
         scope: None,
         formula: "LAMBDA(x,x+10)".into(),

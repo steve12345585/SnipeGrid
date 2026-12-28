@@ -10,7 +10,7 @@ struct Ran {
 }
 
 fn run(args: &[&str]) -> Ran {
-    let o = Command::new(env!("CARGO_BIN_EXE_gridcraft-cli")).args(args).output().unwrap();
+    let o = Command::new(env!("CARGO_BIN_EXE_snipegrid-cli")).args(args).output().unwrap();
     Ran { code: o.status.code(), out: String::from_utf8_lossy(&o.stdout).into_owned(), err: String::from_utf8_lossy(&o.stderr).into_owned() }
 }
 
@@ -30,12 +30,12 @@ fn every_subcommand_answers_help_and_version_on_stdout() {
         for flag in ["--help", "-h"] {
             let r = run(&[sub, flag]);
             assert_eq!((r.code, r.err.as_str()), (Some(0), ""), "{sub} {flag}");
-            assert!(r.out.contains(&format!("Usage: gridcraft-cli {sub}")), "{sub} {flag}: {:?}", r.out);
+            assert!(r.out.contains(&format!("Usage: snipegrid-cli {sub}")), "{sub} {flag}: {:?}", r.out);
             assert!(r.out.contains("Exit status:"), "{sub} {flag}: {:?}", r.out);
         }
         let r = run(&[sub, "--version"]);
         assert_eq!((r.code, r.err.as_str()), (Some(0), ""), "{sub} --version");
-        assert!(r.out.starts_with(&format!("gridcraft-cli-{sub} ")), "{sub}: {:?}", r.out);
+        assert!(r.out.starts_with(&format!("snipegrid-cli-{sub} ")), "{sub}: {:?}", r.out);
     }
     let r = run(&["help", "run"]);
     assert_eq!(r.code, Some(0));

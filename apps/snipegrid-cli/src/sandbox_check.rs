@@ -35,12 +35,12 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
     }
     let program: Option<(PathBuf, Vec<OsString>)> = a.program.split_first().map(|(p, rest)| (PathBuf::from(p), rest.to_vec()));
     let exe = std::env::current_exe().map_err(|e| CliError::Sandbox(e.to_string()))?;
-    // The self-test re-runs this executable with REPORT_FLAG. That only works when this process is the gridcraft-cli
+    // The self-test re-runs this executable with REPORT_FLAG. That only works when this process is the snipegrid-cli
     // binary (its `main` calls `handle_args` first). A host that only called `run` — a test binary, for example — would
     // not run the probes. This is checked before anything is printed, so a refused self-test writes nothing to stdout.
-    if program.is_none() && !is_gridcraft_cli_binary(&exe) {
+    if program.is_none() && !is_snipegrid_cli_binary(&exe) {
         return Err(CliError::Sandbox(
-            "the self-test must be run through the gridcraft-cli binary (pass a program after `--` to confine one from any host)".into(),
+            "the self-test must be run through the snipegrid-cli binary (pass a program after `--` to confine one from any host)".into(),
         ));
     }
     // With a program, its standard output is passed through untouched, so this command's own
@@ -106,9 +106,9 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
 }
 
 /// The installed CLI, including the nightly package's renamed command.
-fn is_gridcraft_cli_binary(exe: &std::path::Path) -> bool {
+fn is_snipegrid_cli_binary(exe: &std::path::Path) -> bool {
     exe.file_name()
         .and_then(|n| n.to_str())
         .map(|n| n.strip_suffix(".exe").unwrap_or(n))
-        .is_some_and(|n| n == "gridcraft-cli" || n == "gridcraft-nightly-cli")
+        .is_some_and(|n| n == "snipegrid-cli" || n == "snipegrid-nightly-cli")
 }

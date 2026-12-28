@@ -290,7 +290,7 @@ impl NameCache {
     /// it, so it is used as is and split at the last `!`); a bare name is looked up from `sheet`.
     /// A qualifier that is no sheet gives `None`.
     fn reference<'w, 'n>(&mut self, wb: &'w Workbook, sheet: usize, n: &'n str) -> Option<(&'n str, Option<&'w DefinedName>)> {
-        if let Some(bare) = n.strip_prefix(gridcraft_formula::WORKBOOK_NAME_PREFIX) {
+        if let Some(bare) = n.strip_prefix(snipegrid_formula::WORKBOOK_NAME_PREFIX) {
             self.lookups += 1;
             if self.index.is_none() {
                 self.index_builds += 1;

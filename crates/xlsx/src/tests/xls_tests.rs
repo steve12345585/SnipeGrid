@@ -607,7 +607,7 @@ fn formulas_using_a_skipped_name_keep_their_saved_results() {
     let names: Vec<_> = wb.names.iter().map(|n| (n.name.as_str(), n.formula.as_str())).collect();
     assert_eq!(names, [("Local", "Sheet1!$A$1"), ("Twice", "ExtRange*2")]);
     for (position, n) in wb.names.iter().enumerate() {
-        let fresh = gridcraft_formula::parse_name(&n.formula).ok();
+        let fresh = snipegrid_formula::parse_name(&n.formula).ok();
         assert!(fresh.is_some(), "'{}' parses", n.formula);
         assert_eq!(wb.names.parsed(position).map(|e| &**e), fresh.as_ref(), "the tree of '{}' is that of '{}'", n.name, n.formula);
     }

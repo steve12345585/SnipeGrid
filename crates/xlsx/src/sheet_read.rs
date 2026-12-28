@@ -643,7 +643,7 @@ fn apply_craft_print(print: &craft_xlsx::Print, fit_to_page: bool, sheet: &mut S
             Some((w, h)) => snipegrid_model::paper::for_size(w, h),
             None => ps.paper_size.and_then(paper_name),
         };
-        sheet.print.error_print_mode = ps.errors.as_deref().and_then(gridcraft_model::ErrorPrintMode::parse);
+        sheet.print.error_print_mode = ps.errors.as_deref().and_then(snipegrid_model::ErrorPrintMode::parse);
         if let Some(p) = paper {
             sheet.print.paper = p.to_string();
         }
@@ -1269,7 +1269,7 @@ fn read_sparkline_group(cx: &Ctx<'_>, group: &El, sheet: &mut Sheet) {
             sheet.sparklines.push(Sparkline { cell, source, kind, color, markers, group: Some(settings) });
         }
     }
-    // Old GridCraft files and newly authored sparklines use a one-member gap group.
+    // Old SnipeGrid files and newly authored sparklines use a one-member gap group.
     if sheet.sparklines.len() == start + 1
         && settings.minimum.is_none()
         && settings.maximum.is_none()

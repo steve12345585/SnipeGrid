@@ -2322,18 +2322,18 @@ fn remove_duplicates_slicer_tile_pick_is_read_only_1388() {
         let geo = Geo::new(sheet, app.grid.rect.unwrap(), app.view().scroll);
         let slicer = &sheet.slicers[0];
 
-        let rect = gridcraft_ui_egui::chartview::object_rect(
+        let rect = snipegrid_ui_egui::chartview::object_rect(
             &geo,
             sheet,
-            gridcraft_engine::model::ObjRef::new(gridcraft_engine::model::ObjKind::Slicer, slicer.id),
+            snipegrid_engine::model::ObjRef::new(snipegrid_engine::model::ObjKind::Slicer, slicer.id),
         )
         .expect("Inserted slicer must have an object rectangle");
-        let layout = gridcraft_ui_egui::chartview::slicer_layout(rect, geo.z, 2, slicer.columns);
+        let layout = snipegrid_ui_egui::chartview::slicer_layout(rect, geo.z, 2, slicer.columns);
         let pos = layout.tiles[0].center();
 
         // Verify the pointer really lands on an actionable slicer tile.
-        let hit = gridcraft_ui_egui::chartview::slicer_click(&geo, sheet, &doc.wb, doc.wb.active_sheet(), pos);
-        assert!(matches!(hit, Some((_, gridcraft_ui_egui::chartview::SlicerAction::Toggle(_)))));
+        let hit = snipegrid_ui_egui::chartview::slicer_click(&geo, sheet, &doc.wb, doc.wb.active_sheet(), pos);
+        assert!(matches!(hit, Some((_, snipegrid_ui_egui::chartview::SlicerAction::Toggle(_)))));
 
         pos
     };
@@ -2344,7 +2344,7 @@ fn remove_duplicates_slicer_tile_pick_is_read_only_1388() {
         let sheet = doc.wb.active().unwrap();
         let geo = Geo::new(sheet, app.grid.rect.unwrap(), app.view().scroll);
         let c = geo.cell_at(sheet, geo.mirror_pos(pos));
-        format!("${}${}", gridcraft_engine::core::col_to_letters(c.col), c.row + 1)
+        format!("${}${}", snipegrid_engine::core::col_to_letters(c.col), c.row + 1)
     };
 
     h.state_mut().open_dialog("removeDuplicates", json!({}));
@@ -2618,7 +2618,7 @@ fn ref_edit_pick_hover_suppresses_fill_border_object_and_col_move_cursors_1388()
 /// #1388: cancelling a dialog that does not own a picker drag preserves any existing grid drag.
 #[test]
 fn cancelling_unrelated_dialog_preserves_non_picker_drag_1388() {
-    use gridcraft_ui_egui::grid::Drag;
+    use snipegrid_ui_egui::grid::Drag;
 
     let mut session = workbook();
     session.execute("selection.set", json!({"cell": "B2"})).unwrap();

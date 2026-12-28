@@ -71,7 +71,7 @@ pub fn edit_text(wb: &Workbook, sheet: &Sheet, c: CellRef) -> String {
         && cell.formula.is_none()
         && wb.styles.get(cell.style).num_fmt.as_str() != "@"
         && (text_needs_quote_prefix(t, wb.date_system)
-            || gridcraft_core::parse::canonical_typed_input(t, wb.date_system, wb.region).is_some_and(|c| !c.starts_with('\'')))
+            || snipegrid_core::parse::canonical_typed_input(t, wb.date_system, wb.region).is_some_and(|c| !c.starts_with('\'')))
     {
         return format!("'{raw}");
     }
@@ -213,7 +213,7 @@ pub fn range_text(wb: &Workbook, sheet: usize, r: RangeRef) -> String {
                 out.push('\t');
             }
             first = false;
-            let t = cell_text_in(wb, sh, CellRef::new(row, col), &gridcraft_core::region::EN_US);
+            let t = cell_text_in(wb, sh, CellRef::new(row, col), &snipegrid_core::region::EN_US);
             // Like Excel, only text with a tab or line break is quoted (its quotes doubled);
             // `say "hi"` is copied as it is (#2225).
             if t.contains(['\t', '\n', '\r']) {

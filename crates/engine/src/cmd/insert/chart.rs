@@ -380,7 +380,7 @@ pub(super) fn chart_set(s: &mut Session, p: &Json) -> Result<Json> {
         }
         if let Some(v) = u32_param(p, "style") {
             // Legacy XLSX chart style IDs extend through 48. Preserve an explicitly requested
-            // supported ID even though GridCraft does not render Excel's full style catalogue.
+            // supported ID even though SnipeGrid does not render Excel's full style catalogue.
             c.style = v.clamp(1, 48);
         }
         if let Some(v) = u32_param(p, "holeSize") {

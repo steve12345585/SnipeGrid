@@ -584,12 +584,12 @@ fn pivot_validates_fields_even_for_an_empty_measure_table() {
     };
     model.parse_formulas().expect("model parses");
 
-    let foreign = gridcraft_dax::pivot_fields(&model, &["Sales[Region]".into()]).expect("field");
-    let error = gridcraft_dax::pivot(&model, "Empty Rows", &foreign).expect_err("a field from another table is rejected");
+    let foreign = snipegrid_dax::pivot_fields(&model, &["Sales[Region]".into()]).expect("field");
+    let error = snipegrid_dax::pivot(&model, "Empty Rows", &foreign).expect_err("a field from another table is rejected");
     assert!(error.to_string().contains("must belong to the measure table"), "{error}");
 
-    let own = gridcraft_dax::pivot_fields(&model, &["Empty[Key]".into()]).expect("field");
-    let table = gridcraft_dax::pivot(&model, "Empty Rows", &own).expect("an empty grouping still renders");
+    let own = snipegrid_dax::pivot_fields(&model, &["Empty[Key]".into()]).expect("field");
+    let table = snipegrid_dax::pivot(&model, "Empty Rows", &own).expect("an empty grouping still renders");
     assert!(table.rows.is_empty());
     assert_eq!(table.columns.len(), 2, "the row field and the measure header");
 }
@@ -740,10 +740,10 @@ fn a_singleton_column_value_comes_from_the_visible_column() {
     };
     // A filter that names a value the column does not hold must not become the column's value.
     let mut filters = FilterContext::default();
-    filters.set(1, 0, [gridcraft_dax::ScalarKey::String("missing".into())]);
+    filters.set(1, 0, [snipegrid_dax::ScalarKey::String("missing".into())]);
     assert_eq!(evaluate("SELECTEDVALUE(Date[Date])", filters).expect("selected"), Scalar::Blank);
     // Two spellings of one value are one value under the `VALUES` collation, so it is a singleton.
     let mut filters = FilterContext::default();
-    filters.set(0, 0, [gridcraft_dax::ScalarKey::String("East".into()), gridcraft_dax::ScalarKey::String("east".into())]);
+    filters.set(0, 0, [snipegrid_dax::ScalarKey::String("East".into()), snipegrid_dax::ScalarKey::String("east".into())]);
     assert_eq!(evaluate("SELECTEDVALUE(Sales[Region])", filters).expect("selected"), Scalar::String("East".into()));
 }

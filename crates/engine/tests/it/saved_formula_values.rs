@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
-use gridcraft_calc::{Calc, SavedFormulaReason};
-use gridcraft_core::{CellRef, Value};
-use gridcraft_model::{Cell, Formula, Preserved, PreservedPart, PreservedRel, PreservedXml, Workbook};
-use gridcraft_xlsx::{read_xlsx, write_xlsx};
+use snipegrid_calc::{Calc, SavedFormulaReason};
+use snipegrid_core::{CellRef, Value};
+use snipegrid_model::{Cell, Formula, Preserved, PreservedPart, PreservedRel, PreservedXml, Workbook};
+use snipegrid_xlsx::{read_xlsx, write_xlsx};
 
 #[test]
 fn unavailable_saved_formulas_survive_headless_edit_and_xlsx_reopen() {

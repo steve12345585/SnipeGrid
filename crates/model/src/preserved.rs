@@ -27,7 +27,7 @@ pub const MAX_PRESERVED_RELS: usize = 10_000;
 /// Longest chain of relationships followed from an owner (also the XLSX pass-through limit).
 pub const MAX_PRESERVED_CHAIN: usize = 16;
 
-/// Relationship kinds rewritten by GridCraft or dependent on rewritten content.
+/// Relationship kinds rewritten by SnipeGrid or dependent on rewritten content.
 pub const REWRITTEN_RELATIONSHIPS: &[&str] = &[
     "officedocument",
     "core-properties",
@@ -120,7 +120,7 @@ pub struct PreservedXml {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PreservedNoteText {
     pub author: String,
-    /// The plain text GridCraft displayed on import.
+    /// The plain text SnipeGrid displayed on import.
     pub text: String,
     /// The XLSX string codec's `<text>` element with phonetic children removed.
     pub xml: String,
@@ -234,7 +234,7 @@ impl Preserved {
 /// A kept part the reader could not keep: its package name, its unpacked size and why it was
 /// dropped.
 ///
-/// GridCraft keeps unmodelled content so that a save never loses it. A part above the per-part
+/// SnipeGrid keeps unmodelled content so that a save never loses it. A part above the per-part
 /// limit, or one that no longer fits the keep budget (the kept bytes or the part slots another
 /// kept part already used), can't be kept, and unlike a part it can rebuild, it can't be put back
 /// either, so the writer refuses to save a workbook holding one of these instead of silently

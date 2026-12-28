@@ -3,7 +3,7 @@ use super::{
     Baseline, CellRef, Color, Font, HAlign, MAX_COLS, Page, Point, RangeRef, ReadingOrder, Sheet, Style, StyleTable, TextDirection, Underline,
     VAlign, Value, Workbook,
 };
-use gridcraft_model::ErrorPrintMode;
+use snipegrid_model::ErrorPrintMode;
 use unicode_segmentation::UnicodeSegmentation;
 
 pub(super) const PAD_PX: f32 = 2.0;
@@ -288,7 +288,7 @@ fn text_for_print(
     b: &Block,
     placement: &TextPlacement<'_>,
     value: &Value,
-    formatted: gridcraft_numfmt::Formatted,
+    formatted: snipegrid_numfmt::Formatted,
     font: Font,
     size: f32,
     avail: f32,
@@ -299,9 +299,9 @@ fn text_for_print(
     if placement.look.style.num_fmt.as_str() == "General"
         && let Value::Number(n) = value
     {
-        let digit = gridcraft_pdf::text_width(font, size, "0").max(0.1);
+        let digit = snipegrid_pdf::text_width(font, size, "0").max(0.1);
         let max_chars = (avail / digit).floor().max(1.0) as usize;
-        return gridcraft_numfmt::format_general_fit_in(*n, max_chars.min(11), b.wb.region).unwrap_or_else(|| "#".repeat(max_chars.min(255)));
+        return snipegrid_numfmt::format_general_fit_in(*n, max_chars.min(11), b.wb.region).unwrap_or_else(|| "#".repeat(max_chars.min(255)));
     }
     // The look's code, which a conditional format can override (#1163), formatted once by the caller.
     with_fill_space(formatted.text, formatted.fill)

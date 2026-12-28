@@ -113,16 +113,16 @@ fn sparkline_group_members_and_display_settings_survive_xlsx_save() {
     let sheet = back.sheet(0).unwrap();
     assert_eq!(sheet.sparklines, wb.sheet(0).unwrap().sparklines);
     assert!(sheet.is_col_hidden(1));
-    let cell = gridcraft_core::CellRef::new(1, 0);
+    let cell = snipegrid_core::CellRef::new(1, 0);
     assert_eq!(sheet.cell(cell).unwrap().formula.as_ref().unwrap().text, "1+2");
-    assert_eq!(sheet.value(cell), gridcraft_core::Value::number(3.0));
+    assert_eq!(sheet.value(cell), snipegrid_core::Value::number(3.0));
 }
 
 #[test]
 fn self_contained_extensions_survive_saves_in_source_order() {
     let (wb, report) = read_xlsx(&package()).unwrap();
     let w = report.warnings.iter().find(|w| w.starts_with("the workbook:")).unwrap_or_else(|| panic!("{:?}", report.warnings));
-    // The data model's extension names no other part GridCraft rewrites: it is kept verbatim, so
+    // The data model's extension names no other part SnipeGrid rewrites: it is kept verbatim, so
     // only the Google Sheets custom data (whose `r:id` is renumbered) is reported as dropped.
     assert!(
         w.contains("1 Excel extension") && w.contains("GOOGLESHEETSCUSTOMDATAVERSION2") && !w.contains("{FCE2AD5D-F65C-4FA6-A056-5C36A1767C68}"),

@@ -138,7 +138,7 @@ fn freeze_cursor(app: &SheetApp, ctx: &egui::Context, resp: &egui::Response, poi
 /// The arrow's tip is the pointer position so it points at the top edge of the header.
 fn paint_table_column_cursor(ctx: &egui::Context, at: Pos2) {
     ctx.set_cursor_icon(CursorIcon::None);
-    let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::unique("gridcraft.table_column_cursor")));
+    let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::unique("snipegrid.table_column_cursor")));
     let offset = |x, y| at + vec2(x, y);
     let tokens = crate::theme::Tokens::get(ctx);
     painter.line_segment([offset(0.0, -14.0), offset(0.0, -6.0)], Stroke::new(5.0, tokens.grid_bg));
