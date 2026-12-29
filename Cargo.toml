@@ -115,6 +115,11 @@ craft-host = { version = "0.1.0", git = "https://github.com/steve12345585/snipe-
 craft-keymap = { version = "0.1.0", git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
 craft-theme = { version = "0.1.0", git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
 craft-print = { version = "0.1.0", git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34", features = ["ui"] }
+craft-fonts-build = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
+craft-html = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
+craft-i18n = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
+craft-i18n-build = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
+craft-pages = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -164,4 +169,4 @@ egui_system_font_provider = { git = "https://github.com/steve12345585/snipe-egui
 eframe = { git = "https://github.com/steve12345585/snipe-egui", rev = "663876687" }
 egui_demo_lib = { git = "https://github.com/steve12345585/snipe-egui", rev = "663876687" }
 egui_inspection = { git = "https://github.com/steve12345585/snipe-egui", rev = "663876687" }
-winit = { git = "https://github.com/steve12345585/snipe-winit", rev = "60d49bec0ab21a0f085dd0f89587771d42fdeda4" }
+winit = { git = "https://github.com/steve12345585/snipe-winit", rev = "e1b98f89a93430392b5aad0c106873e691c2d013", package = "snipe-winit" }
