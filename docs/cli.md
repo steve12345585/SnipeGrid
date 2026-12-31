@@ -1,7 +1,16 @@
 # snipegrid-cli
 
-Headless SnipeGrid: inspect, convert, evaluate, script and serve MCP without a window. Errors go to stderr with a
-non-zero exit code.
+Headless SnipeGrid: inspect, convert, evaluate, script and serve MCP without a window.
+
+`snipegrid-cli` follows [RFC-0018](https://github.com/storytold/craft-contrib/blob/main/rfcs/0018-cli-conventions.md)
+(command-line conventions), and `snipegrid-cli --help` and `<subcommand> --help` are the reference for every flag; this page
+shows what they are for. Exit status: 0 success, 1 a command failed (`check` found a difference), 2 a usage error (an
+unknown or repeated flag, a bad value, flags that conflict or that a subcommand doesn't take, all checked before any file is
+touched), and 128 plus the signal number when a signal ends the process. Errors are `error: <message>` on stderr; results
+are on stdout. `--version`/`-V` work on every subcommand, and there is no `version` subcommand. `--json` is on the
+subcommands whose output a program reads. The CLI reads no environment variables of its own. The Linux packages (deb, rpm and
+tar.gz) and the FreeBSD package install its man pages and its bash, zsh and fish completions; the macOS and Windows downloads
+do not carry them (RFC-0018 leaves those platforms out of scope).
 
 `.xls` (Excel 97-2003, BIFF8) files are imported with values, formulas, number formats, merges,
 column widths, row heights and defined names; fonts, fills, borders, charts and other objects are
@@ -23,16 +32,39 @@ cargo install --path apps/snipegrid-cli     # or: cargo run -p snipegrid-cli -- 
 | Subcommand | Example |
 |---|---|
 | `info <file> [--json]` | `snipegrid-cli info book.xlsx` — sheets, used ranges, cell counts, tables, charts, names. |
-| `convert <in> <out> [--sheet NAME]` | `snipegrid-cli convert book.xlsx data.csv --sheet Sales` — output format from the extension: `.xlsx`, `.csv`, `.tsv`, `.json`, `.html`. |
+| `convert <in> <out> [--sheet NAME] [--overwrite]` | `snipegrid-cli convert book.xlsx data.csv --sheet Sales` — output format from the extension: `.xlsx`, `.csv`, `.tsv`, `.json`, `.html`. Replacing the input requires `--overwrite`. |
 | `eval <formula> [--in FILE] [--sheet S] [--cell A1] [--json]` | `snipegrid-cli eval '=PMT(5%/12,360,-300000)'`; `snipegrid-cli eval '=SUM(B2:B9)' --in book.xlsx` — formulas in English with `,` between arguments. A formula that couldn't be entered in a cell (it doesn't parse, or a function gets the wrong number of arguments) is an error saying why; an unknown function is `#NAME?`, as in Excel. |
 | `cat <file> [--range R] [--sheet S] [--formulas] [--csv]` | `snipegrid-cli cat book.xlsx --range A1:F20` — aligned table of displayed values. |
 | `check <file-or-dir>... [--json] [--tolerance 1e-9] [--max-report N]` | `snipegrid-cli check corpus/` — calc oracle and XLSX round-trip fidelity, see below. |
 | `run …` | see below |
 | `commands [--json] [--search X]` | `snipegrid-cli commands --search border` — every command with its parameter docs. |
 | `functions [--json] [--search X] [--category C]` | `snipegrid-cli functions --search lookup` |
-| `mcp [--headless] [--when-closed launch\|headless\|error] [--in FILE \| --sample NAME] [root options]` | MCP server on stdio: the open SnipeGrid window while AI agents may use it ([agents in the open window](mcp.md#agents-in-the-open-window)), otherwise a session without a window; `--headless`, `--in` and `--sample` always use one. Root options: `--automation-read-root DIR` and `--automation-write-root DIR`; each grants its direction of file access and an omitted one denies it, so without them nothing may be opened or saved ([folder access](mcp.md#restrict-file-access-to-a-folder)). `--connect PORT` (a `snipegrid --control` app) still works and is deprecated. |
+| `mcp [--headless] [--when-closed launch\|headless\|error] [--in FILE \| --sample NAME] [--region TAG] [root options]` | MCP server on stdio. `--headless`, `--in`, `--sample`, and `--region` select a session without a window and require both `--automation-read-root DIR` and `--automation-write-root DIR`. Either missing root causes a usage error (exit 2). Plain `mcp` uses [launcher settings](mcp.md#agents-in-the-open-window) and accepts either root as an optional override. Without a settings directory, plain `mcp` requires both roots for its headless fallback. `--connect PORT` (a `snipegrid --control` app) is deprecated. See [folder access](mcp.md#restrict-file-access-to-a-folder). |
 | `send <port> <method> [json]` | `snipegrid-cli send 7979 engine.execute '{"command":"home.bold","params":{"range":"A1:C1"}}'` — one control-channel request to a running app (`snipegrid --control 7979`). |
-| `version` | Prints `snipegrid-cli <version>`. |
+
+## Region for date-text formulas
+
+`info`, `convert`, `eval`, `cat`, `run`, `check` and local `mcp` accept `--region TAG`
+(for example `it-IT`, `en-GB` or `ja-JP`). The tag is validated and applied before a
+workbook's first recalculation. Omit it for en-US; it is independent of interface language.
+Tags are case-insensitive and accept `_` in place of `-`. Unknown tags are usage errors.
+
+```sh
+snipegrid-cli eval '=DATEVALUE("13/01/2026")' --region it-IT
+snipegrid-cli run --region it-IT --in book.xlsx --cmd 'data.refreshAll' --print A1:G7
+snipegrid-cli check book.xlsx --region it-IT --json
+snipegrid --region it-IT book.xlsx
+```
+
+The native flag overrides the saved region for this launch before sample, blank or file workbooks
+are created. It does not overwrite the saved preference on exit. A deliberate `app.region`
+change replaces the launch override and becomes the saved choice. The CLI always starts with explicit flags or en-US. `check` applies the region
+to both its oracle recalculation and the workbook read back for round-trip comparison.
+Region is an application preference and is not serialized into XLSX. Formula names and
+programmatic cell/range input keep their existing canonical en-US syntax.
+
+`mcp --region` selects a headless session and requires both automation roots. `mcp --connect` rejects `--region`.
+Configure the running application before it opens the file instead. A connected client must not silently replace that application's preference.
 
 ## `run`
 

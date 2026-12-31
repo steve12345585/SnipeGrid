@@ -12,12 +12,12 @@ SnipeGrid serves its control channel with the framework's control server
 (`craft_automation::server`), the same one every Craft app uses. It runs in two ways:
 
 - `--control PORT` (or `SNIPEGRID_CONTROL_PORT`) starts it for the whole run, on `127.0.0.1:PORT`.
-- While the Snipe Hub's AI agents switch names SnipeGrid, the window starts and stops it
+- While the ArtCraft Launcher's AI agents switch names SnipeGrid, the window starts and stops it
   by itself and publishes the port in `agent-connection.json` in the settings folder
   ([`mcp.md`](mcp.md#agents-in-the-open-window)). `--control` takes precedence for the run.
 
 Both take the same requests and methods (below), and both confine file commands: to the agent
-folders (File › Options › Agents, or `Documents/Snipe/Agents/SnipeGrid`), or for `--control` to
+folders (File › Options › Agents, or `Documents/ArtCraft/Agents/SnipeGrid`), or for `--control` to
 `--automation-read-root DIR` / `--automation-write-root DIR` when the launch names them. A
 screenshot's `path` must lie in the write folder, and requests can't change the agent settings
 (`options.agents`). A request line is at most 1 MiB and a reply at most 8 MiB.
@@ -157,8 +157,8 @@ password returns "The password is incorrect." The password is left out of the jo
 quoted in an error. The opened workbook has no save path, so Save asks where to save it, without
 the password, and never replaces the encrypted original.
 
-For a headless equivalent (no window), use `snipegrid-cli mcp` or `snipegrid-cli run`;
-see [`mcp.md`](mcp.md) and [`cli.md`](cli.md).
+For a session without a window, use `snipegrid-cli mcp --headless` with both automation roots,
+or use `snipegrid-cli run`. See [MCP folder access](mcp.md#restrict-file-access-to-a-folder) and [the CLI reference](cli.md).
 
 ### Region and date-text recalculation
 
@@ -198,8 +198,19 @@ lists `ui.printSettings` and `ui.printSubmit` with their parameter and result fi
 printer, copies, duplex, grayscale, discovery/submission status and backend receipt/error.
 `{"refresh":true}` starts background discovery; poll the same command until `discovering` is
 false. Set `printer` to a discovered name, integer `copies` from 1 to 999, `duplex` to
-`printerDefault`, `off`, `longEdge` or `shortEdge`, and boolean `grayscale`. Invalid updates are
-rejected without changing earlier settings. `ui.printSubmit` explicitly submits the current
-print-ready PDF without opening a dialog; inspect `ui.printSettings` until `busy` becomes false
-and check `status`/`detail`. The browser keeps its own print hook. PDF export remains separate.
-SnipeGrid accepts the existing `file.print` sheet/pagination params on `ui.printSubmit`; the engine `file.print` command returns the PDF without spooling.
+`printerDefault`, `off`, `longEdge` or `shortEdge`, and boolean `grayscale`. `from` and `to`
+are the Print view's page range (Pages … to …) of the active window, or of the window named by
+`window` or `doc`, as each window keeps its own: whole page numbers from 1, counted over the
+whole print job in sheet order, or `null` to clear a bound; the result reports both. Invalid updates are rejected without changing earlier
+settings. `ui.printSubmit` explicitly submits the current print-ready PDF without opening a
+dialog; inspect `ui.printSettings` until `busy` becomes false and check `status`/`detail`. The
+browser keeps its own print hook. PDF export remains
+separate. SnipeGrid accepts the existing `file.print` sheet/pagination params on
+`ui.printSubmit`, and the page range of `ui.printSettings` when the call names neither `from` nor
+`to`; the engine `file.print` command returns the PDF without spooling.
+
+`file.print`, `file.exportPdf` and `file.printPreview` take the same `from` and `to`. Only those
+pages print, and their headers and footers keep the whole job's `&P` and `&N`. A range that
+starts after the last page is an error, `to` past the last page stops there, and `from` greater
+than `to` prints the pages between them. `file.printPreview` then lists only the pages that
+print, each under its number in the job, with the job's page count as `total`.

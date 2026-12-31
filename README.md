@@ -1,8 +1,8 @@
 <p align="center">
-  <a href="https://snipebrowser.com/">
+  <a href="https://getartcraft.com/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/brand/snipe-logo-white.png">
-      <img alt="Snipe" src="docs/brand/snipe-logo.png" width="200">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/brand/artcraft-logo-white.svg">
+      <img alt="ArtCraft" src="docs/brand/artcraft-logo.svg" width="200">
     </picture>
   </a>
 </p>
@@ -20,7 +20,7 @@
 <p align="center">
   A fast, open-source, clean-room take on modern spreadsheet workflows. It runs natively on macOS,
   Windows, Linux and BSD, and in the browser via WebAssembly.<br>
-  <i>By the Snipe team.</i>
+  <i>By the ArtCraft team.</i>
 </p>
 
 <p align="center">
@@ -34,13 +34,13 @@
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/vs3eh5YhX"><img alt="Join the Snipe community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://discord.gg/artcraft"><img alt="Join the ArtCraft community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <p align="center">
-  <a href="https://snipebrowser.com"><b>SnipeGrid on snipebrowser.com</b></a> ·
-  <a href="https://snipebrowser.com/">Snipe</a> ·
-  <a href="https://snipebrowser.com">All Snipe Apps</a>
+  <a href="https://getartcraft.com/apps/snipegrid"><b>SnipeGrid on getartcraft.com</b></a> ·
+  <a href="https://getartcraft.com/">ArtCraft</a> ·
+  <a href="https://getartcraft.com/apps">All Crafting Apps</a>
 </p>
 
 <br>
@@ -51,9 +51,9 @@
 </p>
 
 > [!NOTE]
-> **Snipe is a community of artists from all walks of life.** Painters, photographers,
+> **ArtCraft is a community of artists from all walks of life.** Painters, photographers,
 > filmmakers, illustrators, designers, animators, hobbyists, and people who picked up a pencil
-> last week. If you make things, you're one of us. **[Come say hi on Discord](https://discord.gg/vs3eh5YhX).**
+> last week. If you make things, you're one of us. **[Come say hi on Discord](https://discord.gg/artcraft).**
 
 <p align="center">
   <a href="#a-look-around">A look around</a> ·
@@ -62,7 +62,7 @@
   <a href="#for-agents-mcp-cli-and-the-control-channel">For agents</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#roadmap">Roadmap</a> ·
-  <a href="#the-snipe-apps">The Snipe Apps</a> ·
+  <a href="#the-crafting-apps">The Crafting Apps</a> ·
   <a href="#license-and-credits">License and credits</a>
 </p>
 
@@ -173,12 +173,14 @@ so a Nightly run never touches the stable app's settings, prefs or logs.
 
 ```sh
 snipegrid-cli mcp                                              # MCP server: the open window while AI agents are on
-snipegrid-cli mcp --headless                                   # MCP server without a window
+snipegrid-cli mcp --headless --automation-read-root /path/to/project --automation-write-root /path/to/project/out
 snipegrid-cli eval '=XLOOKUP("b",{"a","b"},{1,2})'             # → 2
 snipegrid-cli run --sample budget --cmd 'home.bold={"range":"B4:F4"}' --out budget.xlsx
 snipegrid-cli cat budget.xlsx --range B4:F15                   # aligned text table
 snipegrid-cli commands --search chart                          # every command and its params
 ```
+
+Headless MCP requires both automation roots, and both directories must already exist.
 
 The MCP server offers tools such as `read_range`, `write_range`, `set_cell`, `evaluate_formula`,
 `format_range`, `insert_chart`, `create_table`, `sort_range`, `filter` and `execute_command`
@@ -264,8 +266,8 @@ Choose `aarch64` for Apple silicon or `x86_64` for Intel wherever the filename u
 
 | Build | File | Notes |
 |---|---|---|
-| App, universal (Apple silicon + Intel) | `snipegrid-<ver>-macos-universal.dmg` | Signed and notarized |
-| Command-line tool, universal | `snipegrid-cli-<ver>-macos-universal.zip` | Signed and notarized |
+| App, Apple silicon or Intel | `snipegrid-<ver>-macos-<arch>.dmg` | Signed and notarized |
+| Command-line tool, Apple silicon or Intel | `snipegrid-cli-<ver>-macos-<arch>.zip` | Signed and notarized |
 
 ### Linux
 
@@ -318,39 +320,44 @@ Current prebuilt FreeBSD downloads require FreeBSD 15.1 or later; they are not c
 |---|---|---|
 | Static site | `snipegrid-web-<ver>.zip` | Runs in a modern browser; host it on any static server |
 
-## The Snipe Apps
+## The Crafting Apps
 
-SnipeGrid is one of the **Snipe Apps**: free, open-source creative tools from the
-[Snipe](https://snipebrowser.com/) team, each written from scratch in Rust and each able to
+SnipeGrid is one of the **Crafting Apps**: free, open-source creative tools from the
+[ArtCraft](https://getartcraft.com/) team, each written from scratch in Rust and each able to
 stand on its own.
 
-| App | What it's for | Code |
-|---|---|---|
-| **SnipePhoto** | Image editing: layers, masks, type and real PSD files | [GitHub](https://github.com/steve12345585/SnipePhoto) |
-| **SnipeVector** | Vector illustration | [GitHub](https://github.com/steve12345585/SnipeVector) |
-| **SnipeFilm** | Video editing, color and sound | [GitHub](https://github.com/steve12345585/SnipeFilm) |
-| **SnipeLight** | Photo library and raw development | [GitHub](https://github.com/steve12345585/SnipeLight) |
-| **SnipePDF** | Reading, organizing and protecting PDFs | [GitHub](https://github.com/steve12345585/SnipePDF) |
-| **SnipeFX** | Motion graphics and visual effects | [GitHub](https://github.com/steve12345585/SnipeFX) |
-| **SnipeDesign** | Page layout and publishing | [GitHub](https://github.com/steve12345585/snipdesign) |
-| **SnipeFig** | Interface design and prototyping | [GitHub](https://github.com/steve12345585/snipefig) |
-| **SnipePad** | Word processing and documents | [GitHub](https://github.com/steve12345585/SnipePad) |
-| **SnipeSound** | Audio recording and editing | [GitHub](https://github.com/steve12345585/snipesound) |
-| **SnipeDeck** | Presentations and slide decks | [GitHub](https://github.com/steve12345585/SnipeDeck) |
-| **SnipeCAD** | Computer-aided design | [GitHub](https://github.com/steve12345585/snipecad) |
-| **SnipeGrid** | Spreadsheets and data | [GitHub](https://github.com/steve12345585/SnipeGrid) |
-| **SnipeTexture** | 3D texture painting | [GitHub](https://github.com/steve12345585/SnipeTexture) |
-| **SnipeMaterial** | Node-based procedural materials | [GitHub](https://github.com/steve12345585/SnipeMaterial) |
-| **SnipeMotion** | 2D vector animation | [GitHub](https://github.com/steve12345585/SnipeMotion) |
-| **Snipe Hub** | Discover and install Snipe apps | [GitHub](https://github.com/steve12345585/snipehub) |
-| **Snipe Anything** | See how any software works, then build your own | [GitHub](https://github.com/steve12345585/snipe-anything) |
+| | App | What it's for | Code | Learn more |
+|:-:|---|---|---|---|
+| <img src="https://raw.githubusercontent.com/storytold/photocraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.photocraft.png" alt="" width="32" height="32"> | **PhotoCraft** | Image editing: layers, masks, type and real PSD files | [GitHub](https://github.com/storytold/photocraft) | [Website](https://getartcraft.com/apps/photocraft) |
+| <img src="https://raw.githubusercontent.com/storytold/vectorcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.vectorcraft.png" alt="" width="32" height="32"> | **VectorCraft** | Vector illustration | [GitHub](https://github.com/storytold/vectorcraft) | [Website](https://getartcraft.com/apps/vectorcraft) |
+| <img src="https://raw.githubusercontent.com/storytold/filmcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.filmcraft.png" alt="" width="32" height="32"> | **FilmCraft** | Video editing, color and sound | [GitHub](https://github.com/storytold/filmcraft) | [Website](https://getartcraft.com/apps/filmcraft) |
+| <img src="https://raw.githubusercontent.com/storytold/lightcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.lightcraft.png" alt="" width="32" height="32"> | **LightCraft** | Photo library and raw development | [GitHub](https://github.com/storytold/lightcraft) | [Website](https://getartcraft.com/apps/lightcraft) |
+| <img src="https://raw.githubusercontent.com/storytold/pdfcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.pdfcraft.png" alt="" width="32" height="32"> | **PdfCraft** | Reading, organizing and protecting PDFs | [GitHub](https://github.com/storytold/pdfcraft) | [Website](https://getartcraft.com/apps/pdfcraft) |
+| <img src="https://raw.githubusercontent.com/storytold/effectcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.effectcraft.png" alt="" width="32" height="32"> | **EffectCraft** | Motion graphics and visual effects | [GitHub](https://github.com/storytold/effectcraft) | [Website](https://getartcraft.com/apps/effectcraft) |
+| <img src="https://raw.githubusercontent.com/storytold/designcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.designcraft.png" alt="" width="32" height="32"> | **DesignCraft** | Page layout and publishing | [GitHub](https://github.com/storytold/designcraft) | [Website](https://getartcraft.com/apps/designcraft) |
+| <img src="https://raw.githubusercontent.com/storytold/figcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.figcraft.png" alt="" width="32" height="32"> | **FigCraft** | Interface design and prototyping | [GitHub](https://github.com/storytold/figcraft) | [Website](https://getartcraft.com/apps/figcraft) |
+| <img src="https://raw.githubusercontent.com/storytold/wordcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.wordcraft.png" alt="" width="32" height="32"> | **WordCraft** | Word processing and documents | [GitHub](https://github.com/storytold/wordcraft) | [Website](https://getartcraft.com/apps/wordcraft) |
+| <img src="https://raw.githubusercontent.com/storytold/soundcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.soundcraft.png" alt="" width="32" height="32"> | **SoundCraft** | Audio recording and editing | [GitHub](https://github.com/storytold/soundcraft) | [Website](https://getartcraft.com/apps/soundcraft) |
+| <img src="https://raw.githubusercontent.com/storytold/deckcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.deckcraft.png" alt="" width="32" height="32"> | **DeckCraft** | Presentations and slide decks | [GitHub](https://github.com/storytold/deckcraft) | [Website](https://getartcraft.com/apps/deckcraft) |
+| <img src="https://raw.githubusercontent.com/storytold/cadcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.cadcraft.png" alt="" width="32" height="32"> | **CADCraft** | Computer-aided design | [GitHub](https://github.com/storytold/cadcraft) | [Website](https://getartcraft.com/apps/cadcraft) |
+| <img src="https://raw.githubusercontent.com/steve12345585/SnipeGrid/main/assets/app-icon/hicolor/64x64/apps/com.snipebrowser.snipegrid.png" alt="" width="32" height="32"> | **SnipeGrid** | Spreadsheets and data | [GitHub](https://github.com/steve12345585/SnipeGrid) | [Website](https://getartcraft.com/apps/snipegrid) |
+| <img src="https://raw.githubusercontent.com/storytold/texturecraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.texturecraft.png" alt="" width="32" height="32"> | **TextureCraft** | 3D texture painting | [GitHub](https://github.com/storytold/texturecraft) | [Website](https://getartcraft.com/apps/texturecraft) |
+| <img src="https://raw.githubusercontent.com/storytold/craft-anything/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.craft-anything.png" alt="" width="32" height="32"> | **Craft Anything** | See how any software works, then build your own | [GitHub](https://github.com/storytold/craft-anything) | [Website](https://getartcraft.com/apps/craft-anything) |
+| <img src="https://raw.githubusercontent.com/tangency-labs/solidcraft/main/assets/icons/app/linux/exports/hicolor/64x64/apps/io.tangencylabs.solidcraft.png" alt="" width="32" height="32"> | **SolidCraft** | Parametric 3D CAD by Tangency Labs (community app) | [GitHub](https://github.com/tangency-labs/solidcraft) | |
+| <img src="https://raw.githubusercontent.com/storytold/anicraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.anicraft.png" alt="" width="32" height="32"> | **AniCraft** | 2D vector animation | [GitHub: AniCraft](https://github.com/storytold/anicraft) | [Website](https://getartcraft.com/apps/anicraft) |
+|  | **ArtCraft** | AI-assisted image and video creation | [GitHub: ArtCraft](https://github.com/storytold/artcraft) | [Website](https://getartcraft.com/) |
+| <img src="https://raw.githubusercontent.com/storytold/craft-launcher/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.artcraft-launcher.png" alt="" width="32" height="32"> | **ArtCraft Launcher** | Discover and install Craft apps | [GitHub: ArtCraft Launcher](https://github.com/storytold/craft-launcher) | [Releases](https://github.com/storytold/craft-launcher/releases) |
+| <img src="https://raw.githubusercontent.com/storytold/fontcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.fontcraft.png" alt="" width="32" height="32"> | **FontCraft** | Browse, compare and manage fonts | [GitHub: FontCraft](https://github.com/storytold/fontcraft) |  |
+| <img src="https://raw.githubusercontent.com/storytold/loopcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.loopcraft.png" alt="" width="32" height="32"> | **LoopCraft** | Beats, patterns and songs | [GitHub: LoopCraft](https://github.com/storytold/loopcraft) |  |
+| <img src="https://raw.githubusercontent.com/storytold/materialcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.materialcraft.png" alt="" width="32" height="32"> | **MaterialCraft** | Procedural materials | [GitHub: MaterialCraft](https://github.com/storytold/materialcraft) | [Website](https://getartcraft.com/apps/materialcraft) |
+| <img src="https://raw.githubusercontent.com/storytold/stencilcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.stencilcraft.png" alt="" width="32" height="32"> | **StencilCraft** | Stencil design and cutting preparation | [GitHub: StencilCraft](https://github.com/storytold/stencilcraft) |  |
 
-And [**Snipe**](https://snipebrowser.com/) itself, our AI image and video studio for artists who want real control.
+And [**ArtCraft**](https://getartcraft.com/) itself, our AI image and video studio for artists who want real control.
 
 <br>
 
 <p align="center">
-  <a href="https://discord.gg/vs3eh5YhX"><img alt="Join the Snipe community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://discord.gg/artcraft"><img alt="Join the ArtCraft community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <h3 align="center">Come make things with us</h3>
@@ -363,16 +370,16 @@ And [**Snipe**](https://snipebrowser.com/) itself, our AI image and video studio
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/vs3eh5YhX"><b>discord.gg/vs3eh5YhX</b></a> ·
-  <a href="https://snipebrowser.com/">snipebrowser.com</a> ·
-  <a href="https://snipebrowser.com">The Snipe Apps</a> ·
-  <a href="https://snipebrowser.com">SnipeGrid</a>
+  <a href="https://discord.gg/artcraft"><b>discord.gg/artcraft</b></a> ·
+  <a href="https://getartcraft.com/">getartcraft.com</a> ·
+  <a href="https://getartcraft.com/apps">The Crafting Apps</a> ·
+  <a href="https://getartcraft.com/apps/snipegrid">SnipeGrid</a>
 </p>
 
 ## License and credits
 
 SnipeGrid is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
-Copyright (c) 2026 Snipe Team and the SnipeGrid contributors. Required notices are in [NOTICE](NOTICE).
+Copyright (c) 2026 ArtCraft Team and the SnipeGrid contributors. Required notices are in [NOTICE](NOTICE).
 
 Bundled fonts, icons, images and other assets keep their own open licenses; each one is listed
 with its author, source and license in [ATTRIBUTION.md](ATTRIBUTION.md).
@@ -381,14 +388,14 @@ All UI icons are drawn in code and are original; the sample workbooks and every 
 this README were made with SnipeGrid itself. SnipeGrid bundles no fonts: it uses the fonts
 installed on your system.
 
-The Snipe name, wordmark and logos in [`docs/brand/`](docs/brand/) are trademarks of the
-Snipe Team and are not covered by this license. They may be used only unmodified, and only as
+The ArtCraft name, wordmark and logos in [`docs/brand/`](docs/brand/) are trademarks of the
+ArtCraft Team and are not covered by this license. They may be used only unmodified, and only as
 part of this repository and SnipeGrid, under [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
 Forks and modified versions must remove them.
 
 <br>
 
 <p align="center">
-  <a href="https://snipebrowser.com/"><img alt="Snipe" src="docs/brand/snipe-mark.png" width="28"></a><br>
-  <sub>Made by the <a href="https://snipebrowser.com/">Snipe</a> team and community.</sub>
+  <a href="https://getartcraft.com/"><img alt="ArtCraft" src="docs/brand/artcraft-mark.svg" width="28"></a><br>
+  <sub>Made by the <a href="https://getartcraft.com/">ArtCraft</a> team and community.</sub>
 </p>

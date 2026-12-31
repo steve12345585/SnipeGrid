@@ -10,10 +10,11 @@ use crate::{EngineError, Result};
 mod sylk;
 
 /// The function library's answers to what the XLSX and XLS readers and the XLSX writer need to know about functions
-/// (which names are built in, which parameters take a single value).
+/// (which names are built in, which parameters take a single value), and the text of PivotTable source headers.
 pub const XLSX_FUNCTIONS: snipegrid_xlsx::FunctionInfo = snipegrid_xlsx::FunctionInfo {
     is_builtin: |name| snipegrid_functions::lookup(name).is_some(),
     is_scalar_arg: |name, i| snipegrid_functions::lookup(name).is_none_or(|s| s.is_scalar_arg(i)),
+    cell_text: crate::pivot::header_text,
 };
 
 /// File formats SnipeGrid reads or writes.
@@ -482,8 +483,21 @@ fn read_html_table(name: &str, kind: Option<FileKind>, bytes: &[u8], csv_as_text
     if !["<!doctype html", "<html", "<table", "<head", "<body", "<meta"].iter().any(|t| head.starts_with(t)) {
         return None;
     }
-    // Decoded as a CSV is (BOM, UTF-8, else Windows-1252/1256), so a legacy page keeps its letters.
-    let text = snipegrid_xlsx::decode_text(bytes);
+    // A BOM wins over a declaration. Keep the existing plain-text fallback for unlabelled
+    // pages and unknown charsets.
+    let encoding = if encoding_rs::Encoding::for_bom(bytes).is_none() {
+        craft_html::declared_charset(bytes).and_then(|label| encoding_rs::Encoding::for_label_no_replacement(label.as_bytes()))
+    } else {
+        None
+    };
+    // A stale declaration must not replace recoverable text with U+FFFD.
+    let text = encoding
+        .and_then(|encoding| {
+            // The HTML prescan treats a UTF-16 declaration without a BOM as UTF-8.
+            let encoding = if encoding == encoding_rs::UTF_16LE || encoding == encoding_rs::UTF_16BE { encoding_rs::UTF_8 } else { encoding };
+            encoding.decode_without_bom_handling_and_without_replacement(bytes)
+        })
+        .map_or_else(|| snipegrid_xlsx::decode_text(bytes), std::borrow::Cow::into_owned);
     let rows = crate::clip_html::table_cells(&text, snipegrid_core::MAX_ROWS as usize, snipegrid_core::MAX_COLS as usize);
     if rows.iter().all(Vec::is_empty) {
         return None;
@@ -664,8 +678,8 @@ pub fn csv_values_bytes(wb: &Workbook) -> Result<Vec<u8>> {
     snipegrid_xlsx::write_csv(sh, wb.csv_delimiter.unwrap_or(b','), |c| match sh.value(c) {
         snipegrid_core::Value::Number(n) if n.is_finite() => {
             let shape = crate::display::parsed(wb.styles.get(sh.style_id(c)).num_fmt.as_str()).date_shape(n);
-            match shape.zip(snipegrid_core::date::datetime_from_serial(wb.date_system, n)) {
-                Some(((date, time), d)) => iso(&d, date, time),
+            match shape.zip(snipegrid_core::date::datetime_from_serial(wb.date_system, n)).and_then(|((date, time), d)| iso(&d, date, time)) {
+                Some(s) => s,
                 None => n.to_string(),
             }
         }
@@ -676,7 +690,13 @@ pub fn csv_values_bytes(wb: &Workbook) -> Result<Vec<u8>> {
 }
 
 /// `date` and `time` say which parts the cell's format shows; a format with neither is not a date.
-fn iso(d: &snipegrid_core::date::DateTime, date: bool, time: bool) -> String {
+/// Returns `None` when a calendar date is needed but is not a valid Gregorian date (such as
+/// Excel's fictitious 1900-02-29 at serial 60 or 1900-01-00 at serial 0), so the caller falls
+/// back to the raw serial number.
+fn iso(d: &snipegrid_core::date::DateTime, date: bool, time: bool) -> Option<String> {
+    if (date || !time) && !snipegrid_core::date::is_valid_gregorian_date(d.year, d.month, d.day) {
+        return None;
+    }
     let day = format!("{:04}-{:02}-{:02}", d.year, d.month, d.day);
     let mut clock = format!("{:02}:{:02}:{:02}", d.hour, d.minute, d.second);
     if d.milli != 0 {
