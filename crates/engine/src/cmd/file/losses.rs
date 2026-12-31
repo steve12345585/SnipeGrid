@@ -70,9 +70,7 @@ impl SaveLosses {
                     .push(format!("The native workbook format cannot keep these chart sheets: {list}. Keep the original .xlsx file to retain them."));
             }
         }
-        vec![format!(
-            "An .xlsx file can't keep that a sheet is left out of whole-workbook printing. Once the file is opened again, these sheets print with the others: {list}. A SnipeGrid workbook (.json) keeps it."
-        )]
+        messages
     }
 }
 
@@ -107,7 +105,31 @@ pub fn xlsx_save_losses(s: &Session) -> SaveLosses {
 }
 
 fn xlsx_losses(wb: &snipegrid_model::Workbook) -> SaveLosses {
-    SaveLosses { excluded: wb.sheets.iter().filter(|sh| sh.print.excluded).map(|sh| (sh.uid.get(), sh.name.clone())).collect() }
+    let excluded: Vec<_> = wb.sheets.iter().filter(|sh| sh.print.excluded).map(|sh| (sh.uid.get(), sh.name.clone())).collect();
+    let native_alternative = !excluded.is_empty() && native_losses(wb).omitted_charts.is_empty();
+    SaveLosses { excluded, native_alternative, ..SaveLosses::default() }
+}
+
+/// What a native JSON save loses that an .xlsx save keeps. A chart sheet whose data sheet is gone
+/// is left out of both.
+fn native_losses(wb: &snipegrid_model::Workbook) -> SaveLosses {
+    let named = |sheet: &snipegrid_model::PreservedSheet| (u64::from(sheet.sheet_id), sheet.name.clone());
+    let mut losses =
+        SaveLosses { omitted_charts: snipegrid_xlsx::native_chart_sheet_omissions(wb).into_iter().map(named).collect(), ..SaveLosses::default() };
+    let native = snipegrid_xlsx::native_workbook(wb);
+    if let Some(p) = native.as_ref().unwrap_or(wb).preserved.as_ref() {
+        losses.omitted_charts.extend(p.native_chart_sheet_omissions().into_iter().map(named));
+        losses.unsupported_external_charts = p.native_chart_sheet_unsupported_external_relationships().into_iter().map(named).collect();
+    }
+    losses
+}
+
+fn format_losses(wb: &snipegrid_model::Workbook, kind: Option<FileKind>) -> SaveLosses {
+    match kind {
+        Some(FileKind::Xlsx) => xlsx_losses(wb),
+        Some(FileKind::Json) => native_losses(wb),
+        _ => SaveLosses::default(),
+    }
 }
 
 /// Runs a save and adds what it lost to the result as `warnings`. A save with no loss, and one

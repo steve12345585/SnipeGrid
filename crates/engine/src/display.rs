@@ -1,11 +1,8 @@
 //! How cells look as text: number formats applied, for the grid, clipboard, CSV and agents.
 
-use std::collections::HashMap;
-use std::sync::Mutex;
-
-use snipegrid_core::{CellRef, RangeRef, Value};
+use snipegrid_core::{CellRef, RangeRef, Region, Value};
 use snipegrid_model::{Sheet, Workbook};
-use snipegrid_numfmt::{Formatted, NumberFormat, format_value, format_value_full};
+use snipegrid_numfmt::{Formatted, NumberFormat, format_value_full, format_value_in};
 
 /// Parsed number formats are cached by code, per thread (numfmt's cache).
 pub(crate) fn parsed(code: &str) -> NumberFormat {
@@ -81,12 +78,25 @@ pub fn edit_text(wb: &Workbook, sheet: &Sheet, c: CellRef) -> String {
     if cell.formula.is_some() || cell.py.is_some() || code == "@" {
         return raw;
     }
-    let reads_back = |s: &str| matches!(snipegrid_core::parse::parse_input(s, wb.date_system).value, Value::Number(m) if (m - n).abs() < 1e-9);
+    let number = || if wb.region.decimal == '.' { raw.clone() } else { raw.replace('.', &wb.region.decimal.to_string()) };
+    if !parsed(code).is_date() {
+        return number();
+    }
+    // Read the candidate back as the editor commits it, in the region's conventions first, so a
+    // date shown as `1.000` isn't taken back as a grouped 1000.
+    let reads_back = |s: &str| {
+        let entry = match snipegrid_core::parse::canonical_typed_input(s, wb.date_system, wb.region) {
+            Some(c) if c.starts_with('\'') => return false,
+            Some(c) => c,
+            None => s.to_string(),
+        };
+        matches!(snipegrid_core::parse::parse_input(&entry, wb.date_system).value, Value::Number(m) if (m - n).abs() < 1e-9)
+    };
     let shown = format(&cell.value, code, wb).text;
     if reads_back(&shown) {
         return shown;
     }
-    let Some(dt) = snipegrid_core::date::datetime_from_serial(wb.date_system, *n) else { return raw };
+    let Some(dt) = snipegrid_core::date::datetime_from_serial(wb.date_system, *n) else { return number() };
     let time = format!("{:02}:{:02}:{:02}", dt.hour, dt.minute, dt.second);
     let date = format!("{:04}-{:02}-{:02}", dt.year, dt.month, dt.day);
     let iso = if *n < 1.0 {

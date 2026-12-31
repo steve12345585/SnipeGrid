@@ -1,3 +1,5 @@
+use std::collections::BTreeSet;
+
 use snipegrid_model::{Sparkline, SparklineKind};
 use serde_json::json;
 

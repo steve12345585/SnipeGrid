@@ -1,4 +1,7 @@
-use super::{Area, BinOp, Ev, Expr, Reference, SheetSel, Value, Workbook};
+use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
+
+use super::{Area, BinOp, Ev, Expr, Reference, SheetSel, UnOp, Value, Workbook, may_be_cut};
 use snipegrid_core::{CellRef, MAX_COLS, MAX_ROWS, RangeRef};
 
 /// SUMIF and AVERAGEIF with a sum range: Excel sizes the sum range like the criteria range.
@@ -1249,21 +1252,6 @@ impl Walk<'_, '_> {
                 Expr::Call(n, args) => self.visit_call(sheet, Site { depth, in_range }, n, args, ranges.last_mut().unwrap_or(&mut out), &mut state),
                 Expr::Number(_) | Expr::Text(_) | Expr::Bool(_) | Expr::Error(_) | Expr::Missing => {}
             }
-            Expr::Name(_) | Expr::Struct(_) => self.dynamic = true,
-            Expr::Call(n, _) if snipegrid_functions::lookup(n).is_none() && !is_special(n) => self.dynamic = true,
-            // A range ending in a function's result (`A1:INDEX(B1:B9,n)`), or a chain of plain
-            // references the parser can't fold into one (`A1:B2:C3`), covers the cells between the
-            // references inside it, not only those references. Both operands are visited once,
-            // collecting their bounding boxes on the way, which `Close` then records.
-            Expr::Binary(BinOp::Range, a, b) => {
-                let inner = self.boxes.len();
-                self.boxes.push(Vec::new());
-                pending.push(PrecedentStep::Close { inner, outer: boxes });
-                pending.push(PrecedentStep::Visit(b, Some(inner)));
-                pending.push(PrecedentStep::Visit(a, Some(inner)));
-                return;
-            }
-            _ => {}
         }
         (out, state.dynamic)
     }

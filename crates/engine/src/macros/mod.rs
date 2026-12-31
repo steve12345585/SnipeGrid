@@ -273,7 +273,7 @@ pub fn load(wb: &mut Workbook) -> Vec<String> {
     let mut found = Vec::new();
     let mut item = Workbook::new();
     for ((_, key), names) in stored.into_iter().take(snipegrid_model::MAX_MACROS) {
-        item.names = names;
+        *item.names_mut() = names;
         let v = stash::get_json(&item, &key);
         if let Some(v) = v.as_ref().filter(|v| is_newer(v)) {
             keep_unread(&mut unread, v.clone(), &mut bad);

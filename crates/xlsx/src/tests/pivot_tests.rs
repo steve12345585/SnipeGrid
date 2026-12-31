@@ -1003,7 +1003,7 @@ fn trend_values(bytes: &[u8]) -> Vec<PivotValue> {
     back.sheet(1).unwrap().pivots.iter().find(|p| p.name == "Trend").unwrap().values.clone()
 }
 
-const GC_DISTINCT: &str = "<ext uri=\"{80B1AD42-0C9F-45FF-B109-D57FB0F4F0B4}\" xmlns:gc=\"https://github.com/steve12345585/SnipeGrid/ns/pivot/2026\"><gc:summary func=\"distinctCount\"/></ext>";
+const GC_DISTINCT: &str = "<ext uri=\"{80B1AD42-0C9F-45FF-B109-D57FB0F4F0B4}\" xmlns:gc=\"https://github.com/storytold/snipegrid/ns/pivot/2026\"><gc:summary func=\"distinctCount\"/></ext>";
 
 #[test]
 fn distinct_count_round_trips_through_a_snipegrid_extension() {

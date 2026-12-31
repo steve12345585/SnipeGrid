@@ -1063,7 +1063,7 @@ impl Workbook {
                 }
             }
         }
-        for n in self.names.iter_mut() {
+        for n in self.names_mut().iter_mut() {
             if let Ok(e) = snipegrid_formula::parse_name(&n.formula) {
                 let ne = spell_calls(e.clone(), &lambdas);
                 if ne != e {

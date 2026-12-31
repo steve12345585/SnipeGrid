@@ -11,7 +11,7 @@
 
 use snipegrid_core::{CellRef, RangeRef};
 use snipegrid_formula::Expr;
-use snipegrid_model::{Hyperlink, Workbook};
+use snipegrid_model::{Color, Hyperlink, StyleId, Underline, Workbook};
 use serde_json::{Value as Json, json};
 
 use crate::{EngineError, Result, Session, UiRequest};

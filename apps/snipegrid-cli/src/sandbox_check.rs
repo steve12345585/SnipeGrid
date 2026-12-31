@@ -13,19 +13,12 @@
 use std::ffi::OsString;
 use std::path::PathBuf;
 
+use crate::args::SandboxCheckArgs;
+use crate::error::CliError;
+use crate::{Io, errln, outln};
 use snipegrid_sandbox::{Canary, Policy, REFUSED_EXIT_CODE, REPORT_FLAG, Support};
 
-pub fn main(args: &[String]) -> ExitCode {
-    match run(args) {
-        Ok(code) => code,
-        Err(e) => {
-            eprintln!("snipegrid-cli: sandbox-check: {e}");
-            ExitCode::FAILURE
-        }
-    }
-}
-
-fn run(args: &[String]) -> Result<ExitCode, String> {
+pub(crate) fn run(a: &SandboxCheckArgs, io: &mut Io) -> Result<i32, CliError> {
     let mut policy = Policy::new().with_system_libraries();
     for path in &a.read {
         policy = policy.read(path);
@@ -55,7 +48,7 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
         Ok(())
     };
     match snipegrid_sandbox::support() {
-        Support::Available(how) => say(format!("sandbox: available ({how})")),
+        Support::Available(how) => say(io, format!("sandbox: available ({how})"))?,
         Support::Unsupported(why) => {
             say(io, format!("sandbox: unsupported ({why})"))?;
             return Ok(2);
@@ -72,8 +65,8 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
         }
     };
     let policy = policy.exec(program.clone());
-    let mut cmd = snipegrid_sandbox::launch_command(&policy, &canary, &program, &program_args).map_err(|e| e.to_string())?;
-    let status = cmd.status().map_err(|e| format!("couldn't start the launcher: {e}"))?;
+    let mut cmd = snipegrid_sandbox::launch_command(&policy, &canary, &program, &program_args).map_err(|e| CliError::Sandbox(e.to_string()))?;
+    let status = cmd.status().map_err(|e| CliError::Sandbox(format!("couldn't start the launcher: {e}")))?;
     drop(canary);
     match status.code() {
         Some(0) => {
@@ -86,10 +79,13 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
         Some(REFUSED_EXIT_CODE) => {
             // The launcher's refusal and a program's own exit share the code; the launcher's reason,
             // when it refused, is the `snipegrid-sandbox: refused:` line above.
-            say(format!(
-                "result: exit code {REFUSED_EXIT_CODE}: the launcher refused to run the program (its reason is above), or the program itself exited with {REFUSED_EXIT_CODE}"
-            ));
-            Ok(ExitCode::FAILURE)
+            say(
+                io,
+                format!(
+                    "result: exit code {REFUSED_EXIT_CODE}: the launcher refused to run the program (its reason is above), or the program itself exited with {REFUSED_EXIT_CODE}"
+                ),
+            )?;
+            Ok(1)
         }
         other => {
             say(

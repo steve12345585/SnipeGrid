@@ -4,6 +4,7 @@
 use egui::{accesskit::Role, vec2};
 use egui_kittest::kittest::Queryable as _;
 use snipegrid_engine::Session;
+use snipegrid_ui_egui::i18n::Language;
 use snipegrid_ui_egui::icons::Icon;
 use snipegrid_ui_egui::ribbon::{RibbonOverflow, TABS};
 use snipegrid_ui_egui::{SheetApp, widgets};

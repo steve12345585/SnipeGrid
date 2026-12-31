@@ -21,7 +21,7 @@ use std::sync::Arc;
 
 use snipegrid_core::CellRef;
 use snipegrid_formula::{BinOp, Expr, RefKind, SheetSel, StructItem, UnOp};
-use snipegrid_model::{Formula, Workbook};
+use snipegrid_model::{DefinedName, Formula, Workbook};
 
 use crate::FunctionInfo;
 

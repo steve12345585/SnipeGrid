@@ -426,12 +426,7 @@ pub(super) fn thread_ids(sheet: &Sheet, si: usize) -> ThreadIds {
     ids
 }
 
-pub(super) fn comments_xml(sheet: &Sheet, ids: &BTreeMap<CellRef, Vec<String>>) -> String {
-    // A threaded comment's legacy note is authored by `tc={thread id}`.
-    let author_of = |cell: &CellRef, c: &snipegrid_model::Comment| match ids.get(cell).and_then(|v| v.first()) {
-        Some(id) => format!("tc={id}"),
-        None => c.author.clone(),
-    };
+pub(super) fn comments_xml(sheet: &Sheet, ids: &ThreadIds) -> String {
     let mut authors: Vec<String> = vec![];
     let mut author_ids = HashMap::new();
     let mut list = String::new();

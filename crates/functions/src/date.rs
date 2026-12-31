@@ -1,7 +1,7 @@
 //! Date and time functions.
 
 use snipegrid_core::date::{DateTime, datetime_from_serial, days_in_month, is_leap, serial_from_ymd, serial_in_system};
-use snipegrid_core::parse::parse_input;
+use snipegrid_core::parse::parse_input_in;
 use snipegrid_core::{CellError, DateSystem, Value};
 
 use crate::util::{R, S, arg, as_array, has, num, num_val, opt_bool, opt_num, scalar, text, to_int};

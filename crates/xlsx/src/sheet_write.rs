@@ -181,9 +181,7 @@ pub fn write_sheet(wb: &Workbook, si: usize, selected: bool, out: &mut Out) -> (
         px_to_col_width(px)
     });
     part.features.format = Some(CraftSheetFormat {
-        default_col_width: sheet.xlsx_default_col_width.filter(|&width| col_width_to_px(width) == sheet.default_col_width).or_else(|| {
-            ((sheet.default_col_width - snipegrid_model::DEFAULT_COL_WIDTH).abs() > 0.01).then(|| px_to_col_width(sheet.default_col_width))
-        }),
+        default_col_width: sheet.xlsx_default_col_width.filter(|&width| col_width_to_px(width) == sheet.default_col_width).or(default_col_w),
         default_row_height: Some(px_to_pt(sheet.default_row_height)),
         custom_height: ((sheet.default_row_height - snipegrid_model::DEFAULT_ROW_HEIGHT).abs() > 0.01).then_some(true),
         outline_level_row: (max_row_outline > 0).then_some(u32::from(max_row_outline)),
@@ -460,23 +458,7 @@ fn write_sheet_extensions(s: &mut String, sheet: &Sheet, x14_cf: &str) {
     }
     if !sheet.sparklines.is_empty() {
         let _ = write!(s, "<ext uri=\"{{05C60535-1F16-4fd2-B633-F4F36F0B64E0}}\" xmlns:x14=\"{X14_NS}\"><x14:sparklineGroups xmlns:xm=\"{XM_NS}\">");
-        for sp in &sheet.sparklines {
-            let ty = match sp.kind {
-                SparklineKind::Line => "",
-                SparklineKind::Column => " type=\"column\"",
-                SparklineKind::WinLoss => " type=\"stacked\"",
-            };
-            let src =
-                if sp.source.contains('!') { sp.source.clone() } else { format!("{}!{}", snipegrid_formula::quote_sheet(&sheet.name), sp.source) };
-            let color = if sp.color == Color::Auto { "rgb=\"FF376092\"".to_string() } else { color_attrs(&sp.color) };
-            let _ = write!(
-                s,
-                "<x14:sparklineGroup displayEmptyCellsAs=\"gap\"{ty}{}><x14:colorSeries {color}/><x14:sparklines><x14:sparkline><xm:f>{}</xm:f><xm:sqref>{}</xm:sqref></x14:sparkline></x14:sparklines></x14:sparklineGroup>",
-                if sp.markers { " markers=\"1\"" } else { "" },
-                esc(&src),
-                sp.cell.a1()
-            );
-        }
+        write_sparkline_groups(s, sheet);
         s.push_str("</x14:sparklineGroups></ext>");
     }
     if has_exts {

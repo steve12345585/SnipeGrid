@@ -9,6 +9,7 @@ pub(crate) fn canonical(
     wb: &Workbook,
     sheet: usize,
     cell: snipegrid_engine::core::CellRef,
+    numbers: Option<&snipegrid_engine::core::Region>,
 ) -> Result<String, ParseError> {
     // The editor hid the `_xludf.` prefixes of this cell's formula; confirming it unchanged keeps
     // the user-defined calls instead of binding them to the built-ins of the same name.
@@ -41,8 +42,8 @@ pub(crate) fn canonical(
     // or `-` entry is a formula when it reads as one and text when it doesn't, and a signed number
     // in this locale (`-1,5`) is a number. The apostrophe keeps the engine from reading such text
     // again in English syntax.
-    if !body.starts_with('=') && !is_number && snipegrid_engine::core::parse::starts_formula(body) {
-        return Ok(canonical(&format!("={body}"), locale, wb, sheet, cell).unwrap_or_else(|_| format!("'{body}")));
+    if !body.starts_with('=') && !locale_number && snipegrid_engine::core::parse::starts_formula(body) {
+        return Ok(canonical(&format!("={body}"), locale, wb, sheet, cell, numbers).unwrap_or_else(|_| format!("'{body}")));
     }
     if body.starts_with('=') {
         let known = |name: &str| wb.name(name, sheet).is_some() || wb.table(name).is_some();

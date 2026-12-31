@@ -21,7 +21,7 @@ pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
     developer: "Snipe Group Limited",
     bundle_id_override: Some("com.snipebrowser.snipegrid"),
 
-    ..craft_update::suite::SNIPEGRID
+    ..craft_update::suite::GRIDCRAFT
 };
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -370,6 +370,11 @@ pub struct SheetApp {
     pub selected_object: Option<snipegrid_engine::model::ObjRef>,
     /// Rendered charts kept between frames ([`chartcache`]).
     pub(crate) chart_cache: std::sync::Mutex<chartcache::ChartCache>,
+    /// Laid-out sparklines kept between frames ([`sparkcache`]).
+    pub(crate) spark_cache: std::sync::Mutex<sparkcache::SparkCache>,
+    /// Whether the active workbook has a volatile defined name, shared by charts and sparklines
+    /// ([`namevolatile`]).
+    pub(crate) name_volatility: std::sync::Mutex<namevolatile::NameVolatility>,
     /// The system clipboard's text when SnipeGrid last copied without publishing to it (a
     /// control-channel or MCP `edit.copy`/`edit.cut`). While the system clipboard still holds this
     /// text, SnipeGrid's copy is the newer one and Paste uses it.

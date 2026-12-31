@@ -8,6 +8,7 @@ use egui::{Color32, Key, Sense, Stroke, StrokeKind, vec2};
 
 use crate::icons::{self, Icon};
 use snipegrid_engine::core::{CellRef, RangeRef};
+use snipegrid_engine::model::Orientation;
 use serde_json::{Map, Value as Json, json};
 
 use crate::SheetApp;

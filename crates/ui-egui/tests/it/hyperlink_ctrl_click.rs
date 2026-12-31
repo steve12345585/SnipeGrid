@@ -1,6 +1,6 @@
 //! Ctrl+click on a hyperlink cell follows the link (#1198), like a plain click does.
 
-use egui::{Event, Modifiers, PointerButton, Pos2};
+use egui::{Event, Modifiers, PointerButton, Pos2, Rect, Shape};
 use snipegrid_engine::Session;
 use snipegrid_engine::core::CellRef;
 use snipegrid_ui_egui::{SheetApp, grid::Geo};

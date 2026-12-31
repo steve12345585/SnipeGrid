@@ -12,7 +12,7 @@
 use std::sync::{Arc, OnceLock};
 
 use craft_host::target::ShellInfo;
-use craft_host::{AppInfo, Host};
+use craft_host::{AppIconSource, AppInfo, Host};
 use craft_keymap::Overrides;
 #[cfg(target_arch = "wasm32")]
 use craft_ui::fonts::FontFetcher;
@@ -36,13 +36,14 @@ use crate::SheetApp;
 pub use craft_ui::shell::embed::before_ui;
 
 /// The id every OS window of the app carries, as the main window's builder sets it.
-const APP_ID: &str = "com.snipebrowser.snipegrid";
+const APP_ID: &str = "ai.storyteller.snipegrid";
 
 /// The scripts of the interface languages, for the font stack.
 static SCRIPTS: I18nScripts = I18nScripts;
 
-/// The runtime's first font stack: egui's bundled faces and no installed system fonts. SnipeGrid's own definitions
-/// ([`SheetApp::setup_context_for_language`]) replace it before anything is drawn.
+/// The runtime's first font stack: egui's bundled faces and no installed system fonts. On native,
+/// SnipeGrid's own definitions ([`SheetApp::setup_context_for_language`]) replace it before
+/// anything is drawn.
 fn ui_fonts() -> UiFonts<'static> {
     UiFonts::new(&SCRIPTS).system_fonts(SystemFonts::Off)
 }
@@ -169,7 +170,7 @@ pub fn install_headless(ctx: &egui::Context) {
 pub(crate) fn host() -> Arc<Host> {
     Arc::new(
         Host::builder(AppInfo { id: "snipegrid", name: "SnipeGrid", version: env!("CARGO_PKG_VERSION") })
-            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.snipebrowser.snipegrid.png"))
+            .app_icon(AppIconSource::new(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.snipebrowser.snipegrid.png")))
             .build(),
     )
 }
@@ -306,7 +307,7 @@ mod tests {
 
     #[test]
     fn startup_release_notes_open_through_the_host() {
-        const RELEASE_URL: &str = "https://github.com/steve12345585/SnipeGrid/releases/tag/v0.20.0";
+        const RELEASE_URL: &str = "https://github.com/storytold/snipegrid/releases/tag/v0.20.0";
 
         let opened = Rc::new(RefCell::new(Vec::new()));
         let sink = Rc::clone(&opened);

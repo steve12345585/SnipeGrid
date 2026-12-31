@@ -28,6 +28,9 @@ pub struct EditState {
     pub sheet_order: u64,
     /// Syntax of this edit, captured when it starts (prevents a language switch reinterpreting it).
     pub locale: snipegrid_engine::formula::FormulaLocale,
+    /// Number marks of this edit, captured when it starts, so a region change while it is open
+    /// (from automation or a script) doesn't reinterpret what was typed. `None`: canonical entry.
+    pub numbers: Option<&'static snipegrid_engine::core::Region>,
     pub cell: CellRef,
     pub text: String,
     /// Started by typing (Enter mode: arrows commit) rather than F2 (Edit mode: arrows move the caret).

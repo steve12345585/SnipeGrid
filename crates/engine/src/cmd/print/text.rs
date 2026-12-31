@@ -337,18 +337,7 @@ pub(super) fn draw_text(pg: &mut Page, b: &Block, placement: TextPlacement<'_>) 
     let rot = st.align.rotation;
     let upright_number = upright_number_extent(&st.align, is_num, sh.show_formulas, upright_avail);
     let fit_width = upright_number.unwrap_or(avail);
-    let mut text = if sh.show_formulas {
-        crate::display::cell_text(wb, sh, c)
-    } else if code == "General"
-        && let Value::Number(n) = v
-    {
-        let digit = snipegrid_pdf::text_width(font, size, "0").max(0.1);
-        let max_chars = (fit_width / digit).floor().max(1.0) as usize;
-        snipegrid_numfmt::format_general_fit(n, max_chars.min(11)).unwrap_or_else(|| "#".repeat(max_chars.min(255)))
-    } else {
-        // The look's code, which a conditional format can override (#1163), formatted once above.
-        with_fill_space(formatted.text, formatted.fill)
-    };
+    let mut text = text_for_print(b, &placement, &v, formatted, font, size, fit_width);
     if !wrap {
         text = text.replace(['\n', '\r'], " ");
     }

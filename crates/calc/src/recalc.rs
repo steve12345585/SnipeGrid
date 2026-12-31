@@ -14,7 +14,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use snipegrid_core::{Array, CellError, CellRef, RangeRef, Value};
 use snipegrid_formula::Expr;
-use snipegrid_model::{CalcMode, Workbook};
+use snipegrid_model::{CalcMode, Formula, Workbook};
 
 use crate::eval::{Area, Evaluator, Host, NameCache, precedents_with, stack_position};
 use crate::spill_index::{SpillIndex, indexing_pays};
@@ -659,7 +659,7 @@ impl Calc {
         let dirty = self.dirty_closure(wb, &seeds, &areas);
         let t1 = prof_now();
         let n = dirty.len();
-        self.run(wb, dirty, false);
+        self.run_and_resolve(wb, dirty, false, None);
         if std::env::var_os("SNIPEGRID_PROFILE").is_some() {
             eprintln!("recalc: {} seeds, closure {} cells {:.1} ms, run {:.1} ms", seeds.len(), n, t1 - t0, prof_now() - t1);
         }

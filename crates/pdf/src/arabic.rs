@@ -1139,9 +1139,11 @@ mod tests {
 
     #[test]
     fn no_bundled_or_installed_face_is_not_an_error() {
-        for bold in [false, true] {
-            assert!(matches!(super::find_face(&[], &[], bold), Ok(None)));
-            assert!(matches!(super::find_face(&[], &[std::env::temp_dir().join("snipegrid-no-fonts-here")], bold), Ok(None)));
+        for script in super::Script::ALL {
+            for bold in [false, true] {
+                assert!(matches!(super::find_face(script, &[], &[], bold), Ok(None)));
+                assert!(matches!(super::find_face(script, &[], &[std::env::temp_dir().join("snipegrid-no-fonts-here")], bold), Ok(None)));
+            }
         }
     }
 

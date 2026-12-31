@@ -23,7 +23,7 @@ pub fn deserialize<'de, D: Deserializer<'de>, V: Deserialize<'de>>(d: D) -> Resu
 
 #[cfg(test)]
 mod tests {
-    use crate::{Comment, Hyperlink, Sheet};
+    use crate::{Comment, CommentThread, Hyperlink, Sheet};
     use snipegrid_core::CellRef;
 
     #[test]

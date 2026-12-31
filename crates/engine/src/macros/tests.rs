@@ -390,11 +390,11 @@ fn scripts_and_vba_stay_as_they_are() {
 #[test]
 fn damaged_or_oversized_macros_are_dropped_with_a_warning() {
     let mut wb = Workbook::new();
-    wb.names.push(hidden("_gc_macro_0_0", &json!({"name": "Good"}).to_string()));
-    wb.names.push(hidden("_gc_macro_1_0", "{not json"));
-    wb.names.push(hidden("_gc_macro_2_0", &json!({"name": "Huge", "steps": vec![json!({"command": "x"}); MAX_MACRO_STEPS + 1]}).to_string()));
-    wb.names.push(hidden("_gc_macro_3_0", &json!({"name": "good"}).to_string()));
-    wb.names.push(hidden("_gc_macro_10_0", &json!({"name": "Tenth"}).to_string()));
+    wb.names_mut().push(hidden("_gc_macro_0_0", &json!({"name": "Good"}).to_string()));
+    wb.names_mut().push(hidden("_gc_macro_1_0", "{not json"));
+    wb.names_mut().push(hidden("_gc_macro_2_0", &json!({"name": "Huge", "steps": vec![json!({"command": "x"}); MAX_MACRO_STEPS + 1]}).to_string()));
+    wb.names_mut().push(hidden("_gc_macro_3_0", &json!({"name": "good"}).to_string()));
+    wb.names_mut().push(hidden("_gc_macro_10_0", &json!({"name": "Tenth"}).to_string()));
     let bytes = snipegrid_xlsx::write_xlsx(&wb).unwrap();
     let (back, warnings) = crate::io::open_bytes("hostile.xlsx", &bytes).unwrap();
     let names: Vec<&str> = back.macros.iter().map(|m| m.name.as_str()).collect();

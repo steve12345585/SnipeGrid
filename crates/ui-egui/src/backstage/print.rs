@@ -197,7 +197,6 @@ fn paint_page(p: &egui::Painter, rect: Rect, paper_w: f32, page: &Json, wb: &sni
                 break;
             }
             let cell = snipegrid_engine::core::CellRef::new(row, col);
-            let text = snipegrid_engine::display::cell_text(wb, sh, cell);
             let value = sh.value(cell);
             let text = snipegrid_engine::cmd::print::cell_print_text_override(wb, sh, cell, &value)
                 .unwrap_or_else(|| snipegrid_engine::display::cell_text(wb, sh, cell));

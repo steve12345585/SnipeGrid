@@ -194,7 +194,7 @@ impl SheetApp {
         {
             Some(Ok(text)) => text,
             Some(Err(error)) => {
-                self.message = Some(("SnipeGrid".into(), error.to_string()));
+                self.message = Some(("SnipeGrid".into(), formula_locale::entry_error(&text, &error, ed.locale, self.ui.language)));
                 self.editor = Some(ed);
                 self.session.mode = snipegrid_engine::Mode::Edit;
                 return false;

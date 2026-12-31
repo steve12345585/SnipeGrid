@@ -1320,7 +1320,7 @@ fn reset_all_masks_a_workbook_level_model_and_keeps_other_sheets_models() {
             ("solver_eng", "2"),
             ("solver_ssz", "500"),
         ] {
-            wb.names.push(snipegrid_model::DefinedName {
+            wb.names_mut().push(snipegrid_model::DefinedName {
                 name: name.into(),
                 scope: None,
                 formula: formula.into(),
@@ -1682,9 +1682,9 @@ fn excel_iteration_and_time_limits_are_not_read_as_snipegrid_options() {
     {
         let d = s.doc_mut().unwrap();
         let wb = std::sync::Arc::make_mut(&mut d.wb);
-        wb.names.retain(|n| !n.name.starts_with("snipegrid_"));
+        wb.names_mut().retain(|n| !n.name.starts_with("snipegrid_"));
         for (name, formula) in [("solver_itr", "100"), ("solver_mni", "30")] {
-            wb.names.push(snipegrid_model::DefinedName {
+            wb.names_mut().push(snipegrid_model::DefinedName {
                 name: name.into(),
                 scope: Some(0),
                 formula: formula.into(),

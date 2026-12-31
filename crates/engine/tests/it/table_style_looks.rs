@@ -1,10 +1,12 @@
 //! Table styles look like the Format as Table gallery: every row of the gallery (Light 1-7, 8-14,
 //! 15-21, Medium 1-7, …) has its own fills and lines, as recorded in plan/excel/table-style-spec.json.
 
+use std::io::{Cursor, Read, Write};
+
 use snipegrid_core::CellRef;
-use snipegrid_engine::Session;
 use snipegrid_engine::model::*;
 use snipegrid_engine::tables::{ShownEdges, shown_edges, table_cell_shown_style, table_cell_style};
+use snipegrid_engine::{Session, io};
 use serde_json::json;
 
 const ROWS: u32 = 6; // header + 5 data rows

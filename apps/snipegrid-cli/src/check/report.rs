@@ -243,8 +243,8 @@ fn print_rankings(io: &mut Io, t: &Totals, opts: &Options) -> Result<(), CliErro
     let mut sigs: Vec<(&String, &usize)> = t.signatures.iter().collect();
     sigs.sort_by(|a, b| b.1.cmp(a.1).then(a.0.cmp(b.0)));
     if !sigs.is_empty() {
-        outln!("");
-        outln!("mismatch signatures (expected → SnipeGrid):");
+        outln!(io, "");
+        outln!(io, "mismatch signatures (expected → SnipeGrid):");
         for (sig, n) in sigs.iter().take(opts.max_report.max(1)) {
             outln!(io, "  {n:>8}  {sig}");
         }

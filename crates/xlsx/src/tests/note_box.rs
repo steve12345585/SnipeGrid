@@ -36,6 +36,80 @@ fn package_with_comments(comments: &str) -> Vec<u8> {
     )
 }
 
+fn written_comment(wb: &Workbook) -> crate::xml::El {
+    let bytes = write_xlsx(wb).unwrap();
+    let mut pkg = Package::open(&bytes).unwrap();
+    let root = pkg.read_xml("xl/comments1.xml").unwrap().unwrap();
+    root.child("commentList").unwrap().child("comment").unwrap().clone()
+}
+
+#[test]
+fn formatted_runs_move_with_a_note_and_survive_save() {
+    let (mut wb, _) = read_xlsx(&package_with_comments(FORMATTED_COMMENTS)).unwrap();
+    let sheet = wb.sheet_mut(0).unwrap();
+    let note = sheet.comments.remove(&b2()).unwrap();
+    assert_eq!(note.text, "Warning: check & <this>");
+    sheet.comments.insert(CellRef::new(2, 2), note);
+    sheet.set_value(CellRef::new(0, 0), snipegrid_core::Value::Number(42.0));
+
+    let written = written_comment(&wb);
+    assert_eq!(written.attr("ref"), Some("C3"));
+    let runs = written.child("text").unwrap().kids("r").collect::<Vec<_>>();
+    assert_eq!(runs.len(), 3);
+    assert_eq!(runs[0].child("t").unwrap().text, "A:\n");
+    let bold = runs[1].child("rPr").unwrap();
+    assert!(bold.child("b").is_some());
+    assert_eq!(bold.child("sz").unwrap().attr("val"), Some("9"));
+    assert_eq!(bold.child("rFont").unwrap().attr("val"), Some("Tahoma"));
+    assert_eq!(bold.child("family").unwrap().attr("val"), Some("2"));
+    assert_eq!(bold.child("color").unwrap().attr("rgb"), Some("FFFF0000"));
+    assert_eq!(runs[1].child("t").unwrap().text, "Warning: ");
+    let italic = runs[2].child("rPr").unwrap();
+    assert!(italic.child("i").is_some());
+    assert_eq!(italic.child("sz").unwrap().attr("val"), Some("14"));
+    assert_eq!(italic.child("rFont").unwrap().attr("val"), Some("Arial"));
+    assert_eq!(italic.child("family").unwrap().attr("val"), Some("2"));
+    assert_eq!(runs[2].child("t").unwrap().text, "check & <this>");
+
+    let (reopened, _) = read_xlsx(&write_xlsx(&wb).unwrap()).unwrap();
+    assert_eq!(reopened.sheet(0).unwrap().comments[&CellRef::new(2, 2)].text, "Warning: check & <this>");
+}
+
+#[test]
+fn edited_notes_and_replies_do_not_reuse_old_formatting() {
+    let original = "Warning: check & <this>";
+    for (author, text, reply, expected) in [
+        ("A", "Edited <text>", None, "Edited <text>"),
+        ("B", original, None, original),
+        ("A", original, Some("Reply"), "Warning: check & <this>\nB: Reply"),
+    ] {
+        let (mut wb, _) = read_xlsx(&package_with_comments(FORMATTED_COMMENTS)).unwrap();
+        let note = wb.sheet_mut(0).unwrap().comments.get_mut(&b2()).unwrap();
+        note.author = author.into();
+        note.text = text.into();
+        if let Some(reply) = reply {
+            note.replies.push(("B".into(), reply.into()));
+        }
+        let written = written_comment(&wb);
+        let run = written.child("text").unwrap().child("r").unwrap();
+        assert!(run.child("rPr").is_none());
+        assert_eq!(run.child("t").unwrap().text, expected);
+        let (reopened, _) = read_xlsx(&write_xlsx(&wb).unwrap()).unwrap();
+        assert_eq!(reopened.sheet(0).unwrap().comments[&b2()].author, author);
+    }
+}
+
+#[test]
+fn mixed_direct_text_and_runs_do_not_drop_note_text() {
+    let comments = FORMATTED_COMMENTS.replacen("<text>", "<text><t xml:space=\"preserve\">Leading </t>", 1);
+    let (wb, _) = read_xlsx(&package_with_comments(&comments)).unwrap();
+    let expected = "Leading A:\nWarning: check & <this>";
+    assert_eq!(wb.sheet(0).unwrap().comments[&b2()].text, expected);
+    let written = written_comment(&wb);
+    let text = written.child("text").unwrap().child("r").unwrap().child("t").unwrap();
+    assert_eq!(text.text, expected);
+}
+
 /// The written VML part (SnipeGrid writes one per sheet with notes).
 fn written_vml(bytes: &[u8]) -> String {
     let mut z = zip::ZipArchive::new(std::io::Cursor::new(bytes)).unwrap();

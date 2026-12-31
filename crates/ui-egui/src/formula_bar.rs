@@ -143,6 +143,7 @@ pub fn show(app: &mut SheetApp, ui: &mut egui::Ui) {
                 let inner = field.shrink2(vec2(6.0, 3.0));
                 let mut child = ui.new_child(egui::UiBuilder::new().max_rect(inner));
                 let id = egui::Id::unique("snipegrid.formula_bar");
+                let selection_id = id.with(("locked_selection", ui.ctx().viewport_id()));
                 // A spill child shows its anchor's formula muted and read-only.
                 let read_only = active_spill_anchor(app).is_some();
                 let info = if app.editor.is_some() {

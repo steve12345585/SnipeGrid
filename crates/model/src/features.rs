@@ -1,6 +1,7 @@
 //! Sheet features beyond cells: tables, conditional formatting, data validation, comments,
 //! hyperlinks, charts, images, autofilter, print settings.
 
+use std::sync::atomic::{AtomicU64, Ordering};
 use snipegrid_core::{CellRef, RangeRef};
 use serde::{Deserialize, Serialize};
 

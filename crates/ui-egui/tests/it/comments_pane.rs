@@ -1,8 +1,14 @@
 //! The Comments pane: one Show Comments button, and a pane that keeps its width (#710).
 
-use egui::{Event, Modifiers, PointerButton, Pos2, pos2, vec2};
-use egui_kittest::kittest::Queryable;
+use egui::accesskit::Role;
+use egui::{Event, Key, Modifiers, PointerButton, Pos2, pos2, vec2};
+use egui_kittest::{
+    Node,
+    kittest::{NodeT, Queryable},
+};
 use snipegrid_engine::Session;
+use snipegrid_engine::core::CellRef;
+use snipegrid_engine::model::{Comment, CommentThread};
 use snipegrid_ui_egui::SheetApp;
 use serde_json::json;
 

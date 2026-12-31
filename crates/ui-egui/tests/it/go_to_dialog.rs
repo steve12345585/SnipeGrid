@@ -3,6 +3,7 @@
 use egui::{Event, Key, Modifiers, PointerButton, Pos2, vec2};
 use egui_kittest::kittest::Queryable;
 use snipegrid_engine::Session;
+use snipegrid_engine::core::{CellRef, Value};
 use snipegrid_ui_egui::SheetApp;
 use snipegrid_ui_egui::control::{Outcome, handle};
 use serde_json::{Value as Json, json};

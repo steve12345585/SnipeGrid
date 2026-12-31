@@ -1,8 +1,9 @@
 //! Formula text conversion between the model (canonical text, no `=`) and files (`_xlfn.`
 //! prefixes for newer functions).
 
+use snipegrid_core::quote_sheet;
 use snipegrid_formula::Expr;
-use snipegrid_model::Formula;
+use snipegrid_model::{Formula, Sheet};
 
 struct Xlsx;
 
@@ -271,6 +272,76 @@ fn unwrap_dummy_functions(e: Expr, known: &dyn Fn(&str) -> bool) -> Option<Expr>
     }
     snipegrid_formula::parse(&snipegrid_formula::print(&rewritten)).ok()?;
     Some(rewritten)
+}
+
+/// How the open warning about retained Google Sheets fallbacks begins; the interface recognises
+/// the warning by it.
+pub const GOOGLE_SHEETS_ADVISORY_PREFIX: &str = "Some Google Sheets formulas ";
+
+/// A workbook-level summary of formulas still holding Google Sheets fallback values after import.
+#[derive(Default)]
+pub(crate) struct GoogleSheetsFallbacks {
+    cells: u64,
+    examples: Vec<String>,
+    functions: Vec<String>,
+}
+
+impl GoogleSheetsFallbacks {
+    const EXAMPLE_LIMIT: usize = 4;
+    const FUNCTION_LIMIT: usize = 4;
+
+    pub(crate) fn record_sheet(&mut self, sheet: &Sheet, known: &dyn Fn(&str) -> bool) {
+        for (at, cell) in sheet.cells.iter() {
+            let Some(formula) = cell.formula.as_ref().filter(|f| mentions_dummy_function(&f.text)) else { continue };
+            let Some(expr) = formula.expr.as_deref() else { continue };
+            let mut retained = false;
+            expr.walk(&mut |e| {
+                let Some(src) = dummy_function_source(e) else { return };
+                retained = true;
+                // A cell can be an example even when its inner formula cannot name a function.
+                if self.functions.len() < Self::FUNCTION_LIMIT
+                    && let Ok(inner) = snipegrid_formula::parse(src)
+                {
+                    // Reuse the writer's lexical scoping to distinguish local calls from functions.
+                    prefix_params(strip_param_prefixes(inner), &[]).walk(&mut |e| {
+                        if let Expr::Call(name, _) = e
+                            && self.functions.len() < Self::FUNCTION_LIMIT
+                            && !name.starts_with(PARAM_PREFIX)
+                            && name.len() <= 64
+                            && !name.eq_ignore_ascii_case(DUMMY_FUNCTION)
+                            && !known(name)
+                            && !self.functions.contains(name)
+                        {
+                            self.functions.push(name.clone());
+                        }
+                    });
+                }
+            });
+            if retained {
+                let range = formula.array.or_else(|| sheet.spill_ranges.get(&at).copied());
+                self.cells = self.cells.saturating_add(range.map_or(1, |range| range.count()));
+                if self.examples.len() < Self::EXAMPLE_LIMIT {
+                    let address = range.filter(|range| !range.is_single()).map_or_else(|| at.a1(), |range| range.a1());
+                    self.examples.push(format!("{}!{address}", quote_sheet(&sheet.name)));
+                }
+            }
+        }
+    }
+
+    pub(crate) fn warning(&self) -> Option<String> {
+        if self.cells == 0 {
+            return None;
+        }
+        let count = self.cells;
+        let examples = self.examples.join(", ");
+        let mut message = format!(
+            "{GOOGLE_SHEETS_ADVISORY_PREFIX}could not be restored and may keep returning saved fallback values when inputs change. Affected cells ({count} total): {examples}."
+        );
+        if !self.functions.is_empty() {
+            message.push_str(&format!(" Unsupported functions include {}.", self.functions.join(", ")));
+        }
+        Some(message)
+    }
 }
 
 /// What the engine passes as `known` (`snipegrid_calc::is_known_function`), for tests here: the

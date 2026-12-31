@@ -8,7 +8,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use snipegrid_calc::Calc;
+use snipegrid_calc::{Calc, DisplayedPrecision};
 use snipegrid_core::{CellRef, RangeRef, Value};
 use snipegrid_model::{CalcMode, Cell, DefinedName, Sheet, StyleId, Workbook};
 use serde::{Deserialize, Serialize};

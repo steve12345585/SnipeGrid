@@ -1,4 +1,4 @@
-use snipegrid_formula::{Expr, UnOp};
+use snipegrid_formula::{BinOp, Expr, RefKind, Reference, UnOp};
 
 use super::{
     Cell, CellRef, CfOperator, EngineError, ErrorStyle, Json, RangeRef, Result, Session, Validation, ValidationKind, Value, Workbook, bad,

@@ -285,7 +285,7 @@ pub(crate) fn to_sig_digits(x: f64, sig: usize) -> f64 {
 
 #[cfg(test)]
 pub(crate) mod testutil {
-    use snipegrid_core::{Array, CellError, DateSystem, Value};
+    use snipegrid_core::{Array, CellError, DateSystem, Region, Value};
 
     use crate::{Arg, Ctx};
 

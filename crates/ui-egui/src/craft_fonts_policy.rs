@@ -45,6 +45,20 @@ pub const WEB_ALLOWED: &[(&str, &str)] = &[
     ("Noto Sans Arabic", "Regular"),
 ];
 
+/// Indic craft-fonts faces that web builds serve beside the wasm (`fonts/ui/`) and fetch on
+/// demand through `UiFonts::served_faces` + `FontFetcher`, instead of embedding them in the wasm.
+pub const WEB_SERVED: &[(&str, &str)] = &[
+    ("Noto Sans Devanagari", "Regular"),
+    ("Noto Sans Bengali", "Regular"),
+    ("Noto Sans Gurmukhi", "Regular"),
+    ("Noto Sans Gujarati", "Regular"),
+    ("Noto Sans Oriya", "Regular"),
+    ("Noto Sans Tamil", "Regular"),
+    ("Noto Sans Telugu", "Regular"),
+    ("Noto Sans Kannada", "Regular"),
+    ("Noto Sans Malayalam", "Regular"),
+];
+
 /// One validated `fonts/manifest.txt` row. Only the fields SnipeGrid consumes are kept.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ManifestRow {

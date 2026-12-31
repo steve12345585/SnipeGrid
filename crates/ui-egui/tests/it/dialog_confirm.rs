@@ -1,5 +1,8 @@
 //! `ui.dialog.confirm` runs a dialog's command with the parameters its OK button sends (#1459).
 
+use egui::accesskit::Role;
+use egui_kittest::kittest::Queryable as _;
+use snipegrid_engine::core::{CellRef, Value};
 use snipegrid_engine::model::CfRule;
 use snipegrid_ui_egui::SheetApp;
 use snipegrid_ui_egui::control::{Outcome, handle};

@@ -1,6 +1,6 @@
 //! Worksheet page-setup settings read from XLSX and written back.
 
-use snipegrid_model::{PageOrder, Workbook};
+use snipegrid_model::{ErrorPrintMode, PageOrder, Workbook};
 
 use super::minimal;
 use crate::{read_xlsx, write_xlsx};

@@ -199,7 +199,8 @@ impl SheetApp {
     pub(super) fn download_workbook(&mut self, format: &str, save_as: bool) {
         match self.run("file.saveBytes", json!({"format": format})) {
             Ok(r) => {
-                if let Some(dl) = &self.services.download
+                let deliver = self.services.host_save_as.as_ref().filter(|_| save_as).or(self.services.download.as_ref());
+                if let Some(deliver) = deliver
                     && let Some(b) = r.get("base64").and_then(Json::as_str).and_then(snipegrid_engine::io::base64_decode)
                 {
                     deliver(r.get("name").and_then(Json::as_str).unwrap_or("Book.xlsx"), &b);

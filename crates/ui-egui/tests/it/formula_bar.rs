@@ -4,6 +4,7 @@ use std::io::Cursor;
 use std::sync::Arc;
 
 use egui::{Event, Key, Modifiers, Rect, vec2};
+use egui_kittest::kittest::{NodeT as _, Queryable as _};
 use snipegrid_engine::Session;
 use snipegrid_engine::core::{CellRef, Value};
 use snipegrid_ui_egui::formula_bar::{BarLayout, MAX_LINES, one_line};

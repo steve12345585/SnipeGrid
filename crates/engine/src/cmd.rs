@@ -29,6 +29,8 @@ pub mod view;
 pub mod whatif;
 pub mod wordart;
 
+mod name_readers;
+
 use snipegrid_calc::Key;
 use snipegrid_core::{CellRef, RangeRef};
 use snipegrid_model::Workbook;
@@ -400,6 +402,9 @@ pub struct Ctx<'a> {
     /// The structural edits the command made, in order (the sheet's name, the edit), as
     /// references were rewritten for them.
     pub edits: Vec<(String, snipegrid_formula::adjust::Edit)>,
+    /// Sorts (sheet, sorted body, rows the filters hid before the sort) whose filter must reapply
+    /// after formulas recalculate.
+    pub filter_resorts: Vec<(usize, RangeRef, std::collections::HashSet<u32>)>,
 }
 
 pub(crate) fn edit<R>(s: &mut Session, f: impl FnOnce(&mut Ctx) -> Result<R>) -> Result<R> {
@@ -471,14 +476,14 @@ pub(crate) fn commit<R>(d: &mut DocState, f: impl FnOnce(&mut Ctx) -> Result<R>)
     }
     if structural || recalc_all {
         d.calc.recalc_all(&mut wb);
-    } else if rebuild_deps {
-        d.calc.rebuild(&wb);
-        if wb.calc.mode == snipegrid_model::CalcMode::Manual || grown.is_empty() {
-            d.calc.cells_changed(&mut wb, &changed);
-        } else {
-            let mut seeds = changed.clone();
-            seeds.extend(grown);
-            d.calc.cells_changed(&mut wb, &seeds);
+    } else {
+        let mut seeds = changed;
+        if rebuild_deps {
+            d.calc.rebuild(&wb);
+            // See `Ctx::grown`: in manual mode only the edited cells are calculated.
+            if wb.calc.mode != snipegrid_model::CalcMode::Manual {
+                seeds.extend(grown);
+            }
         }
         // A command that rewrites a hidden name (a solver model, a custom view) recalculates the
         // formulas reading it as well, whether or not a table grew: see the `name_readers` module.

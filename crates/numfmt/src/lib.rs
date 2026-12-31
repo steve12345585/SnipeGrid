@@ -11,7 +11,8 @@ mod render;
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex};
 
-use snipegrid_core::{CellError, DateSystem, Value};
+use snipegrid_core::region::EN_US;
+use snipegrid_core::{CellError, DateSystem, Region, Value};
 
 pub use decimal::format_general_fit;
 
@@ -461,6 +462,12 @@ impl NumberFormat {
 /// Formats a cell value for display the en-US way.
 pub fn format_value(v: &Value, fmt: &NumberFormat, sys: DateSystem) -> Formatted {
     format_value_in(v, fmt, sys, &EN_US)
+}
+
+/// Formats a cell value for display in `region`: its separators, month and day names and AM/PM,
+/// and the system dates for built-in formats 14 and 22 and `[$-F800]` / `[$-F400]`.
+pub fn format_value_in(v: &Value, fmt: &NumberFormat, sys: DateSystem, region: &Region) -> Formatted {
+    format_value_with(v, fmt, sys, region, false)
 }
 
 /// Formats a cell value as Save As CSV/Text writes it: like [`format_value`], except that a number

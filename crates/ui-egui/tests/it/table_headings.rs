@@ -1,12 +1,15 @@
 //! A Table's header names and filter buttons stand in for the column letters while its header row
 //! is scrolled out of view and the active cell is inside it, as in Excel (#1423).
 
-use egui::{Event, Modifiers, PointerButton, Pos2, Rect, pos2, vec2};
+use std::sync::Arc;
+
+use egui::{CursorIcon, Event, Modifiers, PointerButton, Pos2, Rect, pos2, vec2};
+use egui_kittest::kittest::Queryable as _;
 use snipegrid_engine::Session;
 use snipegrid_engine::core::{CellRef, RangeRef};
-use snipegrid_engine::model::Sheet;
+use snipegrid_engine::model::{Sheet, Style};
 use snipegrid_ui_egui::SheetApp;
-use snipegrid_ui_egui::grid::{Geo, heading_table, table_headings};
+use snipegrid_ui_egui::grid::{Drag, Geo, filter_button_rect, heading_table, table_headings, validation_arrow};
 use serde_json::json;
 
 type Harness = egui_kittest::Harness<'static, SheetApp>;

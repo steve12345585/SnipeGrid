@@ -272,7 +272,8 @@ fn chart_prims(app: &SheetApp, p: &Painter, z: f32, wb: &Arc<Workbook>, si: usiz
     };
     // A series that calls NOW or RAND, directly or through a defined name, must be evaluated
     // again on every paint.
-    if snipegrid_chart::has_volatile_series(wb, si, ch) {
+    let mut names = || app.name_volatility.lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(wb);
+    if snipegrid_chart::has_volatile_series_with(wb, si, ch, &mut names) {
         return render_chart(p, z, wb, si, ch).into();
     }
     let mut cache = app.chart_cache.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -778,12 +779,6 @@ fn turn_shape(shape: &mut egui::Shape, c: Pos2, deg: f32) {
         Shape::Mesh(m) => std::sync::Arc::make_mut(m).vertices.iter_mut().for_each(|v| t(&mut v.pos)),
         Shape::QuadraticBezier(b) => b.points.iter_mut().for_each(t),
         Shape::CubicBezier(b) => b.points.iter_mut().for_each(t),
-        Shape::PaintChunk(chunk) => std::sync::Arc::make_mut(chunk).iter_mut().for_each(|clipped| {
-            let min = crate::frame::turn(clipped.clip_rect.min, c, deg);
-            let max = crate::frame::turn(clipped.clip_rect.max, c, deg);
-            clipped.clip_rect = egui::Rect::from_min_max(min.min(max), min.max(max));
-            turn_shape(&mut clipped.shape, c, deg);
-        }),
     }
 }
 

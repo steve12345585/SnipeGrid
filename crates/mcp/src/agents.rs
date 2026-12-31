@@ -1,4 +1,4 @@
-//! Agents in the open window: SnipeGrid's side of the Snipe Hub's switch.
+//! Agents in the open window: SnipeGrid's side of the ArtCraft Launcher's switch.
 //!
 //! While the launcher's *Settings › AI agents* switch names SnipeGrid (behind the suite's `AI-MCP`
 //! flag), the desktop app serves its control channel on loopback and publishes where in its
@@ -26,9 +26,9 @@ use serde_json::{Value, json};
 use crate::backend::Backend;
 use crate::headless::Headless;
 
-/// The id the Snipe Hub's app list names SnipeGrid by (its catalog id).
+/// The id the ArtCraft Launcher's app list names SnipeGrid by (its catalog id).
 pub const LAUNCHER_APP_ID: &str = "snipegrid";
-/// The app's name in messages and its default agent folder (`Documents/Snipe/Agents/SnipeGrid`).
+/// The app's name in messages and its default agent folder (`Documents/ArtCraft/Agents/SnipeGrid`).
 pub const APP_NAME: &str = "SnipeGrid";
 /// The desktop app's file name beside the CLI (without `.exe`).
 pub const APP_EXE: &str = "snipegrid";
@@ -58,24 +58,9 @@ pub fn settings_dir_for(platform: &str, env: &impl Fn(&str) -> Option<std::ffi::
     }
 }
 
-/// [`settings_dir_for`] this system. Adopts a SnipeGrid-era settings folder when SnipeGrid's
-/// own doesn't exist yet, so a migrated install keeps its agent settings.
+/// [`settings_dir_for`] this system.
 pub fn settings_dir() -> Option<PathBuf> {
-    let dir = settings_dir_for(std::env::consts::OS, &|key| std::env::var_os(key));
-    match dir {
-        Some(d) if !d.is_dir() => {
-            let env = |key: &str| std::env::var_os(key).filter(|v| !v.is_empty());
-            let legacy = match std::env::consts::OS {
-                "macos" => env("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/SnipeGrid")),
-                "windows" => env("APPDATA").map(|a| PathBuf::from(a).join("SnipeGrid")),
-                _ => env("XDG_CONFIG_HOME").map(PathBuf::from)
-                    .or_else(|| env("HOME").map(|h| PathBuf::from(h).join(".config")))
-                    .map(|c| c.join("snipegrid")),
-            };
-            legacy.filter(|d| d.is_dir()).or(Some(d))
-        }
-        other => other,
-    }
+    settings_dir_for(std::env::consts::OS, &|key| std::env::var_os(key))
 }
 
 /// The agent settings saved in `dir`; the defaults when nothing is saved or the file can't be
@@ -214,8 +199,9 @@ impl Window {
             return Err(format!("{} could not prove it holds SnipeGrid's agent token; nothing was sent to it", self.addr));
         }
         let proof = security::handshake_proof(&self.token, ProofRole::Client, &client_nonce, &server_nonce).map_err(|e| e.to_string())?;
-        round_trip(&mut conn, 0, security::AUTH_METHOD, json!({"proof": proof}))?.map_err(|e| format!("SnipeGrid refused the agent token: {e}"))?;
-        self.conn = Some(conn);
+        round_trip(conn, 0, &request_line(0, security::AUTH_METHOD, json!({"proof": proof})))
+            .map_err(AttemptError::message)?
+            .map_err(|e| format!("SnipeGrid refused the agent token: {e}"))?;
         Ok(())
     }
 }
@@ -290,10 +276,10 @@ impl Backend for Window {
             round_trip(&mut conn, id, &line)
         }) {
             Ok(answer) => answer,
-            // Never sent again: the request may have run (#5000). The next call reconnects.
-            Err(e) => {
-                self.conn = None;
-                Err(format!("lost the connection to the SnipeGrid window ({e}); the request may or may not have run"))
+            Err(AttemptError::Unsent(e)) => Err(format!("could not send the request to the SnipeGrid window ({e})")),
+            Err(AttemptError::Handshake(e)) => Err(e),
+            Err(AttemptError::OutcomeUnknown(e)) => {
+                Err(format!("lost the reply from the SnipeGrid window ({e}); the command may have run. Check the workbook before retrying."))
             }
         }
     }
@@ -329,8 +315,10 @@ pub fn control_window(addr: &str) -> Result<Window, String> {
         None => security::client_token(None, file.as_deref(), &craft_automation::args::FlagNames::default(), &names),
     }
     .map_err(|e| format!("no control token: {e} (start SnipeGrid with --control on this machine and user, or set {TOKEN_ENV})"))?;
-    let mut window = Window::new(port, token);
-    window.connect().map_err(|e| format!("cannot reach the SnipeGrid app on 127.0.0.1:{port}: {e} (start it with `snipegrid --control {port}`)"))?;
+    let window = Window::new(port, token);
+    window
+        .reachable()
+        .map_err(|e| format!("cannot reach the SnipeGrid app on 127.0.0.1:{port}: {e} (start it with `snipegrid --control {port}`)"))?;
     Ok(window)
 }
 
@@ -437,7 +425,7 @@ impl Backend for LiveBackend {
     }
 
     fn describe(&self) -> String {
-        "the open SnipeGrid window while AI agents may use it (Snipe Hub › Settings › AI agents), otherwise a session without a window".into()
+        "the open SnipeGrid window while AI agents may use it (ArtCraft Launcher › Settings › AI agents), otherwise a session without a window".into()
     }
 }
 

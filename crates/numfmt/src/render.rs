@@ -5,6 +5,7 @@ use std::fmt::Write as _;
 use snipegrid_core::DateSystem;
 use snipegrid_core::date::{datetime_from_serial, max_serial};
 
+use snipegrid_core::region::{Grouping, Region};
 use crate::calendar::Calendar;
 use crate::decimal::{decimal_digits, fixed, fixed_from_digits};
 use crate::parse::{DatePart, Section, Tok};

@@ -213,7 +213,7 @@ fn full_calc_on_load_means_no_oracle() {
 #[test]
 fn volatile_names_propagate() {
     let mut wb = book(&[("A1", "=Stamp+1", n(1.0))]);
-    wb.names.push(snipegrid_engine::model::DefinedName {
+    wb.names_mut().push(snipegrid_engine::model::DefinedName {
         name: "Stamp".into(),
         scope: None,
         formula: "TODAY()".into(),

@@ -262,13 +262,22 @@ const UNDO_BYTES_LIMIT: usize = 128 * 1024 * 1024;
 /// Comment and hyperlink text of a sheet: a changed sheet's snapshot keeps its own copy of these
 /// strings (an edit deep-copies them), so they count against the history budget with the cells.
 fn sheet_text_bytes(sheet: &snipegrid_model::Sheet) -> usize {
-    let comments = sheet.comments.values().fold(0usize, |sum, c| {
+    let comment_text_bytes = |author: &str, text: &str, replies: &Vec<(String, String)>, dates: &Vec<String>| {
         // The vectors' own storage counts too: an empty reply still takes an element.
-        let replies = c.replies.iter().fold(0usize, |n, (a, t)| n.saturating_add(a.len()).saturating_add(t.len()));
-        let replies = replies.saturating_add(c.replies.capacity().saturating_mul(std::mem::size_of::<(String, String)>()));
-        let dates = c.dates.iter().fold(0usize, |n, d| n.saturating_add(d.len()));
-        let dates = dates.saturating_add(c.dates.capacity().saturating_mul(std::mem::size_of::<String>()));
-        sum.saturating_add(std::mem::size_of::<snipegrid_model::Comment>() + c.author.len() + c.text.len() + replies + dates)
+        let replies = replies.iter().fold(replies.capacity().saturating_mul(std::mem::size_of::<(String, String)>()), |n, (a, t)| {
+            n.saturating_add(a.len()).saturating_add(t.len())
+        });
+        let dates = dates.iter().fold(dates.capacity().saturating_mul(std::mem::size_of::<String>()), |n, d| n.saturating_add(d.len()));
+        author.len().saturating_add(text.len()).saturating_add(replies).saturating_add(dates)
+    };
+    let comments = sheet.comments.values().fold(0usize, |sum, c| {
+        let primary = comment_text_bytes(&c.author, &c.text, &c.replies, &c.dates);
+        let other_storage = c.other_threads.capacity().saturating_mul(std::mem::size_of::<snipegrid_model::CommentThread>());
+        let others = c
+            .other_threads
+            .iter()
+            .fold(other_storage, |n, thread| n.saturating_add(comment_text_bytes(&thread.author, &thread.text, &thread.replies, &thread.dates)));
+        sum.saturating_add(std::mem::size_of::<snipegrid_model::Comment>()).saturating_add(primary).saturating_add(others)
     });
     sheet.hyperlinks.values().fold(comments, |sum, h| {
         sum.saturating_add(std::mem::size_of::<snipegrid_model::Hyperlink>() + h.target.len() + h.tooltip.as_ref().map_or(0, String::len))
@@ -563,6 +572,10 @@ impl Default for Prefs {
             user_name: "SnipeGrid User".into(),
             default_font: snipegrid_model::DEFAULT_FONT.into(),
             default_font_size: snipegrid_model::DEFAULT_FONT_SIZE,
+            default_column_width: snipegrid_model::DEFAULT_COL_WIDTH,
+            default_zoom: 100,
+            default_accounting_currency: "USD".into(),
+            accounting_symbol_position: "auto".into(),
             sheets_in_new_workbook: 1,
             r1c1: false,
             user_dictionary: vec![],
@@ -910,7 +923,21 @@ impl Session {
         }
         for _ in 1..self.prefs.sheets_in_new_workbook.clamp(1, 255) {
             let name = wb.next_sheet_name();
-            wb.sheets.push(Arc::new(snipegrid_model::Sheet::new(name)));
+            let mut sheet = snipegrid_model::Sheet::new(name);
+            sheet.default_col_width = width;
+            wb.sheets.push(Arc::new(sheet));
+        }
+        // Apply the preference only when creating a blank workbook.
+        // Opening an existing workbook must preserve its saved sheet zooms.
+        // While a debug run is paused, its own zoom change is not the person's choice: it goes
+        // back if the run is discarded, and a workbook made now must not keep it.
+        let zoom = match self.macro_debug.as_ref().filter(|d| !d.stepping()) {
+            Some(d) => d.rollback_default_zoom(),
+            None => self.prefs.default_zoom,
+        }
+        .clamp(10, 400);
+        for sheet in &mut wb.sheets {
+            Arc::make_mut(sheet).zoom = zoom;
         }
         self.add_document(DocState::new(wb, None, format!("Book{n}"), Trust::Local))
     }

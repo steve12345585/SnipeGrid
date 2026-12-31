@@ -692,8 +692,17 @@ impl<'h> Evaluator<'h> {
     /// word to the name. `a_name_resolves_after_local_bindings_and_built_in_calls_as_excel_does`
     /// in the tests pins this order.
     fn name(&mut self, n: &str) -> Ev {
+        self.name_or_error(n, CellError::Name)
+    }
+
+    /// `name` with `missing` as the error for a name nothing defines.
+    fn name_or_error(&mut self, n: &str, missing: CellError) -> Ev {
+        // The precedent walk resolves names by the same rules (`Walk::name` and `Walk::collect` in
+        // `eval/special.rs`): LET/LAMBDA bindings before defined names (a workbook-qualified
+        // `[0]!Name` is never a binding, `may_be_bound`), the split at the last `!`, a name scoped
+        // to the sheet before a workbook-wide one. A change here changes it there.
         let workbook_name = n.starts_with(snipegrid_formula::WORKBOOK_NAME_PREFIX);
-        if !workbook_name && let Some((_, v)) = self.env.iter().rev().find(|(k, _)| snipegrid_formula::same_name(k, n)) {
+        if let Some(v) = self.binding(n) {
             return v.clone();
         }
         // Found as `Workbook::parsed_name_reference` finds it: `[0]!Name` only as the
@@ -721,32 +730,15 @@ impl<'h> Evaluator<'h> {
             if !self.spend(text_len as u64) {
                 return err(CellError::Calc);
             }
-            return match snipegrid_formula::parse_name(&text) {
-                Ok(expr) => {
-                    // Relative references in a name are relative to A1: used here, they move by
-                    // this cell's offset from it.
-                    let expr = if snipegrid_formula::adjust::has_relative_refs(&expr) {
-                        snipegrid_formula::adjust::shift_relative_wrapping(expr, self.at.row as i64, self.at.col as i64)
-                    } else {
-                        expr
-                    };
-                    let saved = self.sheet;
-                    // Unqualified references in a name refer to the scope sheet.
-                    self.sheet = scope;
-                    // A defined formula starts its own LET and LAMBDA scope.
-                    let caller_env = std::mem::take(&mut self.env);
-                    // A name's body is a formula of its own, so Excel snaps it by the root rule wherever
-                    // the name is used (name probe, observed on Windows Excel 16.0.20430). Only a
-                    // value-producing add or subtract needs it; any other body, a range included, stays as it is.
-                    let r = match &expr {
-                        Expr::Binary(BinOp::Add | BinOp::Sub, ..) => Ev::V(self.value_root(&expr)),
-                        _ => self.eval(&expr),
-                    };
-                    self.env = caller_env;
-                    self.sheet = saved;
-                    r
-                }
-                Err(_) => err(CellError::Name),
+            let Some(expr) = self.host.name_expr(position) else { return err(CellError::Name) };
+            // Relative references in a name are relative to A1: used here, they move by this
+            // cell's offset from it. Only then is the shared parse copied.
+            let shifted;
+            let expr: &Expr = if snipegrid_formula::adjust::has_relative_refs(&expr) {
+                shifted = snipegrid_formula::adjust::shift_relative_wrapping((*expr).clone(), self.at.row as i64, self.at.col as i64);
+                &shifted
+            } else {
+                &expr
             };
             let saved = self.sheet;
             // Unqualified references in a name refer to the scope sheet.
@@ -1048,7 +1040,7 @@ mod fuel_tests {
         use snipegrid_model::{Cell, Formula};
         let mut wb = Workbook::new();
         let name = |name: String, formula: String| snipegrid_model::DefinedName { name, scope: None, formula, comment: String::new(), hidden: false };
-        wb.names.push(name("Step0".into(), "1".into()));
+        wb.names_mut().push(name("Step0".into(), "1".into()));
         for i in 1..=60 {
             wb.names_mut().push(name(format!("Step{i}"), format!("Step{}+Step{}", i - 1, i - 1)));
         }
@@ -1083,7 +1075,7 @@ mod fuel_tests {
         // Step1 = Step0+Step0, Step2 = Step1+Step1, ...: Step60 would evaluate Step0 2^60 times.
         let mut wb = Workbook::default();
         let name = |name: String, formula: String| snipegrid_model::DefinedName { name, scope: None, formula, comment: String::new(), hidden: false };
-        wb.names.push(name("Step0".into(), "1".into()));
+        wb.names_mut().push(name("Step0".into(), "1".into()));
         for i in 1..=60 {
             wb.names_mut().push(name(format!("Step{i}"), format!("Step{}+Step{}", i - 1, i - 1)));
         }

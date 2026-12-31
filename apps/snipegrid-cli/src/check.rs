@@ -18,7 +18,7 @@ use std::path::{Path, PathBuf};
 
 use snipegrid_engine::calc::{Calc, Key};
 use snipegrid_engine::cmd::inspect::value_json;
-use snipegrid_engine::core::{CellError, CellRef, Value};
+use snipegrid_engine::core::{CellError, CellRef, Region, Value};
 use snipegrid_engine::formula::{Expr, quote_sheet};
 use snipegrid_engine::model::{Cell, Sheet, Workbook};
 use serde_json::{Value as Json, json};
@@ -195,17 +195,10 @@ impl Diffs {
 /// `check <file-or-dir>... [--json] [--tolerance X] [--max-report N] [--region TAG]`.
 /// Exit 0 when every file opens,
 /// every checked formula matches and every round trip is clean; 1 otherwise; 2 on a usage error.
-pub fn main(args: &[String]) -> ExitCode {
-    let usage = |e: String| {
-        eprintln!("snipegrid-cli: {e}\n{USAGE}");
-        ExitCode::from(2)
-    };
-    let a = match Args::parse(args, &["tolerance", "max-report"], &["json"]) {
-        Ok(a) => a,
-        Err(e) => return usage(e),
-    };
-    if a.positional.is_empty() {
-        return usage("missing <file-or-dir>".into());
+pub(crate) fn run(a: &CheckArgs, io: &mut Io) -> Result<i32, CliError> {
+    let mut opts = Options { region: a.region.unwrap_or_else(snipegrid_engine::core::region::default_region), ..Options::default() };
+    if let Some(t) = a.tolerance {
+        opts.tolerance = t;
     }
     if let Some(n) = a.max_report {
         opts.max_report = n;
@@ -381,7 +374,7 @@ fn check_inner(path: &str, bytes: &[u8], opts: &Options) -> FileReport {
     // GETPIVOTDATA needs the engine's pivot indexer; without it every such cell reads #REF!.
     let _ = snipegrid_engine::model::PIVOT_INDEXER.set(snipegrid_engine::pivot::index_cells);
     let mut report = FileReport { path: path.to_string(), ..Default::default() };
-    let (cached, warnings) = match snipegrid_engine::io::open_bytes(path, bytes) {
+    let (mut cached, warnings) = match snipegrid_engine::io::open_bytes(path, bytes) {
         Ok(x) => x,
         Err(e) => {
             report.error = Some(e.to_string());

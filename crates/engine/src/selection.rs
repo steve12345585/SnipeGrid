@@ -348,7 +348,19 @@ pub fn current_region_outside_tables(sheet: &Sheet, c: CellRef) -> RangeRef {
 
 /// The current region around `c`, counting only filled cells that `counts` accepts.
 fn region_where(sheet: &Sheet, c: CellRef, counts: impl Fn(CellRef) -> bool) -> RangeRef {
-    let filled = |c: CellRef| (sheet.cell(c).is_some_and(snipegrid_model::Cell::has_content) || sheet.spill.contains_key(&c)) && counts(c);
+    let worksheet = RangeRef::new(CellRef::new(0, 0), CellRef::new(MAX_ROWS - 1, MAX_COLS - 1));
+    region_within(c, worksheet, |cell| has_region_content(sheet, cell) && counts(cell)).unwrap_or(RangeRef::cell(c))
+}
+
+fn has_region_content(sheet: &Sheet, c: CellRef) -> bool {
+    sheet.cell(c).is_some_and(snipegrid_model::Cell::has_content) || sheet.spill.contains_key(&c)
+}
+
+/// A connected strip beyond the bounds rejects the region. Clipping it would change what counts as connected.
+fn region_within(c: CellRef, bounds: RangeRef, filled: impl Fn(CellRef) -> bool) -> Option<RangeRef> {
+    if !bounds.contains(c) {
+        return None;
+    }
     // Whether a row (or column) has a filled cell between two columns (rows), inclusive.
     let row_has = |row: u32, a: u32, b: u32| (a..=b).any(|col| filled(CellRef::new(row, col)));
     let col_has = |col: u32, a: u32, b: u32| (a..=b).any(|row| filled(CellRef::new(row, col)));

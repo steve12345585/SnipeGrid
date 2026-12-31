@@ -148,7 +148,7 @@ fn missing_font_warning(pdf: &RenderedPdf) -> Option<&'static str> {
 
 /// Renders laid-out sheets to a PDF.
 pub fn render_pdf(wb: &Workbook, layouts: &[SheetLayout], file: &str, path: &str) -> Result<RenderedPdf> {
-    render_pdf_with_image_budget(wb, layouts, file, path, snipegrid_pdf::MAX_DOC_IMAGE_BYTES)
+    render_pdf_with_image_budget(wb, layouts, file, path, snipegrid_pdf::MAX_DOC_IMAGE_BYTES, 1..=usize::MAX)
 }
 
 /// [`render_pdf`] keeping at most `image_bytes` of picture data in the document (tests lower it

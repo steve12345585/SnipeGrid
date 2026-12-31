@@ -14,7 +14,7 @@ workspace = true
 # catalogs as the app's build and lookup do. CI steps that only need the
 # version or the layer/asset checks run with --no-default-features and skip compiling it.
 default = ["engine"]
-engine = ["dep:snipegrid-engine"]
+engine = ["dep:snipegrid-engine", "dep:craft-i18n", "dep:craft-i18n-build"]
 
 [dependencies]
 craft-fonts-build = { workspace = true }

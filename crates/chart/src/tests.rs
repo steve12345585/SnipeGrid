@@ -721,7 +721,7 @@ fn axis_labels_use_number_format() {
 #[test]
 fn resolve_from_workbook() {
     let mut wb = Workbook::new();
-    let cur = wb.styles.intern(Style { num_fmt: snipegrid_model::NumFmt(Arc::from("$#,##0")), ..Style::default() });
+    let cur = wb.styles.intern(Style { num_fmt: snipegrid_model::NumFmt::new("$#,##0"), ..Style::default() });
     {
         let s = wb.sheet_mut(0).unwrap();
         s.name = "Sales".into();
@@ -1689,7 +1689,7 @@ fn union_series_references() {
     assert_eq!(d.series[0].values, vec![Some(1.0), Some(2.0), Some(4.0)]);
     assert_eq!(d.series[0].name, "Sum of X");
     assert_eq!(d.categories, vec!["a", "b", "d"]);
-    wb.names = vec![
+    *wb.names_mut() = vec![
         snipegrid_model::DefinedName {
             name: "Amounts".into(),
             scope: None,
@@ -1723,7 +1723,7 @@ fn named_category_blocks_keep_their_levels_and_scope() {
         data.set_value(CellRef::new(r as u32, 2), Value::Number(*value));
     }
     wb.sheets.push(Arc::new(data));
-    wb.names = vec![
+    *wb.names_mut() = vec![
         snipegrid_model::DefinedName { name: "Groups".into(), scope: Some(1), formula: "$A$1:$B$2".into(), comment: String::new(), hidden: false },
         snipegrid_model::DefinedName { name: "Amounts".into(), scope: Some(1), formula: "$C$1:$C$2".into(), comment: String::new(), hidden: false },
     ];
@@ -2171,7 +2171,13 @@ fn box_whisker_draws_each_series_quartile_method() {
 fn parenthesized_name_titles_follow_cells_while_literal_titles_stay_literal() {
     let mut wb = Workbook::new();
     wb.sheet_mut(0).unwrap().set_value(CellRef::new(0, 0), Value::from("Before"));
-    wb.names.push(snipegrid_model::DefinedName { name: "Title".into(), scope: None, formula: "$A$1".into(), comment: String::new(), hidden: false });
+    wb.names_mut().push(snipegrid_model::DefinedName {
+        name: "Title".into(),
+        scope: None,
+        formula: "$A$1".into(),
+        comment: String::new(),
+        hidden: false,
+    });
     let mut c = chart(ChartKind::ColumnClustered);
     c.series = vec![Series { values: "{1}".into(), ..Series::default() }];
     for (title, expected) in [
@@ -2205,7 +2211,7 @@ fn a_series_named_by_a_name_on_a_sheet_with_an_apostrophe_resolves() {
         s.set_value(CellRef::new(1, 0), Value::Number(4.0));
         s.set_value(CellRef::new(2, 0), Value::Number(9.0));
     }
-    wb.names.push(snipegrid_model::DefinedName {
+    wb.names_mut().push(snipegrid_model::DefinedName {
         name: "Title".into(),
         scope: Some(0),
         formula: "'Bob''s'!$A$1".into(),
@@ -2243,7 +2249,7 @@ fn a_series_named_by_a_name_on_a_sheet_with_a_bang_resolves() {
         s.set_value(CellRef::new(1, 0), Value::Number(4.0));
         s.set_value(CellRef::new(2, 0), Value::Number(9.0));
     }
-    wb.names.push(snipegrid_model::DefinedName {
+    wb.names_mut().push(snipegrid_model::DefinedName {
         name: "Title".into(),
         scope: Some(0),
         formula: "'a!b'!$A$1".into(),

@@ -495,8 +495,8 @@ struct PreparedFilter<'a> {
 }
 
 impl<'a> PreparedFilter<'a> {
-    /// Precomputes blank flags, value lookup sets, Top10 thresholds, and column averages once before evaluating rows.
-    fn new(sh: &Sheet, af_range: RangeRef, criteria: &'a [(u32, FilterCriterion)]) -> Self {
+    /// Precomputes blank flags, value keys, Top10 thresholds, and column averages before evaluating rows.
+    fn new(wb: &Workbook, sh: &Sheet, af_range: RangeRef, criteria: &'a [(u32, FilterCriterion)]) -> Self {
         let range = RangeRef::new(af_range.start, CellRef::new(af_range.end.row.min(snipegrid_core::MAX_ROWS - 1), af_range.end.col));
         let criterion_blanks = criteria
             .iter()
