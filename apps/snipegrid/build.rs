@@ -54,7 +54,7 @@ fn main() {
     res.set_icon(build_channel::windows_icon_path(nightly))
         .set("ProductName", if nightly { "SnipeGrid Nightly" } else { "SnipeGrid" })
         .set("FileDescription", if nightly { "SnipeGrid Nightly spreadsheet" } else { "SnipeGrid spreadsheet" })
-        .set("CompanyName", "Learning Machines LLC")
+        .set("CompanyName", "Snipe Group Limited")
         .set("LegalCopyright", "Copyright (c) the SnipeGrid authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "snipegrid.exe")
         .set("InternalName", "snipegrid");

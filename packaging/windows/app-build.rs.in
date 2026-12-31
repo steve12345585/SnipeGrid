@@ -29,7 +29,7 @@ fn main() {
     res.set_icon("../../assets/app-icon/snipegrid.ico")
         .set("ProductName", "SnipeGrid")
         .set("FileDescription", "SnipeGrid spreadsheet")
-        .set("CompanyName", "Learning Machines LLC")
+        .set("CompanyName", "Snipe Group Limited")
         .set("LegalCopyright", "Copyright (c) the SnipeGrid authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "snipegrid.exe")
         .set("InternalName", "snipegrid");
