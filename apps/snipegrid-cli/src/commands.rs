@@ -412,7 +412,7 @@ fn functions(a: &FunctionsArgs, io: &mut Io) -> Result<(), CliError> {
 }
 
 /// The stderr line for `mcp --connect`: the flag works for one more release.
-const CONNECT_DEPRECATED: &str = "snipegrid-cli: --connect is deprecated and will be removed in a later release; plain `snipegrid-cli mcp` finds the open SnipeGrid window while AI agents are on in ArtCraft Launcher › Settings › AI agents";
+const CONNECT_DEPRECATED: &str = "snipegrid-cli: --connect is deprecated and will be removed in a later release; plain `snipegrid-cli mcp` finds the open SnipeGrid window while AI agents are on in Snipe Hub › Settings › AI agents";
 
 /// Build the session after confinement: open `--in`, load `--sample`, or start with a blank workbook.
 fn mcp_session(io: &mut Io, a: &McpArgs) -> Result<Session, CliError> {
